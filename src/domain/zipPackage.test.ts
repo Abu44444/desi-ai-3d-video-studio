@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest'
+import {createZip,readZip} from './zipPackage'
+describe('production ZIP archive',()=>{it('round-trips UTF-8 manifest and media bytes',async()=>{const zip=await createZip([{path:'manifest.json',data:'{"ok":true}'},{path:'media/ref.bin',data:new Uint8Array([1,2,3,255])}]);const entries=await readZip(zip);expect(new TextDecoder().decode(entries.get('manifest.json'))).toBe('{"ok":true}');expect(Array.from(entries.get('media/ref.bin')??[])).toEqual([1,2,3,255])});it('rejects path traversal',async()=>{await expect(createZip([{path:'../evil.txt',data:'x'}])).rejects.toThrow()})})

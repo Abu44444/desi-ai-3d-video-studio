@@ -2,7 +2,7 @@
 
 **Document:** Character Identity & Consistency Rules  
 **Version:** 1.1  
-**Status:** APPROVED — ALIGNED WITH MASTER PROJECT BIBLE v1.3  
+**Status:** APPROVED — ALIGNED WITH MASTER PROJECT BIBLE v1.5  
 **Character:** गट्टू चाचा (Gattu Chacha)  
 **Character ID:** CH-001  
 **Last aligned:** 2026-12-25

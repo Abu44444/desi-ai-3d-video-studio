@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { validateProductionParts, type ProductionPart } from './domain/projectRules'
 import { createScene, validateStory, type StoryDocument, type StoryScene } from './domain/storyboard'
-import { deleteProject, deleteStory, exportBackup, exportProductionPackage, getAsset, importBackup, importProductionPackage, listProjects, listPrompts, listStories, saveAsset, saveProject, saveStory, savePrompt, deletePrompt, listQcRecords, saveQcRecord, listProductionPlans, saveProductionPlan, type ProductionPlan, type QcRecord, type StudioProject } from './domain/storage'
+import { deleteProject, deleteStory, exportBackup, exportProductionPackage, getAsset, importBackup, importProductionPackage, listProjects, listPrompts, listStories, saveAsset, saveProject, saveStory, savePrompt, deletePrompt, listQcRecords, saveQcRecord, listProductionPlans, saveProductionPlan, type QcRecord, type StudioProject } from './domain/storage'
 import { PROMPT_CATEGORIES, starterPrompts, validatePrompt, type PromptCategory, type PromptTemplate } from './domain/promptLibrary'
 import { QC_ITEMS, qcProgress } from './domain/continuityQc'
-import { createProductionPlan, validateProductionPlan, type ProductionClip } from './domain/videoProduction'
+import { createProductionPlan, validateProductionPlan, type ProductionClip, type ProductionPlan } from './domain/videoProduction'
 import './styles.css'
 
 type Section = 'overview' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'settings'

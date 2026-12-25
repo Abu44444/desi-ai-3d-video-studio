@@ -1,5 +1,5 @@
 # DESI AI 3D VIDEO STUDIO
-## Master Project Bible v1.4 — Approved & Locked
+## Master Project Bible v1.5 — Approved & Locked
 
 **Document Status:** APPROVED & LOCKED  
 **Project:** Desi AI 3D Video Studio  

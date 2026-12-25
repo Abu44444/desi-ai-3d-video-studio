@@ -18,7 +18,7 @@ export async function createZip(files:Array<{path:string;data:Blob|Uint8Array|st
 }
 export async function readZip(blob:Blob,maxBytes=100*1024*1024):Promise<Map<string,Uint8Array>>{
  if(blob.size>maxBytes)throw new Error('ZIP पैकेज 100 MB की सुरक्षित सीमा से बड़ा है।')
- const bytes=new Uint8Array(await blob.arrayBuffer()),view=new DataView(bytes.buffer);let eocd=-1
+ const buffer=typeof blob.arrayBuffer==='function'?await blob.arrayBuffer():await new Promise<ArrayBuffer>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result as ArrayBuffer);reader.onerror=()=>reject(reader.error);reader.readAsArrayBuffer(blob)});const bytes=new Uint8Array(buffer),view=new DataView(bytes.buffer);let eocd=-1
  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(view.getUint32(i,true)===0x06054b50){eocd=i;break}
  if(eocd<0)throw new Error('मान्य ZIP directory नहीं मिली।')
  const count=view.getUint16(eocd+10,true),cdOffset=view.getUint32(eocd+16,true);if(count>2000)throw new Error('ZIP में बहुत अधिक फ़ाइलें हैं।')

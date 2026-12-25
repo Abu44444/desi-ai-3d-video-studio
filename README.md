@@ -109,6 +109,8 @@ The approved direction is a mobile-first, modular, local-first Studio using Reac
 
 ## Phase 3 — MVP Implementation
 
+**Audit report:** [Phase 3 Audit & Stabilization](technical/phase-3-audit-report.md)
+
 **Status:** IMPLEMENTED IN DRAFT PR — CI and device acceptance gates still required.
 
 - Responsive mobile-first app shell: Home, Projects, Stories, Prompt Library, Characters, Workflow, Video Production, and Settings.

@@ -1,7 +1,7 @@
 # GATTU CHACHA — CHARACTER RULES
 
 **Document:** Character Identity & Consistency Rules  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** APPROVED — ALIGNED WITH MASTER PROJECT BIBLE v1.3  
 **Character:** गट्टू चाचा (Gattu Chacha)  
 **Character ID:** CH-001  
@@ -50,7 +50,19 @@ Approved identity features:
 - Avoid unintended face drift, costume drift, age changes, proportion changes, or plastic-looking inconsistencies.
 - Match lighting and rendering to the scene without changing the character's canonical colours or identity.
 
-## 5. CHARACTER REFERENCE PRIORITY
+## 5. VOICE IDENTITY CONTINUITY
+
+Character voice is part of character identity. Across all connected scenes and production parts:
+
+1. Use the same approved voice reference/profile for CH-001 unless the user explicitly approves a change.
+2. Keep language, Kanpuriya/Hindi dialect level, vocal age impression, pitch range, timbre, accent, speaking rhythm, and pronunciation recognizably consistent.
+3. Maintain consistent recording character: microphone distance, room sound, reverberation, noise level, and perceived loudness.
+4. Emotional expression, volume, speed, and comedic delivery may vary naturally according to the scene; these variations must not make the character sound like a different person.
+5. If separate tools or voice systems are used, compare samples side by side before approval. Do not assume matching prompt text creates matching voices.
+6. If no approved voice sample/profile exists, define a provisional voice specification and mark voice identity as NOT VERIFIED until the user approves a reference.
+7. Do not imitate a real person's voice without required rights and permission.
+
+## 6. CHARACTER REFERENCE PRIORITY
 
 1. User-approved official Character Sheet.
 2. Any later character reference explicitly approved by the user.
@@ -59,7 +71,7 @@ Approved identity features:
 
 If references conflict, stop and report the conflict. Do not silently choose a redesign.
 
-## 6. DIALOGUE AND PERSONALITY
+## 7. DIALOGUE AND PERSONALITY
 
 - Primary dialogue language: simple, natural Hindi.
 - Kanpuriya expressions may be used naturally where suitable.
@@ -69,7 +81,7 @@ If references conflict, stop and report the conflict. Do not silently choose a r
 - Avoid forced dialect, excessive slang, and long exposition.
 - Do not imitate a real person's voice without the required rights and permission.
 
-## 7. APPROVAL AND GENERATION
+## 8. APPROVAL AND GENERATION
 
 - No character redesign without explicit user approval.
 - No image or video generation without explicit user authorization for that generation.
@@ -77,7 +89,10 @@ If references conflict, stop and report the conflict. Do not silently choose a r
 - Preserve approved references and do not overwrite them without permission.
 - Record the reference filename/location and version when available; never invent an asset path.
 
-## 8. QUALITY-CONTROL CHECKLIST
+## 9. QUALITY-CONTROL CHECKLIST
+
+- [ ] Character voice matches the approved voice reference/profile across connected clips.
+- [ ] Dialogue recording character and acoustic space remain consistent unless intentionally changed.
 
 - [ ] Character is recognizably Gattu Chacha / CH-001.
 - [ ] Face and defining features match the approved Character Sheet.
@@ -90,8 +105,8 @@ If references conflict, stop and report the conflict. Do not silently choose a r
 
 ## DOCUMENT CONTROL
 
-**Controlling project document:** [Master Project Bible v1.3](master-bible.md)  
+**Controlling project document:** [Master Project Bible v1.5](master-bible.md)  
 **Status:** APPROVED — ALIGNED WITH MASTER PROJECT BIBLE v1.3  
 Any change to locked character identity requires explicit user approval and a new version.
 
-**END OF CHARACTER RULES v1.0**
+**END OF CHARACTER RULES v1.1**

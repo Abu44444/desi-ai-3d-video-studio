@@ -2,12 +2,12 @@
 
 **Document:** Persistence and Backup Contract  
 **Version:** 1.0  
-**Status:** PROPOSED — AWAITING USER SIGN-OFF  
+**Status:** MVP IMPLEMENTED — DEVICE ACCEPTANCE PENDING  
 **Related:** MVP Stack Decision; Core Data Model
 
 ## 1. PERSISTENCE APPROACH
 
-For the first MVP, use browser IndexedDB through Dexie for structured project metadata.
+The current MVP uses native browser IndexedDB (not Dexie) for projects, stories, prompts, QC records, production plans, and local asset blobs.
 
 Store records such as projects, episodes, characters, assets metadata, prompts, production parts, attempts, reviews, approvals, and export records in IndexedDB.
 
@@ -29,7 +29,7 @@ Use a portable ZIP archive with:
 - `media/`: optional included media files, preserving stable asset IDs through manifest mappings.
 - `checksums.json`: checksums for included files when supported.
 
-Also support a metadata-only JSON export for small, text-focused backups. A metadata-only export must clearly list media that was not included.
+The current implementation exports JSON backup v4 (including locally stored assets as byte arrays) and project ZIP package v2. ZIP packages include the selected project, linked stories, production plan, project-scoped video assets, and the global CH-001 character sheet.
 
 ## 4. RESTORE FLOW
 

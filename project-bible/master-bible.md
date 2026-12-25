@@ -1,77 +1,71 @@
-DESI AI 3D VIDEO STUDIO
+# DESI AI 3D VIDEO STUDIO
+## Master Project Bible v1.3 — Approved & Locked
 
-Master Project Bible v1.2 — Flexible Multi-AI Edition
-
-Document Status: DRAFT — AWAITING USER REVIEW
-Project: Desi AI 3D Video Studio
-Official Main Character: गट्टू चाचा (Gattu Chacha)
-Character ID: CH-001
-Version: 1.2
+**Document Status:** APPROVED & LOCKED  
+**Project:** Desi AI 3D Video Studio  
+**Official Main Character:** गट्टू चाचा (Gattu Chacha)  
+**Character ID:** CH-001  
+**Version:** 1.3  
+**Lock Date:** 2026-12-25  
+**Approval Authority:** User / Final Creative Director
 
 ---
 
-1. PROJECT VISION
+## 1. PROJECT VISION
 
-Desi AI 3D Video Studio का उद्देश्य एक ऐसा AI-assisted video production system बनाना है जो छोटे, मनोरंजक और visually consistent 3D animated videos बनाने की पूरी प्रक्रिया को व्यवस्थित करे।
+Desi AI 3D Video Studio is an AI-assisted, engine-independent production system for creating short, entertaining, visually consistent 3D animated comedy videos rooted in Indian everyday life.
 
-Studio का मुख्य फोकस भारतीय रोजमर्रा की जिंदगी, मोहल्ले, परिवार, रिश्तेदारों, पड़ोसियों और मजेदार परिस्थितियों पर आधारित relatable comedy videos बनाना है।
+The Studio organizes the workflow from story development through planning, generation, continuity review, editing, quality control, and final export.
 
-मुख्य लक्ष्य:
+Core goals:
+- Create original, relatable, entertaining stories.
+- Protect the approved identity of recurring characters.
+- Support multiple AI video-generation tools without dependence on one provider.
+- Allow mobile-friendly production and practical manual workflows.
+- Reduce avoidable cost, repeated generations, and wasted credits.
+- Keep approvals, asset versions, and production status transparent.
 
-- Original और entertaining stories बनाना।
-- Character identity और visual consistency बनाए रखना।
-- Multiple AI video-generation tools का उपयोग करना।
-- Production workflow को सरल और mobile-friendly बनाना।
-- Video planning से लेकर final assembly और quality check तक व्यवस्थित प्रक्रिया रखना।
-- User को AI tools चुनने की पूरी स्वतंत्रता देना।
+No view, reach, or viral performance is guaranteed.
 
-Important: Viral होने की गारंटी नहीं दी जा सकती। लक्ष्य shareable, relatable और entertaining content बनाना है।
+## 2. OFFICIAL VIDEO FORMAT
 
-2. OFFICIAL VIDEO FORMAT
+| Specification | Official Rule |
+|---|---|
+| Total duration | 45–60 seconds |
+| Maximum production parts | 6 |
+| Maximum duration per part | 10 seconds |
+| Aspect ratio | 9:16 vertical |
+| Target resolution | 1080 × 1920 |
+| Frame rate | 24 or 30 FPS, according to the selected workflow |
+| Primary platform | Instagram Reels |
+| Secondary platform | YouTube Shorts |
+| Visual style | Cinematic stylized 3D animation |
 
-Specification| Official Rule
-Video Duration| 45–60 Seconds
-Maximum Parts| 6
-Maximum Duration per Part| 10 Seconds
-Aspect Ratio| 9:16
-Target Resolution| 1080 × 1920
-Frame Rate| 24/30 FPS
-Visual Style| Cinematic Stylized 3D Animation
-Primary Platform| Instagram Reels
-Secondary Platform| YouTube Shorts
+Duration rules:
+1. The assembled final video must be 45–60 seconds long.
+2. A video may contain up to 6 production parts.
+3. No production part may exceed 10 seconds.
+4. Parts may be shorter than 10 seconds; their durations must add up to the approved final duration.
+5. Do not add filler merely to reach 60 seconds.
+6. Check the actual exported duration rather than relying on prompt instructions.
 
-Duration Rules
+## 3. OFFICIAL MAIN CHARACTER — GATTU CHACHA
 
-- हर वीडियो की कुल अवधि 45 से 60 सेकंड के बीच होगी।
-- अधिकतम 6 production parts होंगे।
-- किसी भी एक part की अवधि 10 सेकंड से अधिक नहीं होगी।
-- 60 सेकंड के वीडियो में 6 × 10 सेकंड के parts इस्तेमाल किए जा सकते हैं।
-- 45 सेकंड के वीडियो में जरूरत के अनुसार parts छोटे रखे जा सकते हैं।
-- अंतिम part को छोटा किया जा सकता है।
-- कहानी की जरूरत के अनुसार कुल duration तय होगा।
-- किसी वीडियो को जबरदस्ती 60 सेकंड तक नहीं खींचना है।
+**Official name:** गट्टू चाचा (Gattu Chacha)  
+**Character ID:** CH-001  
+**Former working name:** चाचा तिकड़मलाल — retired and replaced.
 
-3. OFFICIAL MAIN CHARACTER
-
-गट्टू चाचा (Gattu Chacha)
-
-Character ID: CH-001
-
-Official Tagline:
-
+**Official tagline:**  
 “न बंदूक, न तलवार… गट्टू चाचा का दिमाग ही है हथियार!”
 
-Character Personality
+### Personality
+- Elderly, clever, witty, and quick-thinking.
+- Uses humorous desi ingenuity to solve everyday problems.
+- Can surprise others with an unexpected idea.
+- May occasionally get caught in his own trick.
+- Remains relatable and human rather than unbeatable.
 
-- बुजुर्ग लेकिन बेहद चतुर।
-- मजाकिया और हाजिरजवाब।
-- मुश्किल परिस्थितियों में अनोखा समाधान निकालने वाला।
-- अपनी बातों और तिकड़म से लोगों को चौंकाने वाला।
-- कभी-कभी खुद अपनी चाल में फँस जाने वाला।
-- देसी अंदाज और मोहल्ले की समझ रखने वाला।
-
-Approved Visual Identity
-
+### Approved visual identity
 - Stylized 3D elderly Indian uncle.
 - Dark wavy black-and-white hair.
 - White beard.
@@ -81,317 +75,220 @@ Approved Visual Identity
 - White shoulder scarf/gamcha.
 - Brown traditional shoes.
 
-Character Consistency Rules
+### Character protection
+1. The user-approved Character Sheet is the controlling visual reference.
+2. Do not redesign or alter the face, hair, beard, moustache, clothing, body proportions, or defining features without explicit user approval.
+3. Expressions, poses, and movement may change to serve the scene without changing identity.
+4. Preserve the official name and ID: गट्टू चाचा / CH-001.
+5. Do not treat a newly generated image as an approved reference unless the user explicitly approves it.
 
-1. गट्टू चाचा का approved character design नहीं बदला जाएगा।
-2. चेहरे, बाल, दाढ़ी, मूंछ और कपड़ों की पहचान सभी scenes में consistent रहेगी।
-3. कहानी के अनुसार expression, pose और movement बदल सकते हैं।
-4. बिना स्पष्ट approval के character redesign नहीं किया जाएगा।
-5. Existing approved character sheet ही visual identity का reference रहेगी।
+## 4. ORIGINAL COMEDY IDENTITY
 
-4. COMEDY IDENTITY
+The Studio's creative direction is **Desi family and mohalla comedy with Kanpuriya flavour**.
 
-Studio की comedy तीन creative directions का original combination होगी:
+Creative inspiration may include everyday relatable situations and unexpected twists, clever strategic humour, and Indian neighbourhood, family, neighbours, relatives, and familiar social situations.
 
-1. Sheru Bhai जैसी रोजमर्रा की relatable situations और unexpected twists से प्रेरित storytelling।
-2. Chacha Chaudhary जैसी cleverness और strategic wit से प्रेरित character personality।
-3. Desi mohalla और Kanpuriya humor।
+These are broad creative inspirations only. Do not copy another creator's protected characters, distinctive scripts, dialogue, scenes, or signature presentation. Gattu Chacha must retain an original identity and original stories.
 
-ये केवल creative inspirations हैं। किसी existing character, script, dialogue या protected story की नकल नहीं की जाएगी।
+### Story subjects
+- Mohalla and neighbour interactions.
+- Family situations and everyday misunderstandings.
+- Tea-stall conversations.
+- Relatives and social gatherings.
+- Borrowing, money, and small household problems.
+- Mobile phones and social media.
+- Desi jugaad and clever solutions.
 
-Comedy Topics
+## 5. LANGUAGE AND DIALOGUE
 
-- मोहल्ले के पड़ोसी।
-- घर-परिवार की नोकझोंक।
-- उधार और पैसों के मामले।
-- चाय की दुकान।
-- रिश्तेदारों की मजेदार बातें।
-- मोबाइल और सोशल मीडिया।
-- छोटी-छोटी रोजमर्रा की समस्याएँ।
-- गट्टू चाचा की अनोखी तिकड़म।
+- Primary language: simple, natural Hindi.
+- Dialogue may use authentic Kanpuriya expressions where appropriate.
+- Keep lines short, speakable, and character-specific.
+- Use witty replies, wordplay, and memorable punchlines.
+- Avoid forced slang, excessive exposition, and unnecessarily long dialogue.
+- Dialogue length and delivery must fit the approved clip duration.
+- Do not imitate a real person's voice without the required rights and permission.
 
-5. DIALOGUE AND LANGUAGE STYLE
+## 6. STORY DEVELOPMENT
 
-मुख्य भाषा: सरल और स्वाभाविक हिंदी।
+Each video should have one clear central comic situation and a satisfying payoff.
 
-Dialogue Style:
+Flexible story structure:
+1. **Hook:** An opening moment that earns attention.
+2. **Setup:** Establish a familiar situation or problem.
+3. **Gattu Chacha's approach:** Reveal his unusual idea or trick.
+4. **Escalation:** Let the situation develop in a clear, funny way.
+5. **Twist / punchline:** Deliver an unexpected but understandable payoff.
+6. **Ending:** Finish cleanly, with a reaction or short button when useful.
 
-- देसी Kanpuriya बोलचाल।
-- छोटे और natural dialogues।
-- मजेदार मुहावरे और slang।
-- Witty replies और playful banter।
-- याद रहने वाली punchline।
-- Character की personality के अनुसार संवाद।
+Pacing is flexible. These are story functions, not mandatory fixed timestamps. Keep the story concise and do not stretch it to fill the maximum duration.
 
-अनावश्यक लंबे dialogues और जबरदस्ती के jokes से बचना है।
+## 7. ENGINE-INDEPENDENT MULTI-AI PRODUCTION
 
-6. STORY DEVELOPMENT SYSTEM
+**Core rule: No fixed AI-tool allocation. The user has final control over tool selection.**
 
-हर वीडियो में एक स्पष्ट central comedy situation होनी चाहिए।
+No AI platform is permanently assigned to a particular part, scene, sequence, or stage.
 
-Story Structure
+Permitted workflows include:
+- Creating the entire video with one suitable AI tool.
+- Creating different parts with different AI tools.
+- Recreating or revising any part in another suitable tool.
+- Combining AI-generated output with manual editing and assembly.
+- Using manual import/export when direct integration is unavailable.
 
-1. Hook: शुरुआत में दर्शकों का ध्यान खींचना।
-2. Setup: समस्या या मजेदार परिस्थिति दिखाना।
-3. Development: गट्टू चाचा की सोच और तिकड़म सामने आना।
-4. Twist: कहानी में unexpected मोड़।
-5. Punchline: याद रहने वाला मजेदार अंत।
+Gemini, Google Flow, and any other suitable platform are optional choices, not mandatory assignments.
 
-Flexible Story Timing
+### Tool selection criteria
+Evaluate output quality, character and scene consistency, duration and generation capabilities, reference-frame support, available credits and limits, cost, user preference, device compatibility, availability, official API availability, and import/export compatibility.
 
-कहानी का pacing कुल duration के हिसाब से तय होगा।
+### Integration policy
+- Use only verified, officially supported APIs for API-based automation.
+- If an official API is unavailable or unsuitable, use a documented manual workflow.
+- Do not claim a tool is connected, automated, or supported until tested.
+- Record tool-specific capabilities and limitations.
+- Adapt prompts to the selected engine; do not assume one engine's prompt format will work unchanged in another.
+- Keep the workflow extensible so another tool can be added without redesigning the entire Studio.
 
-45–60 सेकंड के वीडियो में:
+## 8. CHARACTER, SCENE, AND TEMPORAL CONTINUITY
 
-- शुरुआत में जल्दी hook स्थापित करना।
-- बीच में कहानी को अनावश्यक रूप से नहीं खींचना।
-- Punchline के लिए पर्याप्त समय रखना।
-- अंतिम दृश्य में reaction या comedy payoff की जरूरत के अनुसार जगह रखना।
+Check continuity wherever relevant: character identity and proportions; costume and accessories; location, background, lighting, and visual style; camera direction and screen position; props and their state; body pose, movement, and action progression; dialogue, ambience, and sound timing; and the start/end state of each part.
 
-यह timing guideline है, fixed timestamp formula नहीं।
+### Frame continuity
+1. Where the selected tool supports it, use the actual previous part's end frame as the next part's start/reference.
+2. Use intermediate references when they materially help preserve motion and composition.
+3. Do not assume continuity is correct merely because the prompt says so.
+4. Review generated output separately from reviewing the prompt.
+5. Mark unavailable references or uninspectable details as **NOT VERIFIED**, never VERIFIED.
+6. Flag mismatches clearly; do not hide failures.
+7. When mixing engines, perform an additional cross-tool continuity review.
 
-7. FLEXIBLE MULTI-AI PRODUCTION SYSTEM
+## 9. STORYBOARD AND PROMPT SYSTEM
 
-Studio पूरी तरह AI-engine independent होगा।
+Prepare only the planning elements needed for the scene or part: scene purpose and description; character actions and expressions; camera framing and movement; location and lighting; start, intermediate, and end frame guidance when supported; dialogue and timing; ambience and sound effects; engine-adapted generation prompt; and negative constraints and continuity requirements.
 
-कोई AI tool किसी निश्चित Part, Scene, Sequence या Video के लिए permanently assigned नहीं होगा।
+The storyboard, prompt, and intended action must agree. Identify unsupported instructions or tool limitations before generation.
 
-Supported Production Workflows
+## 10. AUDIO SYSTEM
 
-- पूरा वीडियो Gemini से बनाया जा सकता है।
-- पूरा वीडियो Google Flow से बनाया जा सकता है।
-- पूरा वीडियो किसी अन्य suitable AI video-generation platform से बनाया जा सकता है।
-- एक ही वीडियो के अलग-अलग Parts अलग-अलग AI tools से बनाए जा सकते हैं।
-- किसी भी Part को जरूरत के अनुसार दूसरे AI tool में दोबारा बनाया या सुधारा जा सकता है।
-- User अपनी जरूरत के अनुसार किसी भी उपलब्ध AI tool का चुनाव कर सकता है।
-- किसी एक AI tool का इस्तेमाल करना अनिवार्य नहीं होगा।
+Audio may include character dialogue, natural ambience, environmental sound, foley, sound effects, and optional background music.
 
-AI Tool Selection Criteria
+**Background music is not automatic.** Use it only when the user explicitly approves it for the specific video or project setting. Dialogue and sound effects must be synchronized with the action.
 
-Studio tool चुनने में इन बातों को ध्यान में रखेगा:
+## 11. VIDEO ASSEMBLY
 
-1. Output quality.
-2. Character consistency.
-3. Scene continuity.
-4. Video duration और generation capabilities.
-5. Available credits और usage limits.
-6. Cost और affordability.
-7. User preference.
-8. Tool availability.
-9. Official API availability.
-10. Import/Export compatibility.
+The assembly workflow should import selected production parts, preserve the approved sequence, check missing/duplicated/incorrectly ordered segments, verify total duration and 9:16 framing, check resolution and frame rate, synchronize dialogue and sound effects, review transitions and pacing, confirm the punchline and ending, and export and preview the complete final video.
 
-Flexible Engine Integration
+Do not claim to assemble or export video automatically until that functionality exists and has been tested.
 
-Studio में सभी AI tools को एक समान और विस्तार योग्य Engine Integration System के माध्यम से जोड़ा जाएगा।
+## 12. CREDITS, COST, AND RESOURCE CONTROL
 
-हर supported tool के लिए उसकी अपनी capabilities और limitations दर्ज होंगी।
+- Track available credits when the information can be verified.
+- Estimate usage before generation where possible.
+- Record actual usage and failed attempts when known.
+- Distinguish free features from paid features.
+- Never invent credit balances, prices, or tool limits.
+- Avoid unnecessary regeneration.
+- Obtain explicit user approval before any paid generation, paid API use, or chargeable action.
 
-नया AI tool जोड़ने पर पूरे Studio का workflow दोबारा बनाने की जरूरत नहीं होनी चाहिए।
+## 13. QUALITY CONTROL
 
-API and Manual Workflow Policy
+Review each part and the assembled video for character identity, story clarity and originality, comedy timing and punchline, dialogue quality, visual quality and consistency, scene/action continuity, audio synchronization, duration and sequence, aspect ratio, resolution, and export quality.
 
-- केवल verified और officially supported APIs को automated workflow में शामिल किया जाएगा।
-- जिन tools में official API उपलब्ध नहीं है, उनके लिए Manual Import/Export workflow रखा जाएगा।
-- किसी tool को बिना verification के fully automated घोषित नहीं किया जाएगा।
-- Tool की limitations और requirements स्पष्ट दिखाई जाएँगी।
+Use honest statuses:
+- **DRAFT:** Work in progress; not approved.
+- **AWAITING REVIEW:** Ready for user review; not approved.
+- **APPROVED:** Explicitly approved by the user.
+- **GENERATED:** Output exists; quality is not implied.
+- **VERIFIED:** The specified check was actually performed and passed.
+- **FAILED:** The check or generation did not pass.
+- **NOT VERIFIED:** Evidence or access is insufficient.
 
-Core Rule: No Fixed AI Tool Allocation. User Has Final Control Over Tool Selection.
+A generated asset is not automatically approved. A prompt review is not a substitute for output review.
 
-8. CHARACTER AND VISUAL CONTINUITY
+## 14. MOBILE-FRIENDLY STUDIO DASHBOARD — PLANNED
 
-हर Part में निम्न चीजें consistent रखी जाएँगी:
+Planned modules: Project Overview; Character and Asset Library; Story and Script; Storyboard; AI Tool Selector; Prompt Manager; Production Parts; Continuity Review; Credit and Cost Manager; Video Assembly; Quality Control; Final Export.
 
-- Character face और identity.
-- Hair, beard और moustache.
-- Costume और accessories.
-- Location और background.
-- Lighting और visual style.
-- Camera direction और screen position.
-- Props और objects.
-- Character movement और action.
-- Scene की शुरुआत और अंत की स्थिति।
+These are planned capabilities, not claims that a working dashboard already exists. Prioritize a simple, usable mobile workflow.
 
-Frame Continuity
+## 15. APPROVAL, CHANGE CONTROL, AND GOVERNANCE
 
-1. प्रत्येक Part का actual end frame अगले Part के start/reference frame के लिए इस्तेमाल किया जाएगा, जहाँ संबंधित tool इसकी सुविधा देता है।
-2. केवल prompt के आधार पर continuity perfect मानकर नहीं चलेंगे।
-3. Generated output की अलग से जाँच होगी।
-4. Continuity में गलती मिलने पर उसे flag किया जाएगा।
-5. उपलब्ध न होने वाले reference को VERIFIED घोषित नहीं किया जाएगा।
-6. अलग-अलग AI tools इस्तेमाल होने पर भी continuity audit अनिवार्य होगा।
+1. The user is the Final Creative Director and retains final creative approval.
+2. Do not generate images or videos without explicit user authorization for that generation.
+3. Do not perform paid or chargeable actions without explicit approval.
+4. Do not change the approved character design without explicit approval.
+5. Do not overwrite approved assets without permission.
+6. Clearly distinguish drafts, approved assets, generated outputs, and verified results.
+7. Preserve version history and meaningful commit messages in GitHub.
+8. Review changes before marking a document or module approved.
+9. If a requirement conflicts with this Bible, flag the conflict and request a decision rather than silently changing canon.
+10. This lock applies to the project rules in this document. Future changes require explicit user approval and a new version; the lock does not prevent authorized, versioned updates.
 
-9. STORYBOARD AND PROMPT SYSTEM
+## 16. DEVELOPMENT ROADMAP
 
-हर Scene या Production Part के लिए जरूरत के अनुसार:
-
-- Scene description.
-- Character action.
-- Camera framing.
-- Camera movement.
-- Location.
-- Lighting.
-- Visual style.
-- Dialogue.
-- Sound effects.
-- Start-frame prompt.
-- End-frame prompt.
-- Continuity instructions.
-
-Prompt को चुने गए AI engine की capabilities के अनुसार adapt किया जाएगा।
-
-एक engine का prompt दूसरे engine में बिना जाँच के इस्तेमाल नहीं किया जाएगा।
-
-10. AUDIO SYSTEM
-
-Audio में आवश्यकतानुसार ये शामिल होंगे:
-
-- Character dialogue.
-- Natural ambience.
-- Environmental sound.
-- Foley और sound effects.
-- Scene transitions के sound effects.
-
-Background music का इस्तेमाल तभी होगा जब संबंधित वीडियो के लिए अलग से तय और approved किया जाए।
-
-Dialogue और sound effects की timing video action के साथ match होनी चाहिए।
-
-11. VIDEO ASSEMBLY SYSTEM
-
-सभी approved production parts को final video में assemble किया जाएगा।
-
-Assembly Checks
-
-- सही sequence.
-- सही total duration.
-- 9:16 aspect ratio.
-- Target resolution.
-- Audio synchronization.
-- Smooth transitions.
-- कोई missing या duplicate segment नहीं।
-- अंतिम punchline और ending सही जगह पर हों।
-
-Final export से पहले पूरी video review की जाएगी।
-
-12. CREDIT AND COST MANAGEMENT
-
-Studio में AI tools के credits और usage limits को ध्यान में रखा जाएगा।
-
-- उपलब्ध credits की जानकारी दर्ज की जाएगी।
-- Generation से पहले संभावित usage की जाँच होगी।
-- अनावश्यक repeated generation से बचा जाएगा।
-- Free और paid features अलग-अलग दिखाए जाएँगे।
-- कोई cost या credit availability बिना verification के घोषित नहीं होगी।
-- Paid generation से पहले user approval आवश्यक होगा।
-
-13. QUALITY CONTROL
-
-Final video को इन आधारों पर review किया जाएगा:
-
-1. Character identity.
-2. Story clarity.
-3. Comedy timing.
-4. Dialogue quality.
-5. Visual consistency.
-6. Scene continuity.
-7. Audio synchronization.
-8. Video duration.
-9. Aspect ratio और resolution.
-10. Final punchline.
-
-किसी गंभीर गलती को छिपाकर video को approved नहीं बताया जाएगा।
-
-14. MOBILE-FRIENDLY DASHBOARD
-
-Studio का interface mobile users को ध्यान में रखकर बनाया जाएगा।
-
-Planned Dashboard Sections
-
-- Project Overview.
-- Character Library.
-- Story and Script.
-- Storyboard.
-- AI Engine Selection.
-- Prompt Manager.
-- Production Parts.
-- Continuity Review.
-- Credit Manager.
-- Video Assembly.
-- Quality Control.
-- Final Export.
-
-Interface सरल और चरणबद्ध होगा।
-
-15. USER APPROVAL AND PRODUCTION GOVERNANCE
-
-User को project के creative और production decisions पर अंतिम नियंत्रण रहेगा।
-
-Approval Rules
-
-- बिना स्पष्ट अनुमति image या video generation शुरू नहीं होगी।
-- बिना approval paid generation नहीं होगी।
-- Character design में बदलाव बिना approval नहीं होगा।
-- Approved assets को बिना अनुमति overwrite नहीं किया जाएगा।
-- Draft, Approved, Generated, Committed और Verified status अलग-अलग रखे जाएँगे।
-- किसी काम को पूरा घोषित करने से पहले उसका वास्तविक verification आवश्यक होगा।
-
-16. DEVELOPMENT ROADMAP
-
-Phase 1 — Foundation
-
+### Phase 1 — Foundation
 - Master Project Bible.
-- Project structure.
-- Character identity.
-- Production rules.
+- Repository documentation and project structure.
+- Approved character identity and reference governance.
+- Production rules and approval workflow.
 
-Phase 2 — Technical Architecture
-
-- Studio modules.
-- Flexible AI engine integration system.
+### Phase 2 — Technical Architecture
+- Module boundaries and data structure.
+- Flexible AI engine integration design.
 - Engine capability registry.
-- Prompt management.
+- Prompt and asset management.
 - Continuity workflow.
-- File management.
+- Import/export workflow.
 
-Phase 3 — Production Workflow
-
-- Story development.
-- Storyboard generation.
-- Flexible multi-tool production.
-- Manual Import/Export.
+### Phase 3 — Production Workflow
+- Story and dialogue development.
+- Storyboard planning.
+- Engine-independent prompt adaptation.
+- Single-tool and mixed-tool production.
 - Continuity review.
 
-Phase 4 — Assembly and Quality Control
-
-- Video assembly.
+### Phase 4 — Assembly and Quality Control
+- Video assembly workflow.
 - Audio synchronization.
-- Final quality checks.
-- Export workflow.
+- Duration and visual checks.
+- Final export and review.
 
-Phase 5 — Dashboard and Expansion
-
+### Phase 5 — Dashboard and Expansion
 - Mobile-friendly interface.
-- Additional AI engines.
-- Improved automation.
-- Future integrations.
+- Additional AI engine adapters.
+- Verified automation and integrations.
+- Testing, documentation, and maintenance.
 
-17. OFFICIAL PROJECT RULES
+A phase or module is complete only after implementation and an appropriate test. A roadmap entry is not evidence that the feature exists.
 
-1. Project का official main character गट्टू चाचा है।
-2. Approved character design को सुरक्षित रखा जाएगा।
-3. Video duration 45–60 seconds होगी।
-4. Maximum 6 parts होंगे।
-5. प्रत्येक Part maximum 10 seconds का होगा।
-6. Vertical format 9:16 होगा।
-7. Comedy original और relatable होगी।
-8. Character और visual continuity की जाँच अनिवार्य होगी।
-9. किसी AI tool के लिए fixed Part allocation नहीं होगा।
-10. User किसी भी suitable AI tool या combination का चुनाव कर सकेगा।
-11. Tool capabilities और API availability verify की जाएँगी।
-12. User approval के बिना generation या paid usage नहीं होगा।
-13. सभी project documents में version और status स्पष्ट होंगे।
-14. GitHub पर commit होने और verification के बाद ही किसी बदलाव को committed/verified माना जाएगा।
+## 17. LOCKED PROJECT DECISIONS
+
+1. Official project: **Desi AI 3D Video Studio**.
+2. Official main character: **गट्टू चाचा (Gattu Chacha)**.
+3. Character ID: **CH-001**.
+4. Official tagline: **न बंदूक, न तलवार… गट्टू चाचा का दिमाग ही है हथियार!**
+5. Comedy direction: **Desi family and mohalla comedy with Kanpuriya flavour**.
+6. Video duration: **45–60 seconds**.
+7. Maximum production parts: **6**.
+8. Maximum duration per part: **10 seconds**.
+9. Format: **9:16 vertical**.
+10. Visual direction: **Cinematic stylized 3D animation**.
+11. AI workflow: **Engine-independent; no fixed tool or part allocation**.
+12. User retains final creative and paid-action approval.
+13. Character design is protected by the user-approved Character Sheet.
+14. Generated output is not automatically approved or verified.
+15. Implementation status must be reported honestly.
 
 ---
 
-END OF MASTER PROJECT BIBLE v1.2 — FLEXIBLE MULTI-AI EDITION
+## DOCUMENT CONTROL
+
+**Document:** Master Project Bible  
+**Version:** 1.3  
+**Status:** APPROVED & LOCKED  
+**Lock Date:** 2026-12-25  
+**Approved by:** User / Final Creative Director  
+**Supersedes:** Master Project Bible v1.2  
+**Change policy:** Any change to locked decisions requires explicit user approval and a new version.
+
+**END OF MASTER PROJECT BIBLE v1.3**

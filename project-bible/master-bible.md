@@ -1,11 +1,11 @@
 # DESI AI 3D VIDEO STUDIO
-## Master Project Bible v1.3 — Approved & Locked
+## Master Project Bible v1.4 — Approved & Locked
 
 **Document Status:** APPROVED & LOCKED  
 **Project:** Desi AI 3D Video Studio  
 **Official Main Character:** गट्टू चाचा (Gattu Chacha)  
 **Character ID:** CH-001  
-**Version:** 1.3  
+**Version:** 1.4  
 **Lock Date:** 2026-12-25  
 **Approval Authority:** User / Final Creative Director
 
@@ -168,11 +168,21 @@ Prepare only the planning elements needed for the scene or part: scene purpose a
 
 The storyboard, prompt, and intended action must agree. Identify unsupported instructions or tool limitations before generation.
 
-## 10. AUDIO SYSTEM
+## 10. AUDIO SYSTEM — NO BACKGROUND MUSIC
 
-Audio may include character dialogue, natural ambience, environmental sound, foley, sound effects, and optional background music.
+**ABSOLUTE PROJECT RULE: NO BACKGROUND MUSIC (NO BGM) IN ANY VIDEO.**
 
-**Background music is not automatic.** Use it only when the user explicitly approves it for the specific video or project setting. Dialogue and sound effects must be synchronized with the action.
+1. Background music, music beds, instrumental tracks, songs, and AI-generated music are prohibited throughout every scene and the final assembled video.
+2. This prohibition applies to every AI generation prompt, editing timeline, imported clip, transition, intro/outro, and final export. No tool may add music automatically.
+3. Permitted audio only: character dialogue, natural ambience, environmental sound, foley, and scene-specific sound effects (SFX).
+4. Use funny/comedic SFX selectively, scene by scene, only where they strengthen an action, reaction, reveal, pause, or punchline. Examples include a short comic pop, boing, spring, squeak, record-stop-style effect (non-musical), whoosh, soft thud, tiny bell, or puzzled/reaction accent. Choose the sound to fit the exact visual beat; these are examples, not a mandatory checklist.
+5. Keep SFX short, well-timed, and lower in priority than dialogue. Never cover words, overload a scene, or add a joke sound that weakens the punchline.
+6. Keep natural ambience subtle and separate from music. Do not use a continuous musical loop or rhythm track as a workaround for the no-BGM rule.
+7. For every planned scene/part, specify the exact SFX cue, trigger/action, approximate timing, and intended effect when an SFX is useful. If none is needed, explicitly write **“No extra SFX — natural sound/dialogue only.”**
+8. Review the actual generated/imported audio and the final export for hidden or automatically added BGM. Remove it before approval. A video containing BGM fails audio QC.
+9. Use original, licensed, or tool-provided permitted SFX; do not copy another creator's distinctive audio or signature sound design.
+
+Dialogue, ambience, and SFX must be synchronized with the action. See [Scene-by-Scene Audio & Comedic SFX Rules](audio-sfx-rules.md).
 
 ## 11. VIDEO ASSEMBLY
 
@@ -278,17 +288,18 @@ A phase or module is complete only after implementation and an appropriate test.
 13. Character design is protected by the user-approved Character Sheet.
 14. Generated output is not automatically approved or verified.
 15. Implementation status must be reported honestly.
+16. No background music in any video; only dialogue, natural ambience, and scene-specific SFX are permitted.
 
 ---
 
 ## DOCUMENT CONTROL
 
 **Document:** Master Project Bible  
-**Version:** 1.3  
+**Version:** 1.4  
 **Status:** APPROVED & LOCKED  
 **Lock Date:** 2026-12-25  
 **Approved by:** User / Final Creative Director  
 **Supersedes:** Master Project Bible v1.2  
 **Change policy:** Any change to locked decisions requires explicit user approval and a new version.
 
-**END OF MASTER PROJECT BIBLE v1.3**
+**END OF MASTER PROJECT BIBLE v1.4**

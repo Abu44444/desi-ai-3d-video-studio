@@ -23,7 +23,7 @@ These results apply to the audit commit above. They do not prove Android-device 
 - Vite/Vitest type duplication in the configuration check; application source remains the strict TypeScript build target, while Vite still loads and executes the config during production build.
 - ZIP parser now checks CRC, path traversal, duplicate names, local/central filename and method consistency, archive bounds, and unsupported flags.
 - Backup and ZIP imports validate records before writing and use one IndexedDB read/write transaction for the import batch.
-- Project deletion removes related stories, production plans, and project-scoped assets in a transaction.
+- Project deletion removes related stories, production plans, manual QC records, and project-scoped assets in a transaction.
 - Production ZIP export now scopes media to the selected project plus the global CH-001 reference.
 - Export now enforces the 100 MB ZIP size limit.
 

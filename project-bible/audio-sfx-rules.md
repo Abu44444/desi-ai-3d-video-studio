@@ -1,7 +1,7 @@
 # SCENE-BY-SCENE AUDIO & COMEDIC SFX RULES
 
 **Project:** Desi AI 3D Video Studio  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** PROJECT STANDARD — ALIGNED WITH MASTER PROJECT BIBLE v1.4  
 **Applies to:** Every scene, production part, generated clip, edit, and final export
 
@@ -61,18 +61,34 @@ Do not use a sound merely because it is funny in isolation. It must fit the char
 7. Avoid harsh peaks, sudden excessive loudness, and repetitive effects.
 8. Do not imitate a specific creator's signature audio identity. Use original or properly licensed sound assets.
 
-## 5. TOOL / PROMPT HANDOFF
+## 5. AUDIO CONTINUITY ACROSS SCENES AND PARTS
+
+Audio continuity is mandatory. The no-BGM rule remains absolute.
+
+- **Character voice:** Keep the same approved voice/profile, language/dialect, pitch range, timbre, accent, pronunciation, speaking rhythm, and vocal identity across connected clips. Emotional delivery can change naturally without changing the perceived speaker.
+- **Dialogue recording:** Keep microphone distance, clarity, noise level, reverberation, EQ/processing character, and perceived loudness consistent. Avoid one clip sounding close and dry while the next sounds distant and echoing without a story reason.
+- **Ambience:** For the same location/time, preserve a coherent ambience/room-tone bed, environmental perspective, loudness, and stereo space. Do not abruptly switch ambience between adjacent clips.
+- **Foley and SFX:** Match distance, direction, acoustic space, and loudness to the visible action and location. Avoid unexplained changes in sound character between parts.
+- **Transitions:** Use a planned audio bridge, natural fade, or intentional silence when changing location/time/acoustic space. Do not hide continuity problems with random effects.
+- **Mixed tools:** Compare dialogue and ambience from different tools side by side. Normalize only as needed; do not distort voice identity or dynamics.
+- **Verification:** Listen to adjacent clips in sequence and to the complete export. If a reference/sample is unavailable, mark NOT VERIFIED.
+
+## 6. TOOL / PROMPT HANDOFF
 
 Every video-generation or editing prompt must state:
 **“NO BACKGROUND MUSIC. Dialogue, natural ambience, foley, and only the explicitly listed scene-specific SFX are allowed. Do not generate or add music.”**
 
 List SFX individually with their visual trigger and timing. If the tool cannot reliably control audio, generate/use the visual clip without relying on its audio and add permitted dialogue/ambience/SFX in a separate editor. Never claim the tool obeyed the rule until the actual output has been listened to.
 
-## 6. FINAL AUDIO QUALITY CHECK
+## 7. FINAL AUDIO QUALITY CHECK
 
 Before marking a scene or final video APPROVED:
 - [ ] No background music, instrumental bed, song, or music loop.
 - [ ] Dialogue is present, intelligible, and synchronized where required.
+- [ ] Character voice identity matches the approved reference/profile across connected parts.
+- [ ] Dialogue recording character, loudness, reverberation, and acoustic perspective remain consistent.
+- [ ] Same-location ambience and environmental perspective do not jump abruptly between parts.
+- [ ] Foley/SFX sound perspective and loudness fit the location and action.
 - [ ] Natural ambience fits the location and is not musical.
 - [ ] Each SFX matches its visual trigger and timing.
 - [ ] SFX does not cover dialogue or weaken the punchline.
@@ -82,4 +98,4 @@ Before marking a scene or final video APPROVED:
 
 **Pass condition:** zero BGM; only permitted audio; scene-specific SFX are purposeful and correctly timed. Otherwise mark **FAILED** or **NOT VERIFIED**, never VERIFIED.
 
-**END — AUDIO & COMEDIC SFX RULES v1.0**
+**END — AUDIO & COMEDIC SFX RULES v1.1**

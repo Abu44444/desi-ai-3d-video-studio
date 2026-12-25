@@ -1,333 +1,89 @@
-DESI AI 3D VIDEO STUDIO
+# Desi AI 3D Video Studio
 
-Master Project Bible v1.2
+**Project Status:** Foundation Bible v1.3 — APPROVED & LOCKED  
+**Official Character:** गट्टू चाचा (Gattu Chacha)  
+**Character ID:** CH-001  
+**Official Tagline:** न बंदूक, न तलवार… गट्टू चाचा का दिमाग ही है हथियार!
 
-Status: DRAFT — AWAITING USER REVIEW
-Project: Desi AI 3D Video Studio
-Official Character: गट्टू चाचा (Gattu Chacha)
-Character ID: CH-001
+Desi AI 3D Video Studio is an AI-assisted, engine-independent workflow for creating original, relatable 3D animated comedy videos based on Indian family and mohalla life, with a Kanpuriya flavour.
 
----
+## Official project rules
 
-1. PROJECT VISION
+| Item | Locked decision |
+|---|---|
+| Video duration | 45–60 seconds |
+| Maximum production parts | 6 |
+| Maximum duration per part | 10 seconds |
+| Aspect ratio | 9:16 vertical |
+| Target resolution | 1080 × 1920 |
+| Visual direction | Cinematic stylized 3D animation |
+| Primary platform | Instagram Reels |
+| Secondary platform | YouTube Shorts |
 
-एक Multi-AI 3D Animation Studio बनाना जो अलग-अलग AI Engines का इस्तेमाल करके एक ही Visual Identity और Consistent Characters के साथ छोटे, मनोरंजक और सिनेमैटिक वीडियो बनाने में सहायता करे।
+Each part may be shorter than 10 seconds. The assembled video must total 45–60 seconds. Do not add filler just to reach 60 seconds.
 
-मुख्य लक्ष्य:
+## Official character
 
-- AI वीडियो प्रोडक्शन को आसान बनाना।
-- अलग-अलग AI Engines के बीच Workflow तैयार करना।
-- Character और Scene Consistency बनाए रखना।
-- Mobile से Production Workflow चलाना।
-- जहाँ संभव हो, अतिरिक्त खर्च कम रखना।
+**गट्टू चाचा (Gattu Chacha), CH-001**
+- Elderly, clever, witty, and quick-thinking.
+- Dark wavy black-and-white hair.
+- White beard and curled white moustache.
+- Mustard/yellow kurta, white dhoti, white shoulder gamcha, brown traditional shoes.
+- The user-approved Character Sheet is the controlling visual reference.
+- Do not change defining visual features without explicit user approval.
 
-2. OFFICIAL VIDEO FORMAT
+The former working name **चाचा तिकड़मलाल** is retired and must not be used as the official character name.
 
-- Duration: 45–60 Seconds
-- Structure: 6 Parts तक
-- Maximum Duration Per Part: 10 Seconds
-- Total Duration: 45–60 Seconds
-- Aspect Ratio: 9:16
-- Target Resolution: 1080 × 1920
-- Platform: Instagram Reels और YouTube Shorts
-- Animation Style: Cinematic Stylized 3D
+## Creative direction
 
-Duration Rule:
+Original desi family and mohalla comedy: neighbours, relatives, everyday misunderstandings, tea-stall conversations, household situations, mobile/social-media moments, clever jugaad, and memorable punchlines.
 
-- 60 सेकंड के वीडियो में 6 × 10 सेकंड के पार्ट होंगे।
-- 45 सेकंड के वीडियो में कुल अवधि के अनुसार पार्ट छोटे किए जा सकते हैं।
-- किसी भी पार्ट की अवधि 10 सेकंड से अधिक नहीं होगी।
-- Final assembled video की वास्तविक अवधि जाँची जाएगी।
+Broad creative inspirations are not permission to copy another creator's protected characters, scripts, dialogue, scenes, or distinctive presentation. Gattu Chacha must remain original. Viral performance is never guaranteed.
 
-3. OFFICIAL CHARACTER BIBLE
+## Engine-independent production
 
-Character: गट्टू चाचा
-Character ID: CH-001
+**No fixed AI-tool allocation. The user chooses the tool.**
+- The whole video may be made with one suitable AI tool.
+- Different parts may be made with different AI tools.
+- Any part may be revised or recreated in another suitable tool.
+- Gemini, Google Flow, and other platforms are optional choices, not mandatory assignments.
+- Use verified official APIs where available; otherwise use a documented manual import/export workflow.
+- Adapt prompts to the selected engine and verify its actual capabilities.
+- Do not claim an integration or automation works until it has been tested.
 
-पुराना नाम: चाचा तिकड़मलाल — Replaced.
+## Production and quality rules
 
-Official Tagline:
+Plan the story, dialogue, storyboard, prompts, references, and audio according to the selected tool's capabilities. Review character identity, costume, location, camera direction, props, action, timing, and cross-part continuity.
 
-«न बंदूक, न तलवार… गट्टू चाचा का दिमाग ही है हथियार!»
+Background music is optional and requires explicit approval for the specific video or project setting. Dialogue, ambience, and sound effects must be synchronized.
 
-Visual Identity
+Before final export, check sequence, missing/duplicate parts, total duration, 9:16 framing, resolution, frame rate, transitions, audio sync, and the complete ending.
 
-- काले और सफेद लहरदार बाल।
-- सफेद दाढ़ी।
-- घुमावदार सफेद मूँछें।
-- सरसों रंग का कुर्ता।
-- सफेद धोती।
-- सफेद कंधे वाला गमछा।
-- भूरे पारंपरिक जूते।
-- Stylized 3D Cinematic Appearance.
+Use honest statuses: DRAFT, AWAITING REVIEW, APPROVED, GENERATED, VERIFIED, FAILED, and NOT VERIFIED. Generated does not mean approved; a prompt review does not verify generated footage.
 
-Character Protection Rule:
+## User approval and cost control
+- The user is the Final Creative Director.
+- No image or video generation without explicit authorization.
+- No paid generation, paid API use, or chargeable action without explicit approval.
+- Do not redesign the approved character or overwrite approved assets without permission.
+- Never invent credit balances, prices, tool capabilities, or test results.
+- Preserve version history and meaningful commit messages.
 
-पहले से स्वीकृत Character Sheet ही आधिकारिक Visual Reference होगी। बिना स्पष्ट अनुमति चेहरे, बाल, मूँछ, दाढ़ी, कपड़े, अनुपात या अन्य पहचान संबंधी विशेषताओं में बदलाव नहीं होगा।
+## Development roadmap
+1. Foundation and project documentation.
+2. Technical architecture and flexible engine integration.
+3. Story, storyboard, prompt, and production workflow.
+4. Continuity, assembly, audio synchronization, and quality control.
+5. Mobile-friendly dashboard, verified automation, and expansion.
 
-Character ID "CH-001" स्थायी रहेगा।
+Roadmap items are planned work, not claims of implemented functionality. A module is complete only after implementation and testing.
 
-4. OFFICIAL COMEDY IDENTITY
+## Canonical document
 
-Style: Desi Kanpuriya Relatable Comedy
+The complete and controlling project rules are maintained in:
 
-तीन Creative Inspirations का मिश्रण:
+[project-bible/master-bible.md](project-bible/master-bible.md)
 
-1. Sheru Bhai जैसी रोजमर्रा की घटनाएँ और मजेदार Twists।
-2. Chacha Chaudhary जैसी बुद्धिमानी और दिमागी तिकड़म की प्रेरणा।
-3. Desi Mohalla Comedy — कनपुरिया भाषा, पड़ोसी, रिश्तेदार और घरेलू परिस्थितियाँ।
-
-ये केवल Creative Inspirations हैं। किसी दूसरे Character, Story, Dialogue या विशिष्ट पहचान की नकल नहीं होगी।
-
-गट्टू चाचा की अपनी Original Identity और Original Stories होंगी।
-
-5. DIALOGUE STYLE BIBLE
-
-Dialogue की भाषा:
-
-- ठेठ कनपुरिया बोलचाल।
-- मजेदार देसी मुहावरे।
-- स्वाभाविक और छोटे संवाद।
-- चुटीले जवाब।
-- दिमागी तिकड़म।
-- मजेदार शब्दों का खेल।
-- यादगार Punchlines।
-
-Dialogue किताबी हिंदी जैसे नहीं लगने चाहिए।
-
-हर Dialogue Character Personality और Situation के अनुसार लिखा जाएगा।
-
-अनावश्यक लंबे संवादों से बचना है। आवाज और Dialogue Timing वीडियो की अवधि के अनुरूप होंगे।
-
-6. RELATABLE STORY ENGINE
-
-कहानियाँ रोजमर्रा की भारतीय जिंदगी से प्रेरित होंगी।
-
-मुख्य विषय:
-
-- मोहल्ले की घटनाएँ।
-- चाय की दुकान।
-- पड़ोसियों की नोकझोंक।
-- रिश्तेदारों की आदतें।
-- घरेलू परिस्थितियाँ।
-- मोबाइल और सोशल मीडिया।
-- पैसे और उधार के किस्से।
-- देसी जुगाड़।
-- गलतफहमियाँ और मजेदार समाधान।
-
-लक्ष्य: दर्शक कहानी में अपनी जिंदगी या अपने परिचित लोगों की झलक देखें।
-
-हर कहानी Original होगी और उसका अपना स्पष्ट Comedy Twist होगा।
-
-7. SHAREABILITY & STORY PACING FORMULA
-
-हर वीडियो में ये कहानी के मुख्य चरण होंगे:
-
-1. Hook: शुरुआत में ध्यान खींचने वाली घटना।
-2. Relatable Situation: दर्शकों को जानी-पहचानी परिस्थिति।
-3. Gattu Chacha's Trick: गट्टू चाचा की अनोखी तिकड़म।
-4. Comedy Escalation: परिस्थिति का मजेदार तरीके से आगे बढ़ना।
-5. Punchline: अप्रत्याशित और यादगार मजाक।
-6. Ending: छोटा और प्रभावशाली समापन।
-
-Timing Rules
-
-- 60 सेकंड के वीडियो में लगभग 0–5 सेकंड Hook, 5–15 सेकंड Situation, 15–30 सेकंड Trick, 30–45 सेकंड Escalation और 45–60 सेकंड Punchline/Ending के लिए रखे जा सकते हैं।
-- 45–59 सेकंड के वीडियो में यही चरण कुल अवधि के अनुसार संक्षिप्त होंगे।
-- यह Flexible Story Pacing है, हर कहानी के लिए कठोर टाइमिंग नहीं।
-
-लक्ष्य: ऐसी कॉमेडी जिसे दर्शक अपने दोस्तों और रिश्तेदारों के साथ शेयर करना चाहें।
-
-वायरल होने की कोई गारंटी नहीं होगी।
-
-8. VISUAL STYLE BIBLE
-
-- Cinematic Stylized 3D Animation।
-- Expressive Facial Animation।
-- Natural Body Movement।
-- Detailed Environments।
-- Consistent Lighting।
-- Smooth Camera Movement।
-- Consistent Character Proportions।
-- High-Quality Rendering।
-
-Visual Quality हर पार्ट में एक जैसी बनाए रखने की कोशिश होगी।
-
-9. MULTI-AI PRODUCTION ENGINE
-
-Default Production Allocation
-
-Video Parts| Preferred AI Engine
-Parts 1–3| Gemini
-Parts 4–6| Google Flow
-
-यह प्रारंभिक Default Workflow है, अनिवार्य तकनीकी सीमा नहीं।
-
-Additional Engines
-
-भविष्य में अन्य AI Animation Engines को Adapter Architecture के माध्यम से जोड़ने की व्यवस्था होगी।
-
-API & Manual Workflow
-
-- Official API उपलब्ध होने पर ही API Integration।
-- API उपलब्ध न होने पर Manual Import/Export।
-- किसी भी Tool की क्षमता का झूठा दावा नहीं होगा।
-- Tool-specific Prompt Adapter आवश्यक होगा।
-
-10. CONTINUITY ENGINE
-
-हर पार्ट के लिए निम्न References सुरक्षित रखे जाएँगे:
-
-- Character Reference।
-- Location Reference।
-- Previous End Frame।
-- Current Start Frame।
-- Intermediate Reference Frame।
-- Current End Frame।
-- Camera Position।
-- Lighting।
-- Costume।
-- Props।
-- Character Position।
-
-Continuity Rules
-
-- एक पार्ट का वास्तविक End Frame अगले पार्ट का Start Reference बनेगा।
-- Character Identity स्थिर रहेगी।
-- Location और Lighting में अनधिकृत बदलाव नहीं होंगे।
-- Costume और Props की स्थिति जाँची जाएगी।
-- Camera Direction और Spatial Continuity जाँची जाएगी।
-- हर पार्ट के बाद Continuity Audit आवश्यक होगा।
-
-यदि कोई Reference उपलब्ध नहीं है, तो उसे Verified घोषित नहीं किया जाएगा।
-
-11. STORYBOARD & PROMPT ENGINE
-
-हर पार्ट के लिए:
-
-- Start Frame।
-- Intermediate Frame।
-- End Frame।
-- Camera Instructions।
-- Action Instructions।
-- Dialogue Timing।
-- Sound Instructions।
-- Tool-Specific Generation Prompt।
-- Negative Instructions।
-- Continuity Requirements।
-
-Storyboard और Video Prompt एक-दूसरे से मेल खाने चाहिए।
-
-12. AUDIO ENGINE
-
-- Hindi Character Voice।
-- Consistent Voice Identity।
-- Dialogue Timing।
-- Ambient Sound।
-- Sound Effects।
-- Optional Background Music।
-
-Audio को Video के साथ Synchronize करना आवश्यक होगा।
-
-13. VIDEO ASSEMBLER
-
-मुख्य कार्य:
-
-- सभी Parts Import करना।
-- सही Sequence में जोड़ना।
-- Duration और Quality Check।
-- Audio Synchronization।
-- Scene Transitions।
-- Final 9:16 Export।
-- Final Video Preview।
-
-Final Export से पहले पूरी वीडियो की जाँच होगी।
-
-14. CREDIT MANAGER
-
-- Available Credits।
-- Estimated Usage।
-- Actual Usage।
-- Failed Generations।
-- Cost Per Video।
-- Monthly Usage।
-
-किसी भी Paid Generation या Paid API उपयोग से पहले स्पष्ट अनुमति आवश्यक होगी।
-
-15. QUALITY CONTROL
-
-हर पार्ट में जाँच:
-
-- Character Identity।
-- Face Consistency।
-- Costume Consistency।
-- Location Consistency।
-- Camera Continuity।
-- Action Continuity।
-- Audio Synchronization।
-- Video Duration।
-- Export Quality।
-
-किसी समस्या को छिपाया नहीं जाएगा। Failed या Unverified परिणाम को स्पष्ट रूप से दिखाया जाएगा।
-
-16. MOBILE DASHBOARD
-
-Dashboard में ये Modules होंगे:
-
-1. Create Project
-2. Story Generator
-3. Character Library
-4. Location Library
-5. Storyboard Generator
-6. AI Tool Selector
-7. Prompt Generator
-8. Continuity Checker
-9. Credit Manager
-10. Video Assembler
-11. Final Export
-
-Interface Mobile-Friendly और सरल होना चाहिए।
-
-17. DEVELOPMENT ROADMAP
-
-प्रस्तावित Development Order:
-
-1. Project Bible।
-2. Character & Asset Library।
-3. Story & Dialogue Engine।
-4. Storyboard Engine।
-5. AI Prompt Engine।
-6. Gemini Workflow Support।
-7. Google Flow Workflow Support।
-8. Additional AI Adapters।
-9. Continuity Engine।
-10. Video Assembler।
-11. Mobile Dashboard।
-12. Testing & Quality Control।
-
-हर Module को वास्तविक परीक्षण के बाद ही Completed घोषित किया जाएगा।
-
-18. GOVERNANCE & APPROVAL RULES
-
-- बिना अनुमति Image Generation नहीं।
-- बिना अनुमति Video Generation नहीं।
-- बिना अनुमति Paid API या Paid Generation नहीं।
-- Character Design में अनधिकृत बदलाव नहीं।
-- किसी भी Generation को स्वतः Approved नहीं माना जाएगा।
-- हर Module का वास्तविक परीक्षण आवश्यक है।
-- GitHub में Version History सुरक्षित रखनी होगी।
-- User Final Creative Director होगा।
-
----
-
-DOCUMENT CONTROL
-
-Project: Desi AI 3D Video Studio
-Official Character: गट्टू चाचा
-Character ID: CH-001
-Official Tagline: न बंदूक, न तलवार… गट्टू चाचा का दिमाग ही है हथियार!
-Comedy Identity: Desi Kanpuriya Relatable Comedy
-Video Duration: 45–60 Seconds
-Video Structure: Up to 6 Parts, Maximum 10 Seconds Each
-Version: 1.2
-Status: DRAFT — AWAITING USER REVIEW
+**Master Project Bible v1.3 — APPROVED & LOCKED**  
+Lock date: 2026-12-25  
+Any change to locked decisions requires explicit user approval and a new document version.

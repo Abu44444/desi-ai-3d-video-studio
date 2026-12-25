@@ -90,6 +90,18 @@ Roadmap items are planned work, not claims of implemented functionality. A modul
 
 **Phase 1 status:** Foundation documentation and governance committed. The exact approved character-sheet binary is registered but has not yet been verified as committed to this repository; see the Asset Management document and audit report.
 
+## Phase 2 — Technical Architecture
+
+**Status:** Design documentation in progress — awaiting user review. No working application or integrations are claimed.
+
+- [Technical Architecture Overview](technical/architecture-overview.md)
+- [Core Data Model](technical/data-model.md)
+- [AI Tool Adapter Specification](technical/ai-tool-adapter-spec.md)
+- [Security, Privacy & Cost Safeguards](technical/security-and-privacy.md)
+- [Phase 2 Plan & Acceptance Gates](technical/phase-2-plan.md)
+
+The proposed direction is a mobile-first, modular, local-first Studio with manual import/export as a baseline and optional verified official API adapters. No AI provider is mandatory; tool selection remains user-controlled.
+
 ## Canonical document
 
 The complete and controlling project rules are maintained in:

@@ -28,11 +28,67 @@ export const deleteProductionPlan=(id:string)=>runRequest<undefined>(PRODUCTION_
 export const getAsset=(id:string)=>runRequest<StoredAsset|undefined>(ASSET_STORE,'readonly',s=>s.get(id))
 export const listAssets=()=>runRequest<StoredAsset[]>(ASSET_STORE,'readonly',s=>s.getAll())
 export const saveAsset=(a:StoredAsset)=>runRequest<IDBValidKey>(ASSET_STORE,'readwrite',s=>s.put(a))
-async function collectBackup(){const [projects,stories,prompts,assets,qc,productionPlans]=await Promise.all([listProjects(),listStories(),listPrompts(),listAssets(),listQcRecords(),listProductionPlans()]);const assetPayload=await Promise.all(assets.map(async a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,blobData:Array.from(new Uint8Array(await a.blob.arrayBuffer()))})));return {format:'desi-ai-studio-backup',version:4,exportedAt:new Date().toISOString(),projects,stories,prompts,qc,productionPlans,assets:assetPayload}}
+async function writeRecords(entries:Array<{store:string;record:object}>):Promise<void>{
+ const db=await openDatabase()
+ await new Promise<void>((resolve,reject)=>{
+  const stores=[...new Set(entries.map(entry=>entry.store))]
+  const tx=db.transaction(stores,'readwrite')
+  for(const entry of entries)tx.objectStore(entry.store).put(entry.record)
+  tx.oncomplete=()=>resolve()
+  tx.onerror=()=>reject(tx.error??new Error('इम्पोर्ट ट्रांजैक्शन विफल हुआ।'))
+  tx.onabort=()=>reject(tx.error??new Error('इम्पोर्ट रद्द हुआ; कोई रिकॉर्ड सेव नहीं हुआ।'))
+ })
+ db.close()
+}
+async function collectBackup(){const [projects,stories,prompts,assets,qc,productionPlans]=await Promise.all([listProjects(),listStories(),listPrompts(),listAssets(),listQcRecords(),listProductionPlans()]);const assetPayload=await Promise.all(assets.map(async a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,blobData:Array.from(new Uint8Array(await a.blob.arrayBuffer())),projectId:a.projectId})));return {format:'desi-ai-studio-backup',version:4,exportedAt:new Date().toISOString(),projects,stories,prompts,qc,productionPlans,assets:assetPayload}}
 export async function exportBackup():Promise<Blob>{return new Blob([JSON.stringify(await collectBackup())],{type:'application/json'})}
-type BackupData={format?:string;version?:number;projects?:StudioProject[];stories?:StoryDocument[];prompts?:PromptTemplate[];qc?:QcRecord[];productionPlans?:ProductionPlan[];assets?:Array<{id:string;name:string;type:string;updatedAt:string;blobData:number[]}>}
-function validateBackup(data:BackupData):asserts data is BackupData&{projects:StudioProject[];assets:NonNullable<BackupData['assets']>}{if(data.format!=='desi-ai-studio-backup'||![1,2,3,4].includes(data.version??0)||!Array.isArray(data.projects)||!Array.isArray(data.assets))throw new Error('यह Desi Studio का मान्य बैकअप नहीं है।');if(data.projects.length>500||data.assets.length>2000||(data.stories?.length??0)>1000||(data.productionPlans?.length??0)>500)throw new Error('बैकअप में रिकॉर्ड की संख्या सुरक्षित सीमा से अधिक है।')}
-async function persistBackup(data:BackupData){validateBackup(data);for(const p of data.projects)await saveProject(p);for(const s of data.stories??[])await saveStory(s);for(const p of data.prompts??[])await savePrompt(p);for(const q of data.qc??[])await saveQcRecord(q);for(const plan of data.productionPlans??[])await saveProductionPlan(plan);for(const a of data.assets){if(!Array.isArray(a.blobData)||a.blobData.length>50*1024*1024)throw new Error('एसेट डेटा अमान्य या बहुत बड़ा है।');await saveAsset({id:a.id,name:a.name,type:a.type,blob:new Blob([new Uint8Array(a.blobData)],{type:a.type}),updatedAt:a.updatedAt,projectId:a.projectId})}}
+type BackupData={format?:string;version?:number;projects?:StudioProject[];stories?:StoryDocument[];prompts?:PromptTemplate[];qc?:QcRecord[];productionPlans?:ProductionPlan[];assets?:Array<{id:string;name:string;type:string;updatedAt:string;blobData:number[];projectId?:string}>}
+function validateBackup(data:BackupData):asserts data is BackupData&{projects:StudioProject[];assets:NonNullable<BackupData['assets']>}{
+ if(data.format!=='desi-ai-studio-backup'||![1,2,3,4].includes(data.version??0)||!Array.isArray(data.projects)||!Array.isArray(data.assets))throw new Error('यह Desi Studio का मान्य बैकअप नहीं है।')
+ if(data.projects.length>500||data.assets.length>2000||(data.stories?.length??0)>1000||(data.prompts?.length??0)>2000||(data.qc?.length??0)>500||(data.productionPlans?.length??0)>500)throw new Error('बैकअप में रिकॉर्ड की संख्या सुरक्षित सीमा से अधिक है।')
+ const validRows=(rows:unknown[]|undefined)=>rows===undefined||Array.isArray(rows)&&rows.every(row=>!!row&&typeof row==='object'&&typeof (row as {id?:unknown}).id==='string'&&(row as {id:string}).id.length>0)
+ if(!validRows(data.projects)||!validRows(data.stories)||!validRows(data.prompts)||!validRows(data.qc)||!validRows(data.productionPlans))throw new Error('बैकअप में किसी रिकॉर्ड की ID अमान्य है।')
+ let totalBytes=0
+ for(const asset of data.assets){if(!asset||typeof asset.id!=='string'||typeof asset.name!=='string'||typeof asset.type!=='string'||!Array.isArray(asset.blobData)||asset.blobData.some(byte=>!Number.isInteger(byte)||byte<0||byte>255)||asset.blobData.length>50*1024*1024)throw new Error('एसेट डेटा अमान्य या बहुत बड़ा है।');totalBytes+=asset.blobData.length;if(totalBytes>100*1024*1024)throw new Error('बैकअप assets कुल 100 MB से बड़े हैं।')}
+}
+async function persistBackup(data:BackupData){
+ validateBackup(data)
+ const entries:Array<{store:string;record:object}>=[]
+ for(const p of data.projects)entries.push({store:PROJECT_STORE,record:p})
+ for(const story of data.stories??[])entries.push({store:STORY_STORE,record:story})
+ for(const prompt of data.prompts??[])entries.push({store:PROMPT_STORE,record:prompt})
+ for(const qc of data.qc??[])entries.push({store:QC_STORE,record:qc})
+ for(const plan of data.productionPlans??[])entries.push({store:PRODUCTION_STORE,record:plan})
+ for(const asset of data.assets)entries.push({store:ASSET_STORE,record:{id:asset.id,name:asset.name,type:asset.type,blob:new Blob([new Uint8Array(asset.blobData)],{type:asset.type}),updatedAt:asset.updatedAt,projectId:asset.projectId}})
+ await writeRecords(entries)
+}
 export async function importBackup(file:File):Promise<void>{if(file.size>100*1024*1024)throw new Error('JSON बैकअप 100 MB से बड़ा है।');let data:BackupData;try{data=JSON.parse(await file.text()) as BackupData}catch{throw new Error('JSON बैकअप पढ़ा नहीं जा सका।')}await persistBackup(data)}
 export async function exportProductionPackage(projectId:string):Promise<Blob>{const project=(await listProjects()).find(p=>p.id===projectId);if(!project)throw new Error('चुना हुआ प्रोजेक्ट नहीं मिला।');const stories=(await listStories()).filter(s=>s.projectId===projectId),allAssets=await listAssets(),assets=allAssets.filter(a=>a.projectId===projectId||a.id==='CH-001-sheet'),productionPlan=(await listProductionPlans()).find(p=>p.projectId===projectId);const manifest={format:'desi-ai-production-package',version:2,createdAt:new Date().toISOString(),project,stories,productionPlan,assets:assets.map(a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,path:'media/'+encodeURIComponent(a.id)+'-'+encodeURIComponent(a.name)}))};const files=[{path:'manifest.json',data:JSON.stringify(manifest,null,2)},{path:'README.txt',data:'Desi AI 3D Video Studio production package. Import this ZIP in the Studio. Media files are stored in media/. No credentials or API keys are included.'}];for(let i=0;i<assets.length;i++)files.push({path:manifest.assets[i].path,data:assets[i].blob} as never);return createZip(files)}
-export async function importProductionPackage(file:File):Promise<{projects:number;stories:number;assets:number}>{const entries=await readZip(file);const manifestBytes=entries.get('manifest.json');if(!manifestBytes)throw new Error('Production ZIP में manifest.json नहीं मिला।');let m:any;try{m=JSON.parse(new TextDecoder().decode(manifestBytes))}catch{throw new Error('Production package manifest अमान्य है।')}if(m.format!=='desi-ai-production-package'||![1,2].includes(m.version)||!m.project?.id||!Array.isArray(m.stories)||!Array.isArray(m.assets))throw new Error('Production package का schema समर्थित नहीं है।');if(m.stories.length>1000||m.assets.length>2000)throw new Error('पैकेज में रिकॉर्ड की संख्या सीमा से अधिक है।');const pending=[];for(const meta of m.assets){if(typeof meta.path!=='string'||!meta.path.startsWith('media/'))throw new Error('Asset path अमान्य है।');const bytes=entries.get(meta.path);if(!bytes)throw new Error('पैकेज में एक media file गायब है।');if(bytes.length>50*1024*1024)throw new Error('एक media asset 50 MB से बड़ा है।');pending.push({id:String(meta.id),name:String(meta.name),type:String(meta.type),updatedAt:String(meta.updatedAt),blob:new Blob([bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer],{type:String(meta.type)})})}await saveProject(m.project as StudioProject);for(const story of m.stories)await saveStory(story as StoryDocument);if(m.productionPlan?.projectId===m.project.id)await saveProductionPlan(m.productionPlan as ProductionPlan);for(const asset of pending)await saveAsset({...asset,projectId:m.project.id});return {projects:1,stories:m.stories.length,assets:pending.length}}
+export async function importProductionPackage(file:File):Promise<{projects:number;stories:number;assets:number}>{
+ const entries=await readZip(file)
+ const manifestBytes=entries.get('manifest.json')
+ if(!manifestBytes)throw new Error('Production ZIP में manifest.json नहीं मिला।')
+ let m:unknown
+ try{m=JSON.parse(new TextDecoder().decode(manifestBytes))}catch{throw new Error('Production package manifest अमान्य है।')}
+ const data=m as {format?:string;version?:number;project?:StudioProject;stories?:StoryDocument[];productionPlan?:ProductionPlan;assets?:Array<{id:string;name:string;type:string;updatedAt:string;path:string}>}
+ if(data.format!=='desi-ai-production-package'||![1,2].includes(data.version??0)||!data.project?.id||!Array.isArray(data.stories)||!Array.isArray(data.assets))throw new Error('Production package का schema समर्थित नहीं है।')
+ if(data.stories.length>1000||data.assets.length>2000)throw new Error('पैकेज में रिकॉर्ड की संख्या सीमा से अधिक है।')
+ if(data.stories.some(story=>!story?.id||story.projectId!==data.project?.id))throw new Error('पैकेज में किसी कहानी का project link अमान्य है।')
+ if(data.productionPlan&&data.productionPlan.projectId!==data.project.id)throw new Error('Production plan का project link अमान्य है।')
+ const pending:StoredAsset[]=[]
+ const seen=new Set<string>()
+ for(const meta of data.assets){
+  if(!meta||typeof meta.id!=='string'||typeof meta.name!=='string'||typeof meta.type!=='string'||typeof meta.path!=='string'||!meta.path.startsWith('media/')||seen.has(meta.path))throw new Error('Asset metadata या path अमान्य है。')
+  seen.add(meta.path)
+  const bytes=entries.get(meta.path)
+  if(!bytes)throw new Error('पैकेज में एक media file गायब है।')
+  if(bytes.length>50*1024*1024)throw new Error('एक media asset 50 MB से बड़ा है।')
+  pending.push({id:meta.id,name:meta.name,type:meta.type,updatedAt:meta.updatedAt,projectId:data.project.id,blob:new Blob([bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer],{type:meta.type})})
+ }
+ const writes:Array<{store:string;record:object}>=[{store:PROJECT_STORE,record:data.project}]
+ for(const story of data.stories)writes.push({store:STORY_STORE,record:story})
+ if(data.productionPlan)writes.push({store:PRODUCTION_STORE,record:data.productionPlan})
+ for(const asset of pending)writes.push({store:ASSET_STORE,record:asset})
+ await writeRecords(writes)
+ return {projects:1,stories:data.stories.length,assets:pending.length}
+}

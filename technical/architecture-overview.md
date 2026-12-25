@@ -1,8 +1,8 @@
 # TECHNICAL ARCHITECTURE OVERVIEW
 
 **Document:** Technical Architecture  
-**Version:** 0.1  
-**Status:** DRAFT — AWAITING USER REVIEW  
+**Version:** 1.0  
+**Status:** DESIGN PACKAGE COMPLETE — PROPOSED DECISIONS AWAITING USER SIGN-OFF  
 **Project:** Desi AI 3D Video Studio  
 **Authority:** Master Project Bible v1.3
 
@@ -113,18 +113,28 @@ The first MVP should not require a paid backend. Evaluate browser-local persiste
 6. Add optional provider adapters only after capability and authorization checks.
 7. Add assembly automation only after choosing and testing a suitable supported implementation.
 
-## 9. ARCHITECTURE DECISIONS STILL OPEN
+## 9. PROPOSED MVP TECHNOLOGY DECISIONS
 
-- Web app only versus installable PWA.
-- Browser-local database choice and backup/export format.
-- Whether an optional cloud sync service is needed later.
-- Video assembly library/editor integration.
-- Authentication and multi-device access, if required.
-- Which providers, if any, expose official APIs appropriate to this project.
+See [MVP Stack Decision](mvp-stack-decision.md) for the full rationale. Proposed choices:
+- React + TypeScript + Vite for a responsive web application.
+- PWA capability as a later, tested enhancement; do not promise installability before Android browser verification.
+- IndexedDB via Dexie for local structured records.
+- Zod for import/schema validation and JSZip for portable backup archives.
+- Vitest for domain/schema tests and Playwright for browser workflow tests.
+- No mandatory backend, paid service, cloud sync, or provider API in the first MVP.
 
-Do not decide these by assumption. Validate against device compatibility, cost, official documentation, user workflow, and actual tests.
+See [Persistence, Backup & Restore](persistence-backup-restore.md) and [Project Import & Export](import-export-spec.md) for the proposed data portability contract.
 
-## 10. ACCEPTANCE CRITERIA
+## 10. REMAINING PRODUCT DECISIONS
+
+- User sign-off on the proposed stack and local-only persistence trade-off.
+- Whether cloud sync is ever required; excluded from MVP until explicitly requested.
+- Video assembly/editor integration; separate evaluation after manual workflow is proven.
+- Provider APIs; verify current official docs and user authorization individually.
+
+The target Android browser/device must pass a prototype smoke test before compatibility is claimed.
+
+## 11. ACCEPTANCE CRITERIA
 
 Architecture is ready for implementation when:
 - All major modules and their responsibilities are clear.
@@ -136,4 +146,4 @@ Architecture is ready for implementation when:
 - No paid service or unsupported API is required for the basic workflow.
 - Backup/export and loss-of-local-data risks are documented.
 
-**END — TECHNICAL ARCHITECTURE OVERVIEW v0.1**
+**END — TECHNICAL ARCHITECTURE OVERVIEW v1.0**

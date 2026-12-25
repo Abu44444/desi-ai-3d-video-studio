@@ -24,11 +24,11 @@ export async function readZip(blob:Blob,maxBytes=100*1024*1024):Promise<Map<stri
  const count=view.getUint16(eocd+10,true),cdOffset=view.getUint32(eocd+16,true);if(count>2000)throw new Error('ZIP में बहुत अधिक फ़ाइलें हैं।')
  const result=new Map<string,Uint8Array>();let p=cdOffset
  for(let i=0;i<count;i++){if(view.getUint32(p,true)!==0x02014b50)throw new Error('ZIP directory corrupt है।')
- const method=view.getUint16(p+10,true),size=view.getUint32(p+24,true),nameLen=view.getUint16(p+28,true),extraLen=view.getUint16(p+30,true),commentLen=view.getUint16(p+32,true),localOffset=view.getUint32(p+42,true),name=decoder.decode(bytes.slice(p+46,p+46+nameLen));safePath(name)
+ const method=view.getUint16(p+10,true),expectedCrc=view.getUint32(p+16,true),size=view.getUint32(p+24,true),nameLen=view.getUint16(p+28,true),extraLen=view.getUint16(p+30,true),commentLen=view.getUint16(p+32,true),localOffset=view.getUint32(p+42,true),name=decoder.decode(bytes.slice(p+46,p+46+nameLen));safePath(name)
  if(method!==0)throw new Error('इस MVP में केवल uncompressed ZIP पैकेज समर्थित हैं।')
  if(size>maxBytes)throw new Error('ZIP entry सुरक्षित सीमा से बड़ी है।')
  const lp=localOffset,localName=view.getUint16(lp+26,true),localExtra=view.getUint16(lp+28,true),start=lp+30+localName+localExtra,data=bytes.slice(start,start+size)
- if(data.length!==size)throw new Error('ZIP entry अधूरी है।')
+ if(data.length!==size)throw new Error('ZIP entry अधूरी है।');if(crc32(data)!==expectedCrc)throw new Error('ZIP entry checksum मेल नहीं खाता।')
  if(result.has(name))throw new Error('ZIP में duplicate filename मिला।')
  result.set(name,data);p+=46+nameLen+extraLen+commentLen
  }

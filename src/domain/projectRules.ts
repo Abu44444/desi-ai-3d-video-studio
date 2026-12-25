@@ -18,6 +18,7 @@ export type ProductionPart = {
 
 export function validateProductionParts(parts: ProductionPart[]) {
   const errors: string[] = []
+  if (parts.length === 0) errors.push('कम से कम एक प्रोडक्शन पार्ट जोड़ें।')
   if (parts.length > PROJECT_RULES.maximumParts) errors.push('एक एपिसोड में अधिकतम 6 पार्ट हो सकते हैं।')
   const seen = new Set<number>()
   for (const part of parts) {

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { validateProductionParts, type ProductionPart } from './domain/projectRules'
-import { deleteProject, exportBackup, getAsset, importBackup, listProjects, saveAsset, saveProject, type StudioProject } from './domain/storage'
+import { createScene, validateStory, type StoryDocument, type StoryScene } from './domain/storyboard'
+import { deleteProject, deleteStory, exportBackup, getAsset, importBackup, listProjects, listStories, saveAsset, saveProject, saveStory, type StudioProject } from './domain/storage'
 import './styles.css'
 
-type Section = 'overview' | 'projects' | 'characters' | 'workflow' | 'settings'
+type Section = 'overview' | 'projects' | 'stories' | 'characters' | 'workflow' | 'settings'
 const navigation: { id: Section; label: string; symbol: string }[] = [
   { id: 'overview', label: 'होम', symbol: '⌂' }, { id: 'projects', label: 'प्रोजेक्ट', symbol: '▣' },
-  { id: 'characters', label: 'कैरेक्टर', symbol: '◉' }, { id: 'workflow', label: 'वर्कफ़्लो', symbol: '⇢' },
+  { id: 'stories', label: 'कहानी', symbol: '✎' }, { id: 'characters', label: 'कैरेक्टर', symbol: '◉' }, { id: 'workflow', label: 'वर्कफ़्लो', symbol: '⇢' },
   { id: 'settings', label: 'सेटिंग', symbol: '⚙' },
 ]
 const statusLabels = { planning: 'योजना', production: 'प्रोडक्शन', review: 'रिव्यू', complete: 'पूरा' } as const
@@ -15,6 +16,16 @@ const newId = () => crypto.randomUUID()
 function App() {
   const [section, setSection] = useState<Section>('overview')
   const [projects, setProjects] = useState<StudioProject[]>([])
+  const [stories, setStories] = useState<StoryDocument[]>([])
+  const [storyId, setStoryId] = useState<string | null>(null)
+  const [storyTitle, setStoryTitle] = useState('')
+  const [storyProjectId, setStoryProjectId] = useState('')
+  const [logline, setLogline] = useState('')
+  const [hook, setHook] = useState('')
+  const [synopsis, setSynopsis] = useState('')
+  const [script, setScript] = useState('')
+  const [punchline, setPunchline] = useState('')
+  const [scenes, setScenes] = useState<StoryScene[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [title, setTitle] = useState('')
   const [episode, setEpisode] = useState('एपिसोड 1')
@@ -25,10 +36,19 @@ function App() {
   const [characterImage, setCharacterImage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const refresh = async () => setProjects((await listProjects()).sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)))
+  const refresh = async () => { const [projectRows, storyRows] = await Promise.all([listProjects(), listStories()]); setProjects(projectRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))); setStories(storyRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))) }
   useEffect(() => { refresh().catch(error => setMessage(error.message)); getAsset('CH-001-sheet').then(async asset => { if (asset) setCharacterImage(URL.createObjectURL(asset.blob)) }).catch(() => undefined) }, [])
   const validation = useMemo(() => validateProductionParts(parts), [parts])
 
+  function blankStory() { setStoryId(null); setStoryTitle(''); setStoryProjectId(selected ?? projects[0]?.id ?? ''); setLogline(''); setHook(''); setSynopsis(''); setScript(''); setPunchline(''); setScenes([createScene(1)]); setSection('stories') }
+  function editStory(story: StoryDocument) { setStoryId(story.id); setStoryTitle(story.title); setStoryProjectId(story.projectId); setLogline(story.logline); setHook(story.hook); setSynopsis(story.synopsis); setScript(story.script); setPunchline(story.punchline); setScenes(story.scenes); setSection('stories') }
+  async function handleStorySave() {
+    const draft: StoryDocument = { id: storyId ?? newId(), projectId: storyProjectId, title: storyTitle.trim(), logline, hook, synopsis, script, punchline, aspectRatio: '9:16', parts: projects.find(project => project.id === storyProjectId)?.parts ?? [], scenes, updatedAt: new Date().toISOString() }
+    const check = validateStory(draft); if (!check.valid) { setMessage(check.errors.join(' ')); return }
+    try { await saveStory(draft); await refresh(); setStoryId(draft.id); setMessage('कहानी, स्क्रिप्ट और स्टोरीबोर्ड लोकल डिवाइस पर सेव हो गए।') } catch (error) { setMessage(error instanceof Error ? error.message : 'कहानी सेव नहीं हुई।') }
+  }
+  function updateScene(id: string, key: keyof StoryScene, value: string) { setScenes(current => current.map(scene => scene.id === id ? { ...scene, [key]: value } : scene)) }
+  async function handleStoryDelete(id: string) { if (!window.confirm('क्या यह कहानी और उसका स्टोरीबोर्ड हटाना है?')) return; await deleteStory(id); await refresh(); if (storyId === id) blankStory(); setMessage('कहानी हटा दी गई।') }
   function blankProject() {
     setSelected(null); setTitle(''); setEpisode('एपिसोड 1'); setNotes(''); setStatus('planning')
     setParts(Array.from({length:6},(_,i)=>({id:newId(),sequenceNumber:i+1,durationSeconds:8})))
@@ -92,6 +112,29 @@ function App() {
         <div className="button-row"><button className="primary-button" onClick={handleSave}>प्रोजेक्ट सेव करें</button><button className="secondary-button" onClick={()=>setParts(Array.from({length:6},(_,i)=>({id:newId(),sequenceNumber:i+1,durationSeconds:8})))}>6 × 8 सेकंड सेट करें</button></div>
         <div className="section-heading"><div><p className="eyebrow">SAVED PROJECTS</p><h3>सेव किए गए प्रोजेक्ट</h3></div></div>
         <div className="project-list">{projects.map(project=><ProjectCard key={project.id} project={project} onEdit={editProject} onDelete={handleDelete}/>)}</div>
+      </section>}
+      {section==='stories' && <section className="content-panel wide-panel"><div className="panel-heading"><div><p className="eyebrow">STORY · SCRIPT · STORYBOARD</p><h2>{storyId ? 'कहानी एडिट करें' : 'नई कहानी बनाएँ'}</h2></div><button className="secondary-button" onClick={blankStory}>+ नई कहानी</button></div>
+        {projects.length===0 ? <p className="small-warning">पहले Projects सेक्शन में एक प्रोजेक्ट सेव करें। कहानी उसी प्रोजेक्ट से जुड़ती है।</p> : <>
+          <div className="form-grid"><label>किस प्रोजेक्ट के लिए?<select value={storyProjectId} onChange={e=>setStoryProjectId(e.target.value)}><option value="">प्रोजेक्ट चुनें</option>{projects.map(project=><option key={project.id} value={project.id}>{project.title} · {project.episode}</option>)}</select></label><label>कहानी का शीर्षक<input value={storyTitle} onChange={e=>setStoryTitle(e.target.value)} placeholder="कहानी का नाम"/></label></div>
+          <label>एक लाइन में कहानी (Logline)<input value={logline} onChange={e=>setLogline(e.target.value)} placeholder="पूरी कहानी का मूल विचार एक लाइन में"/></label>
+          <label>शुरुआती हुक<input value={hook} onChange={e=>setHook(e.target.value)} placeholder="पहले 2–3 सेकंड में दर्शक क्यों रुकेंगे?"/></label>
+          <label>कहानी का सार<textarea rows={3} value={synopsis} onChange={e=>setSynopsis(e.target.value)} placeholder="शुरुआत, समस्या, मोड़ और समाधान..."/></label>
+          <label>स्क्रिप्ट / संवाद<textarea rows={8} value={script} onChange={e=>setScript(e.target.value)} placeholder="दृश्य के अनुसार संवाद और एक्शन लिखें..."/></label>
+          <label>अंतिम पंचलाइन<input value={punchline} onChange={e=>setPunchline(e.target.value)} placeholder="याद रहने वाला आखिरी मज़ेदार संवाद"/></label>
+          <div className="section-heading"><div><p className="eyebrow">SHOT-BY-SHOT BOARD</p><h3>स्टोरीबोर्ड दृश्य</h3></div><button className="secondary-button" onClick={()=>setScenes(current=>[...current,createScene(current.length+1)])} disabled={scenes.length>=30}>+ दृश्य जोड़ें</button></div>
+          {scenes.map(scene=><article className="scene-editor" key={scene.id}><div className="scene-heading"><strong>दृश्य {scene.sceneNumber}</strong><button className="danger-button" onClick={()=>setScenes(current=>current.filter(item=>item.id!==scene.id).map((item,index)=>({...item,sceneNumber:index+1})))}>हटाएँ</button></div>
+            <label>दृश्य का नाम<input value={scene.title} onChange={e=>updateScene(scene.id,'title',e.target.value)} placeholder="जैसे: चाचा की एंट्री"/></label>
+            <div className="form-grid"><label>लोकेशन / बैकग्राउंड<input value={scene.location} onChange={e=>updateScene(scene.id,'location',e.target.value)} placeholder="मोहल्ले की गली"/></label><label>कैमरा / शॉट<input value={scene.camera} onChange={e=>updateScene(scene.id,'camera',e.target.value)} placeholder="मीडियम शॉट, स्लो पुश-इन"/></label></div>
+            <label>एक्शन / दृश्य में क्या होगा?<textarea rows={2} value={scene.action} onChange={e=>updateScene(scene.id,'action',e.target.value)}/></label>
+            <label>डायलॉग<textarea rows={2} value={scene.dialogue} onChange={e=>updateScene(scene.id,'dialogue',e.target.value)}/></label>
+            <label>Ambience / SFX (BGM नहीं)<input value={scene.sfx} onChange={e=>updateScene(scene.id,'sfx',e.target.value)} placeholder="गली का माहौल, कदमों की आवाज़, दरवाज़ा..."/></label>
+            <div className="form-grid"><label>Start Frame का विवरण<textarea rows={2} value={scene.startFrame} onChange={e=>updateScene(scene.id,'startFrame',e.target.value)} placeholder="शॉट की शुरुआत में पोज़, कैमरा और लोकेशन"/></label><label>End Frame का विवरण<textarea rows={2} value={scene.endFrame} onChange={e=>updateScene(scene.id,'endFrame',e.target.value)} placeholder="अगले शॉट से जुड़ने वाला अंतिम फ्रेम"/></label></div>
+            <label>कंटिन्यूटी नोट्स<textarea rows={2} value={scene.continuityNotes} onChange={e=>updateScene(scene.id,'continuityNotes',e.target.value)} placeholder="कैरेक्टर, कपड़े, आवाज़, प्रॉप्स, दिशा और बैकग्राउंड"/></label>
+          </article>)}
+          <div className="button-row"><button className="primary-button" onClick={handleStorySave}>कहानी + स्क्रिप्ट + स्टोरीबोर्ड सेव करें</button><button className="secondary-button" onClick={()=>setSection('projects')}>प्रोजेक्ट पर जाएँ</button></div>
+        </>}
+        <div className="section-heading"><div><p className="eyebrow">SAVED STORIES</p><h3>सेव की गई कहानियाँ</h3></div></div>
+        <div className="project-list">{stories.map(story=><article className="project-card" key={story.id}><div><strong>{story.title}</strong><span>{projects.find(project=>project.id===story.projectId)?.title ?? 'प्रोजेक्ट उपलब्ध नहीं'} · {story.scenes.length} दृश्य</span></div><div className="button-row"><button className="secondary-button" onClick={()=>editStory(story)}>खोलें</button><button className="danger-button" onClick={()=>handleStoryDelete(story.id)}>हटाएँ</button></div></article>)}</div>
       </section>}
       {section==='characters' && <section className="content-panel"><p className="eyebrow">CHARACTER REGISTRY</p><h2>गट्टू चाचा <span className="locked-pill">LOCKED</span></h2><p>Character ID: <strong>CH-001</strong></p><p>स्वीकृत कैरेक्टर शीट ही अंतिम विज़ुअल रेफरेंस है। बिना अनुमति डिज़ाइन नहीं बदलेगा।</p>{characterImage&&<img className="character-sheet-preview" src={characterImage} alt="गट्टू चाचा की कैरेक्टर शीट"/>}<label className="upload-label">स्वीकृत कैरेक्टर शीट इम्पोर्ट करें<input type="file" accept="image/*" onChange={e=>handleCharacterUpload(e.target.files?.[0])}/></label><p className="small-warning">इमेज केवल इस डिवाइस के IndexedDB में सेव होती है; इसे सार्वजनिक GitHub पर अपलोड नहीं किया जाता।</p><div className="character-facts"><span>सरसों रंग का कुर्ता</span><span>सफेद धोती</span><span>सफेद दाढ़ी और घुमावदार मूँछ</span><span>कंधे पर सफेद गमछा</span></div></section>}
       {section==='workflow' && <section className="content-panel"><p className="eyebrow">ENGINE-AGNOSTIC WORKFLOW</p><h2>प्रोडक्शन वर्कफ़्लो</h2><p>किसी भी AI टूल या मैन्युअल प्रक्रिया का उपयोग करें। Gemini या Google Flow के लिए कोई तय बँटवारा नहीं है।</p><ol className="workflow-list"><li><strong>कहानी और स्क्रिप्ट</strong><span>हुक, दृश्य, संवाद और पंचलाइन तय करें।</span></li><li><strong>स्टोरीबोर्ड</strong><span>हर पार्ट के आरंभ/अंत फ्रेम और कैमरा निरंतरता दर्ज करें।</span></li><li><strong>प्रॉम्प्ट और जनरेशन</strong><span>चुने हुए टूल से क्लिप बनाएँ; टूल बदलना स्वीकार्य है।</span></li><li><strong>कंटिन्यूटी और QC</strong><span>कैरेक्टर, आवाज़, बैकग्राउंड, प्रॉप्स और ऑडियो जाँचें।</span></li><li><strong>एडिट और एक्सपोर्ट</strong><span>45–60 सेकंड, 9:16 और सभी स्वीकृत नियम जाँचें।</span></li></ol><p className="small-warning">यह चेकलिस्ट है; ऐप अभी वीडियो जनरेशन, ऑटोमेटिक कंटिन्यूटी डिटेक्शन या वीडियो एडिटिंग नहीं करता।</p></section>}

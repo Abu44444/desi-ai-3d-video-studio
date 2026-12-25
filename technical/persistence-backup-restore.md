@@ -48,14 +48,15 @@ Same-ID records are updated. The MVP does not yet provide an import conflict pre
 - Do not include credentials, tokens, or secrets in any archive.
 - A backup is only considered restore-tested after a successful test restore.
 
-## 6. ACCEPTANCE TESTS
+## 6. REMAINING ACCEPTANCE TESTS
 
-- Export metadata-only JSON and restore it.
-- Export ZIP with media and restore it.
-- Detect malformed JSON, malformed ZIP, unsupported schema versions, and missing media.
-- Detect duplicate IDs and prevent silent overwrite.
-- Verify checksums when present.
-- Confirm that an interrupted import does not leave the database in an inconsistent state.
-- Confirm that the user can see exactly which media is included or omitted.
+These workflows still require manual Android/browser acceptance; GitHub domain tests do not replace them.
+
+- Export and restore JSON v4 with stories, prompts, QC, production plans, and assets.
+- Export and restore ZIP v2 with video media and CH-001 reference.
+- Test malformed JSON, malformed ZIP, unsupported schema versions, missing media, and corrupted CRC values through the UI.
+- Confirm duplicate IDs and same-ID update behavior are clearly explained to the user before import.
+- Confirm an interrupted import does not leave the database in an inconsistent state.
+- Confirm the user can identify exactly which media is included or omitted.
 
 **END — PERSISTENCE, BACKUP & RESTORE SPECIFICATION v1.0**

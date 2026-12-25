@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { validateProductionParts, type ProductionPart } from './domain/projectRules'
 import { createScene, validateStory, type StoryDocument, type StoryScene } from './domain/storyboard'
 import { deleteProject, deleteStory, exportBackup, exportProductionPackage, getAsset, importBackup, importProductionPackage, listProjects, listPrompts, listStories, saveAsset, saveProject, saveStory, savePrompt, deletePrompt, listQcRecords, saveQcRecord, type QcRecord, type StudioProject } from './domain/storage'
-import { PROMPT_CATEGORIES, starterPrompts, validatePrompt, type PromptCategory, type PromptTemplate } from './domain/promptLibrary'\nimport { QC_ITEMS, qcProgress } from './domain/continuityQc'
+import { PROMPT_CATEGORIES, starterPrompts, validatePrompt, type PromptCategory, type PromptTemplate } from './domain/promptLibrary'
+import { QC_ITEMS, qcProgress } from './domain/continuityQc'
 import './styles.css'
 
 type Section = 'overview' | 'projects' | 'stories' | 'prompts' | 'characters' | 'workflow' | 'settings'
@@ -23,7 +24,8 @@ function App() {
   const [promptCategory, setPromptCategory] = useState<PromptCategory>('video')
   const [promptBody, setPromptBody] = useState('')
   const [promptNegative, setPromptNegative] = useState('')
-  const [packageProjectId, setPackageProjectId] = useState('')\n  const [qcRecords, setQcRecords] = useState<QcRecord[]>([])\n  const [qcProjectId, setQcProjectId] = useState('')
+  const [packageProjectId, setPackageProjectId] = useState('')
+  const [qcRecords, setQcRecords] = useState<QcRecord[]>([])\n  const [qcProjectId, setQcProjectId] = useState('')
   const [storyId, setStoryId] = useState<string | null>(null)
   const [storyTitle, setStoryTitle] = useState('')
   const [storyProjectId, setStoryProjectId] = useState('')
@@ -88,7 +90,8 @@ function App() {
     catch (error) { setMessage(error instanceof Error ? error.message : 'इम्पोर्ट विफल हुआ।') }
     finally { setBusy(false) }
   }
-  async function handleQcToggle(itemId:string,checked:boolean){if(!qcProjectId)return;const current=qcRecords.find(r=>r.projectId===qcProjectId);const record:QcRecord={id:current?.id??qcProjectId,projectId:qcProjectId,checks:{...(current?.checks??{}),[itemId]:checked},updatedAt:new Date().toISOString()};await saveQcRecord(record);setQcRecords(rows=>[...rows.filter(r=>r.projectId!==qcProjectId),record])}\n  async function handlePromptSave() { const prompt:PromptTemplate={id:newId(),title:promptTitle.trim(),category:promptCategory,body:promptBody,negative:promptNegative,tags:[],updatedAt:new Date().toISOString()}; const check=validatePrompt(prompt); if(!check.valid){setMessage(check.errors.join(' '));return} await savePrompt(prompt);setPromptTitle('');setPromptBody('');setPromptNegative('');await refresh();setMessage('प्रॉम्प्ट लोकल लाइब्रेरी में सेव हुआ।') }
+  async function handleQcToggle(itemId:string,checked:boolean){if(!qcProjectId)return;const current=qcRecords.find(r=>r.projectId===qcProjectId);const record:QcRecord={id:current?.id??qcProjectId,projectId:qcProjectId,checks:{...(current?.checks??{}),[itemId]:checked},updatedAt:new Date().toISOString()};await saveQcRecord(record);setQcRecords(rows=>[...rows.filter(r=>r.projectId!==qcProjectId),record])}
+  async function handlePromptSave() { const prompt:PromptTemplate={id:newId(),title:promptTitle.trim(),category:promptCategory,body:promptBody,negative:promptNegative,tags:[],updatedAt:new Date().toISOString()}; const check=validatePrompt(prompt); if(!check.valid){setMessage(check.errors.join(' '));return} await savePrompt(prompt);setPromptTitle('');setPromptBody('');setPromptNegative('');await refresh();setMessage('प्रॉम्प्ट लोकल लाइब्रेरी में सेव हुआ।') }
   async function handlePackageExport(){if(!packageProjectId){setMessage('पहले प्रोजेक्ट चुनें।');return}setBusy(true);try{const blob=await exportProductionPackage(packageProjectId);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='desi-studio-production-package.zip';a.click();URL.revokeObjectURL(url);setMessage('ZIP production package तैयार है।')}catch(error){setMessage(error instanceof Error?error.message:'ZIP एक्सपोर्ट विफल।')}finally{setBusy(false)}}
   async function handlePackageImport(file?:File){if(!file)return;setBusy(true);try{const result=await importProductionPackage(file);await refresh();setMessage('ZIP इम्पोर्ट हुआ: '+result.projects+' प्रोजेक्ट, '+result.stories+' कहानियाँ, '+result.assets+' assets.')}catch(error){setMessage(error instanceof Error?error.message:'ZIP इम्पोर्ट विफल।')}finally{setBusy(false)}}
   async function handleCharacterUpload(file?: File) {

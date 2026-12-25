@@ -92,15 +92,20 @@ Roadmap items are planned work, not claims of implemented functionality. A modul
 
 ## Phase 2 — Technical Architecture
 
-**Status:** Design documentation in progress — awaiting user review. No working application or integrations are claimed.
+**Status:** <b>DESIGN PACKAGE COMPLETE — AWAITING USER SIGN-OFF.</b> This is a completed technical design package, not a working application. No integrations or device tests are claimed.
 
 - [Technical Architecture Overview](technical/architecture-overview.md)
 - [Core Data Model](technical/data-model.md)
 - [AI Tool Adapter Specification](technical/ai-tool-adapter-spec.md)
 - [Security, Privacy & Cost Safeguards](technical/security-and-privacy.md)
+- [MVP Stack Decision](technical/mvp-stack-decision.md)
+- [Persistence, Backup & Restore](technical/persistence-backup-restore.md)
+- [Project Import & Export Specification](technical/import-export-spec.md)
+- [MVP Test Strategy](technical/test-strategy.md)
+- [Phase 2 Implementation Readiness Backlog](technical/phase-2-implementation-backlog.md)
 - [Phase 2 Plan & Acceptance Gates](technical/phase-2-plan.md)
 
-The proposed direction is a mobile-first, modular, local-first Studio with manual import/export as a baseline and optional verified official API adapters. No AI provider is mandatory; tool selection remains user-controlled.
+The proposed direction is a mobile-first, modular, local-first Studio using React + TypeScript + Vite, IndexedDB/Dexie, portable JSON/ZIP backups, and manual import/export as the baseline. No AI provider is mandatory; tool selection remains user-controlled. The stack is a proposal pending your sign-off and Android device testing.
 
 ## Canonical document
 

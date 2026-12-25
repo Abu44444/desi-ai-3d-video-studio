@@ -1,8 +1,8 @@
 DESI AI 3D VIDEO STUDIO
 
-Master Project Bible v1.2
+Master Project Bible v1.2 — Flexible Multi-AI Edition
 
-Document Status: DRAFT — APPROVED FOR GITHUB UPDATE
+Document Status: DRAFT — AWAITING USER REVIEW
 Project: Desi AI 3D Video Studio
 Official Main Character: गट्टू चाचा (Gattu Chacha)
 Character ID: CH-001
@@ -22,9 +22,10 @@ Studio का मुख्य फोकस भारतीय रोजमर्
 - Character identity और visual consistency बनाए रखना।
 - Multiple AI video-generation tools का उपयोग करना।
 - Production workflow को सरल और mobile-friendly बनाना।
-- वीडियो बनाने से लेकर final assembly और quality check तक व्यवस्थित प्रक्रिया रखना।
+- Video planning से लेकर final assembly और quality check तक व्यवस्थित प्रक्रिया रखना।
+- User को AI tools चुनने की पूरी स्वतंत्रता देना।
 
-Important: Viral होने की गारंटी नहीं दी जा सकती। हमारा लक्ष्य shareable, relatable और entertaining content बनाना है।
+Important: Viral होने की गारंटी नहीं दी जा सकती। लक्ष्य shareable, relatable और entertaining content बनाना है।
 
 2. OFFICIAL VIDEO FORMAT
 
@@ -42,12 +43,13 @@ Secondary Platform| YouTube Shorts
 Duration Rules
 
 - हर वीडियो की कुल अवधि 45 से 60 सेकंड के बीच होगी।
-- अधिकतम 6 production parts इस्तेमाल किए जा सकते हैं।
+- अधिकतम 6 production parts होंगे।
 - किसी भी एक part की अवधि 10 सेकंड से अधिक नहीं होगी।
 - 60 सेकंड के वीडियो में 6 × 10 सेकंड के parts इस्तेमाल किए जा सकते हैं।
-- 45 सेकंड के वीडियो में आवश्यकतानुसार parts छोटे रखे जा सकते हैं।
+- 45 सेकंड के वीडियो में जरूरत के अनुसार parts छोटे रखे जा सकते हैं।
 - अंतिम part को छोटा किया जा सकता है।
-- कहानी की जरूरत के अनुसार कुल duration तय होगा; हर वीडियो को जबरदस्ती 60 सेकंड तक नहीं खींचना है।
+- कहानी की जरूरत के अनुसार कुल duration तय होगा।
+- किसी वीडियो को जबरदस्ती 60 सेकंड तक नहीं खींचना है।
 
 3. OFFICIAL MAIN CHARACTER
 
@@ -83,7 +85,7 @@ Character Consistency Rules
 
 1. गट्टू चाचा का approved character design नहीं बदला जाएगा।
 2. चेहरे, बाल, दाढ़ी, मूंछ और कपड़ों की पहचान सभी scenes में consistent रहेगी।
-3. केवल कहानी की जरूरत के अनुसार expression, pose और movement बदल सकते हैं।
+3. कहानी के अनुसार expression, pose और movement बदल सकते हैं।
 4. बिना स्पष्ट approval के character redesign नहीं किया जाएगा।
 5. Existing approved character sheet ही visual identity का reference रहेगी।
 
@@ -91,9 +93,9 @@ Character Consistency Rules
 
 Studio की comedy तीन creative directions का original combination होगी:
 
-1. Sheru Bhai जैसी रोजमर्रा की relatable situations और unexpected twists से प्रेरित storytelling.
-2. Chacha Chaudhary जैसी cleverness और strategic wit से प्रेरित character personality.
-3. Desi mohalla और Kanpuriya humor.
+1. Sheru Bhai जैसी रोजमर्रा की relatable situations और unexpected twists से प्रेरित storytelling।
+2. Chacha Chaudhary जैसी cleverness और strategic wit से प्रेरित character personality।
+3. Desi mohalla और Kanpuriya humor।
 
 ये केवल creative inspirations हैं। किसी existing character, script, dialogue या protected story की नकल नहीं की जाएगी।
 
@@ -118,8 +120,8 @@ Dialogue Style:
 - छोटे और natural dialogues।
 - मजेदार मुहावरे और slang।
 - Witty replies और playful banter।
-- Punchline याद रहने वाली हो।
-- संवाद character की personality के अनुसार हों।
+- याद रहने वाली punchline।
+- Character की personality के अनुसार संवाद।
 
 अनावश्यक लंबे dialogues और जबरदस्ती के jokes से बचना है।
 
@@ -143,53 +145,62 @@ Flexible Story Timing
 
 - शुरुआत में जल्दी hook स्थापित करना।
 - बीच में कहानी को अनावश्यक रूप से नहीं खींचना।
-- punchline के लिए पर्याप्त समय रखना।
+- Punchline के लिए पर्याप्त समय रखना।
 - अंतिम दृश्य में reaction या comedy payoff की जरूरत के अनुसार जगह रखना।
 
 यह timing guideline है, fixed timestamp formula नहीं।
 
-7. MULTI-AI PRODUCTION SYSTEM
+7. FLEXIBLE MULTI-AI PRODUCTION SYSTEM
 
-Studio एक Multi-AI workflow पर काम करेगा।
+Studio पूरी तरह AI-engine independent होगा।
 
-Primary Engine Plan
+कोई AI tool किसी निश्चित Part, Scene, Sequence या Video के लिए permanently assigned नहीं होगा।
 
-Gemini
+Supported Production Workflows
 
-- Story planning.
-- Character and scene references.
-- Initial production parts 1–3.
-- Prompt development और revision.
+- पूरा वीडियो Gemini से बनाया जा सकता है।
+- पूरा वीडियो Google Flow से बनाया जा सकता है।
+- पूरा वीडियो किसी अन्य suitable AI video-generation platform से बनाया जा सकता है।
+- एक ही वीडियो के अलग-अलग Parts अलग-अलग AI tools से बनाए जा सकते हैं।
+- किसी भी Part को जरूरत के अनुसार दूसरे AI tool में दोबारा बनाया या सुधारा जा सकता है।
+- User अपनी जरूरत के अनुसार किसी भी उपलब्ध AI tool का चुनाव कर सकता है।
+- किसी एक AI tool का इस्तेमाल करना अनिवार्य नहीं होगा।
 
-Google Flow
+AI Tool Selection Criteria
 
-- Production parts 4–6.
-- Start-frame और end-frame आधारित video workflow.
-- Visual continuity बनाए रखने में सहायता।
+Studio tool चुनने में इन बातों को ध्यान में रखेगा:
 
-Alternative AI Engines
+1. Output quality.
+2. Character consistency.
+3. Scene continuity.
+4. Video duration और generation capabilities.
+5. Available credits और usage limits.
+6. Cost और affordability.
+7. User preference.
+8. Tool availability.
+9. Official API availability.
+10. Import/Export compatibility.
 
-भविष्य में अन्य AI image और video-generation engines को भी जोड़ा जा सकेगा।
+Flexible Engine Integration
 
-Engine selection इन बातों पर निर्भर होगा:
+Studio में सभी AI tools को एक समान और विस्तार योग्य Engine Integration System के माध्यम से जोड़ा जाएगा।
 
-- उपलब्ध सुविधाएँ।
-- Output quality.
-- Character consistency.
-- Duration limits.
-- Credits और usage limits.
-- Official API availability.
+हर supported tool के लिए उसकी अपनी capabilities और limitations दर्ज होंगी।
+
+नया AI tool जोड़ने पर पूरे Studio का workflow दोबारा बनाने की जरूरत नहीं होनी चाहिए।
 
 API and Manual Workflow Policy
 
 - केवल verified और officially supported APIs को automated workflow में शामिल किया जाएगा।
 - जिन tools में official API उपलब्ध नहीं है, उनके लिए Manual Import/Export workflow रखा जाएगा।
-- Google Flow को बिना verification के fully API-automated घोषित नहीं किया जाएगा।
-- Tool limitations को स्पष्ट दिखाया जाएगा।
+- किसी tool को बिना verification के fully automated घोषित नहीं किया जाएगा।
+- Tool की limitations और requirements स्पष्ट दिखाई जाएँगी।
+
+Core Rule: No Fixed AI Tool Allocation. User Has Final Control Over Tool Selection.
 
 8. CHARACTER AND VISUAL CONTINUITY
 
-हर part में निम्न चीजें consistent रखी जाएँगी:
+हर Part में निम्न चीजें consistent रखी जाएँगी:
 
 - Character face और identity.
 - Hair, beard और moustache.
@@ -203,15 +214,16 @@ API and Manual Workflow Policy
 
 Frame Continuity
 
-1. प्रत्येक part का actual end frame अगले part के start/reference frame के लिए इस्तेमाल किया जाएगा, जहाँ tool इसकी सुविधा देता है।
+1. प्रत्येक Part का actual end frame अगले Part के start/reference frame के लिए इस्तेमाल किया जाएगा, जहाँ संबंधित tool इसकी सुविधा देता है।
 2. केवल prompt के आधार पर continuity perfect मानकर नहीं चलेंगे।
 3. Generated output की अलग से जाँच होगी।
 4. Continuity में गलती मिलने पर उसे flag किया जाएगा।
 5. उपलब्ध न होने वाले reference को VERIFIED घोषित नहीं किया जाएगा।
+6. अलग-अलग AI tools इस्तेमाल होने पर भी continuity audit अनिवार्य होगा।
 
 9. STORYBOARD AND PROMPT SYSTEM
 
-हर scene या production part के लिए जरूरत के अनुसार:
+हर Scene या Production Part के लिए जरूरत के अनुसार:
 
 - Scene description.
 - Character action.
@@ -226,7 +238,7 @@ Frame Continuity
 - End-frame prompt.
 - Continuity instructions.
 
-Prompt को संबंधित AI engine की capabilities के अनुसार adapt किया जाएगा।
+Prompt को चुने गए AI engine की capabilities के अनुसार adapt किया जाएगा।
 
 एक engine का prompt दूसरे engine में बिना जाँच के इस्तेमाल नहीं किया जाएगा।
 
@@ -248,7 +260,7 @@ Dialogue और sound effects की timing video action के साथ match 
 
 सभी approved production parts को final video में assemble किया जाएगा।
 
-Assembly checks:
+Assembly Checks
 
 - सही sequence.
 - सही total duration.
@@ -293,7 +305,7 @@ Final video को इन आधारों पर review किया जा�
 
 Studio का interface mobile users को ध्यान में रखकर बनाया जाएगा।
 
-Planned Dashboard Sections:
+Planned Dashboard Sections
 
 - Project Overview.
 - Character Library.
@@ -314,7 +326,7 @@ Interface सरल और चरणबद्ध होगा।
 
 User को project के creative और production decisions पर अंतिम नियंत्रण रहेगा।
 
-Approval Rules:
+Approval Rules
 
 - बिना स्पष्ट अनुमति image या video generation शुरू नहीं होगी।
 - बिना approval paid generation नहीं होगी।
@@ -335,7 +347,8 @@ Phase 1 — Foundation
 Phase 2 — Technical Architecture
 
 - Studio modules.
-- AI engine adapters.
+- Flexible AI engine integration system.
+- Engine capability registry.
 - Prompt management.
 - Continuity workflow.
 - File management.
@@ -344,7 +357,8 @@ Phase 3 — Production Workflow
 
 - Story development.
 - Storyboard generation.
-- Multi-part production.
+- Flexible multi-tool production.
+- Manual Import/Export.
 - Continuity review.
 
 Phase 4 — Assembly and Quality Control
@@ -367,15 +381,17 @@ Phase 5 — Dashboard and Expansion
 2. Approved character design को सुरक्षित रखा जाएगा।
 3. Video duration 45–60 seconds होगी।
 4. Maximum 6 parts होंगे।
-5. प्रत्येक part maximum 10 seconds का होगा।
+5. प्रत्येक Part maximum 10 seconds का होगा।
 6. Vertical format 9:16 होगा।
 7. Comedy original और relatable होगी।
 8. Character और visual continuity की जाँच अनिवार्य होगी।
-9. Tool capabilities और API availability verify की जाएँगी।
-10. User approval के बिना generation या paid usage नहीं होगा।
-11. सभी project documents में version और status स्पष्ट होंगे।
-12. GitHub पर commit होने और verification के बाद ही किसी बदलाव को committed/verified माना जाएगा।
+9. किसी AI tool के लिए fixed Part allocation नहीं होगा।
+10. User किसी भी suitable AI tool या combination का चुनाव कर सकेगा।
+11. Tool capabilities और API availability verify की जाएँगी।
+12. User approval के बिना generation या paid usage नहीं होगा।
+13. सभी project documents में version और status स्पष्ट होंगे।
+14. GitHub पर commit होने और verification के बाद ही किसी बदलाव को committed/verified माना जाएगा।
 
 ---
 
-END OF MASTER PROJECT BIBLE v1.2
+END OF MASTER PROJECT BIBLE v1.2 — FLEXIBLE MULTI-AI EDITION

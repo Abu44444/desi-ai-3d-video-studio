@@ -21,30 +21,23 @@ Do not assume that a browser database is permanent, synchronized, or backed up. 
 - If binary blobs are stored in IndexedDB for a tested workflow, enforce size limits and provide clear storage warnings.
 - A missing external media file must be marked MISSING or EXTERNAL_REFERENCE, not silently treated as available.
 
-## 3. BACKUP FORMAT
+## 3. IMPLEMENTED BACKUP FORMATS
 
-Use a portable ZIP archive with:
-- `manifest.json`: archive format version, creation time, app/schema version, included item counts, and media inclusion mode.
-- `project.json`: project metadata and related records in a versioned portable schema.
-- `media/`: optional included media files, preserving stable asset IDs through manifest mappings.
-- `checksums.json`: checksums for included files when supported.
+- JSON backup v4: projects, stories, prompt templates, manual QC records, production plans, and locally stored asset blobs encoded as byte arrays.
+- Project ZIP package v2: `manifest.json`, `README.txt`, and media files under `media/`. Includes the selected project, linked stories, its production plan, project-scoped video assets, and the global CH-001 character sheet.
+- ZIP reader supports uncompressed entries only, validates CRC and local/central filenames, rejects unsafe paths and duplicate paths, and enforces a 100 MB archive limit.
+- Individual ZIP media imports are limited to 50 MB.
 
-The current implementation exports JSON backup v4 (including locally stored assets as byte arrays) and project ZIP package v2. ZIP packages include the selected project, linked stories, production plan, project-scoped video assets, and the global CH-001 character sheet.
+## 4. IMPLEMENTED RESTORE BEHAVIOR
 
-## 4. RESTORE FLOW
+1. User selects a JSON or ZIP backup.
+2. App enforces file/archive size and format/version limits.
+3. App parses and preflight-validates required records, IDs, project links, asset paths, and available checksums.
+4. App rejects malformed or inconsistent data before writing.
+5. App writes all records for that import in one IndexedDB transaction.
+6. IndexedDB rolls back the transaction if a write fails; the app reports success or an error.
 
-1. User selects a backup file.
-2. App checks file type, archive structure, declared version, file count, and size limits.
-3. App validates JSON against the declared schema.
-4. App checks ID collisions and missing media references.
-5. App shows a restore preview and warnings before writing.
-6. App creates a safety snapshot of current local data where feasible.
-7. User confirms restore/merge behavior.
-8. App imports records and media in a controlled transaction/batched process.
-9. App verifies record counts and available checksums.
-10. App reports success, partial restore, or failure with actionable details.
-
-Never silently overwrite an existing project. Provide an explicit replace or merge choice after showing the affected project identity.
+Same-ID records are updated. The MVP does not yet provide an import conflict preview, automatic pre-import snapshot, or user-selectable merge/replace mode. Users should download a backup before importing.
 
 ## 5. BACKUP POLICY AND USER WARNINGS
 

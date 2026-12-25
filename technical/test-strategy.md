@@ -2,7 +2,7 @@
 
 **Document:** MVP Test Strategy  
 **Version:** 1.0  
-**Status:** PROPOSED — AWAITING USER SIGN-OFF
+**Status:** APPROVED — PARTIALLY IMPLEMENTED; DEVICE TESTS PENDING
 
 ## 1. TESTING PRINCIPLES
 
@@ -11,7 +11,7 @@
 - Treat import files and provider capability claims as untrusted until validated.
 - Test backup restoration, not only backup creation.
 - Distinguish implemented, tested, and verified from planned or NOT VERIFIED.
-- No paid API or generation call is part of automated tests.
+- Current CI runs Vitest domain tests, TypeScript checking, Vite production build, and a non-blocking npm audit summary. No paid API or generation call is part of automated tests.
 
 ## 2. TEST LEVELS
 
@@ -19,9 +19,9 @@
 |---|---|---|
 | Unit | IDs, validation, duration rules, status transitions, cost gates | Vitest |
 | Schema | JSON import/export, versioning, migration | Vitest + fixtures |
-| Integration | IndexedDB repositories and transaction behavior | Vitest with browser-compatible test setup |
+| Integration | IndexedDB repositories and transaction behavior | Partial; no dedicated IndexedDB integration test suite yet |
 | UI | Forms, navigation, review, approval gates | React Testing Library or equivalent |
-| End-to-end | Create/edit/reopen/export/import project | Playwright |
+| End-to-end | Create/edit/reopen/export/import project | Not automated yet; manual browser/device test pending |
 | Device smoke | Android browser, file picker, download, reload, storage warning | Manual checklist on target device |
 | Security | Unsafe archive paths, malformed imports, secret scanning | Test fixtures and repository secret scan |
 

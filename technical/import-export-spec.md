@@ -2,7 +2,7 @@
 
 **Document:** Import and Export Contract  
 **Version:** 1.0  
-**Status:** PROPOSED — AWAITING USER SIGN-OFF
+**Status:** MVP SUBSET IMPLEMENTED — SEE LIMITATIONS
 
 ## 1. GOAL
 
@@ -19,7 +19,7 @@ Make project records portable across devices and tools, with a manual-first file
 | MP3/WAV/M4A | Audio assets | Record/import as files; codec support must be tested |
 | TXT/Markdown | Prompts, scripts, notes | Required |
 
-Do not promise support for every codec, container variant, or maximum file size until tested on the target device/browser.
+The current ZIP implementation supports uncompressed entries only, has a 100 MB archive limit and a 50 MB per-asset import limit. Browser/device codec playback has not been verified.
 
 ## 3. EXPORT CONTENT
 
@@ -59,9 +59,9 @@ The Studio must record the selected tool and attempt only when the user supplies
 
 - Round-trip export/import preserves stable IDs and relationships.
 - Metadata-only export clearly identifies omitted media.
-- ZIP export includes only user-selected media.
+- ZIP v2 currently includes project-scoped video assets plus the global CH-001 character sheet. The user selects the project, not individual media files.
 - Malformed or suspicious archives are rejected safely.
-- Import preview lists conflicts before mutation.
+- The current MVP does not provide a conflict preview. Same-ID records are updated. Imports are preflight-validated and written in one IndexedDB transaction.
 - Imported attempts retain prompt/tool provenance when supplied.
 - User can cancel before final import.
 - No import action silently overwrites existing approved assets.

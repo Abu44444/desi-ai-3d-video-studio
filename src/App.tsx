@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PROJECT_RULES, validateProductionParts, type ProductionPart } from './domain/projectRules'
+import { validateProductionParts, type ProductionPart } from './domain/projectRules'
 import { deleteProject, exportBackup, getAsset, importBackup, listProjects, saveAsset, saveProject, type StudioProject } from './domain/storage'
 import './styles.css'
 
@@ -27,7 +27,6 @@ function App() {
 
   const refresh = async () => setProjects((await listProjects()).sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)))
   useEffect(() => { refresh().catch(error => setMessage(error.message)); getAsset('CH-001-sheet').then(async asset => { if (asset) setCharacterImage(URL.createObjectURL(asset.blob)) }).catch(() => undefined) }, [])
-  const activeProject = projects.find(project => project.id === selected) ?? null
   const validation = useMemo(() => validateProductionParts(parts), [parts])
 
   function blankProject() {

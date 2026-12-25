@@ -17,10 +17,10 @@
 - `npm run preview` previews a completed production build.
 
 ## Current Phase 3 scope
-The first commit establishes a responsive React application shell and a small set of pure domain rules. It does not yet implement project persistence, authentication, cloud sync, media upload, backup/restore, provider APIs, or video editing.
+The current Phase 3 branch includes project and story persistence, prompt templates, manual continuity QC, JSON backup/restore, ZIP production packages, and a Video Production timeline with local clip-file import. It does not include authentication, cloud sync, provider APIs, multi-track editing, or final MP4 rendering.
 
 ## Important repository note
 The GitHub repository is public. Do not commit private videos, personal media, credentials, API keys, or confidential exports. The approved CH-001 character-sheet binary is not included by this app-shell change.
 
 ## Device verification
-The app has not yet been run on the user's Android device. Do not claim mobile-browser compatibility until the dev server/build and file-handling flows have been tested on that device.
+CI build and domain tests are run through GitHub Actions. The app has not yet been acceptance-tested on the user's Android device; do not claim device compatibility until navigation, IndexedDB persistence, file import, backup/restore, and ZIP flows are tested there.

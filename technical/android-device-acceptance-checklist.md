@@ -9,7 +9,7 @@
 
 ## A. Before testing
 
-1. Open the app using a trusted preview URL or a locally hosted development URL supplied by the project owner. The repository does not currently publish a live preview URL.
+1. Wait for the **Android Preview (GitHub Pages)** workflow to finish successfully. Then open the project preview URL: `https://abu44444.github.io/desi-ai-3d-video-studio/`. If GitHub Pages is not enabled for the repository, an administrator must open **Settings → Pages** and set **Build and deployment → Source: GitHub Actions**, then rerun the workflow. Do not mark any test PASS until the page actually loads on the phone.
 2. Use the same browser profile for all persistence tests.
 3. Keep one small, non-sensitive MP4 test clip available (preferably under 10 MB) and one small image to test the character reference.
 4. Do not use the only copy of important project data. Export a backup before restore or delete tests.

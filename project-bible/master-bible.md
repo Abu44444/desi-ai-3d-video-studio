@@ -6,7 +6,7 @@
 **Official Main Character:** गट्टू चाचा (Gattu Chacha)  
 **Character ID:** CH-001  
 **Version:** 1.4  
-**Lock Date:** 2026-12-25  
+**Lock Date:** 2026-12-26  
 **Approval Authority:** User / Final Creative Director
 
 ---
@@ -297,9 +297,9 @@ A phase or module is complete only after implementation and an appropriate test.
 **Document:** Master Project Bible  
 **Version:** 1.4  
 **Status:** APPROVED & LOCKED  
-**Lock Date:** 2026-12-25  
+**Lock Date:** 2026-12-26  
 **Approved by:** User / Final Creative Director  
-**Supersedes:** Master Project Bible v1.2  
+**Supersedes:** Master Project Bible v1.3  
 **Change policy:** Any change to locked decisions requires explicit user approval and a new version.
 
 **END OF MASTER PROJECT BIBLE v1.4**

@@ -1,8 +1,8 @@
 # STORYBOARD & SHOT-PLANNING RULES
 
 **Document:** Storyboard Rules  
-**Version:** 1.0  
-**Status:** FOUNDATION STANDARD — ALIGNED WITH MASTER PROJECT BIBLE v1.3  
+**Version:** 1.1  
+**Status:** FOUNDATION STANDARD — ALIGNED WITH MASTER PROJECT BIBLE v1.4  
 **Project:** Desi AI 3D Video Studio  
 **Primary Character:** गट्टू चाचा / CH-001
 
@@ -80,13 +80,18 @@ Use only fields relevant to the shot; do not create needless paperwork.
 - Specify whether a camera move is a pan, tilt, dolly, tracking move, or static shot.
 - Do not request camera controls that the selected tool cannot reliably provide; document limitations.
 
-## 7. AUDIO PLANNING
+## 7. AUDIO PLANNING — NO BGM
 
-- Write dialogue exactly as intended, with speaker labels.
-- Mark pauses and important reaction beats where useful.
-- Identify ambience and sound effects separately from dialogue.
-- Background music is optional and requires explicit user approval for the specific video or project setting.
-- Check audio timing against the actual generated / edited output.
+- **NO BACKGROUND MUSIC in any scene or final video.** Do not request, generate, import, or retain music, songs, instrumental beds, or AI-generated music.
+- Permitted audio: dialogue, natural ambience, environmental sound, foley, and scene-specific SFX only.
+- Plan funny SFX scene by scene, not as a generic layer across the whole video. Match each cue to a visible action, facial reaction, reveal, pause, transition, or punchline.
+- Possible accents include a quick pop, boing, spring, squeak, whoosh, soft thud, tiny bell, or puzzled reaction sound. Choose only what fits; do not force an effect into every beat.
+- For each useful SFX, record cue, trigger/action, approximate timing, duration/level where known, and purpose. If none is useful, write **“No extra SFX — natural sound/dialogue only.”**
+- Dialogue always takes priority. SFX must not mask speech, clutter the mix, or spoil comedic timing.
+- Natural ambience must remain non-musical; do not use rhythmic ambience or loops to bypass the no-BGM rule.
+- Check generated/imported clips and the final export for unwanted or automatically added BGM. Any BGM makes the audio check FAIL until removed.
+- Use original or properly licensed SFX; do not copy another creator's signature sound design.
+- Follow [Scene-by-Scene Audio & Comedic SFX Rules](audio-sfx-rules.md).
 
 ## 8. PROMPT HANDOFF
 
@@ -121,4 +126,4 @@ Use statuses from the Master Bible: DRAFT, AWAITING REVIEW, APPROVED, GENERATED,
 - Do not initiate paid or chargeable actions without explicit user approval.
 - Do not imply that a tool integration, export, or automated action succeeded unless its result was actually checked.
 
-**END — STORYBOARD RULES v1.0**
+**END — STORYBOARD RULES v1.1**

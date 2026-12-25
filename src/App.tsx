@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { validateProductionParts, type ProductionPart } from './domain/projectRules'
 import { createScene, validateStory, type StoryDocument, type StoryScene } from './domain/storyboard'
-import { deleteProject, deleteStory, exportBackup, getAsset, importBackup, listProjects, listStories, saveAsset, saveProject, saveStory, type StudioProject } from './domain/storage'
+import { deleteProject, deleteStory, exportBackup, exportProductionPackage, getAsset, importBackup, importProductionPackage, listProjects, listPrompts, listStories, saveAsset, saveProject, saveStory, savePrompt, deletePrompt, type StudioProject } from './domain/storage'
+import { PROMPT_CATEGORIES, starterPrompts, validatePrompt, type PromptCategory, type PromptTemplate } from './domain/promptLibrary'
 import './styles.css'
 
-type Section = 'overview' | 'projects' | 'stories' | 'characters' | 'workflow' | 'settings'
+type Section = 'overview' | 'projects' | 'stories' | 'prompts' | 'characters' | 'workflow' | 'settings'
 const navigation: { id: Section; label: string; symbol: string }[] = [
   { id: 'overview', label: 'होम', symbol: '⌂' }, { id: 'projects', label: 'प्रोजेक्ट', symbol: '▣' },
-  { id: 'stories', label: 'कहानी', symbol: '✎' }, { id: 'characters', label: 'कैरेक्टर', symbol: '◉' }, { id: 'workflow', label: 'वर्कफ़्लो', symbol: '⇢' },
+  { id: 'stories', label: 'कहानी', symbol: '✎' }, { id: 'prompts', label: 'प्रॉम्प्ट', symbol: '⌘' }, { id: 'characters', label: 'कैरेक्टर', symbol: '◉' }, { id: 'workflow', label: 'वर्कफ़्लो', symbol: '⇢' },
   { id: 'settings', label: 'सेटिंग', symbol: '⚙' },
 ]
 const statusLabels = { planning: 'योजना', production: 'प्रोडक्शन', review: 'रिव्यू', complete: 'पूरा' } as const
@@ -17,6 +18,12 @@ function App() {
   const [section, setSection] = useState<Section>('overview')
   const [projects, setProjects] = useState<StudioProject[]>([])
   const [stories, setStories] = useState<StoryDocument[]>([])
+  const [prompts, setPrompts] = useState<PromptTemplate[]>([])
+  const [promptTitle, setPromptTitle] = useState('')
+  const [promptCategory, setPromptCategory] = useState<PromptCategory>('video')
+  const [promptBody, setPromptBody] = useState('')
+  const [promptNegative, setPromptNegative] = useState('')
+  const [packageProjectId, setPackageProjectId] = useState('')
   const [storyId, setStoryId] = useState<string | null>(null)
   const [storyTitle, setStoryTitle] = useState('')
   const [storyProjectId, setStoryProjectId] = useState('')
@@ -36,7 +43,7 @@ function App() {
   const [characterImage, setCharacterImage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const refresh = async () => { const [projectRows, storyRows] = await Promise.all([listProjects(), listStories()]); setProjects(projectRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))); setStories(storyRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))) }
+  const refresh = async () => { const [projectRows, storyRows, promptRows] = await Promise.all([listProjects(), listStories(), listPrompts()]); setProjects(projectRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))); setStories(storyRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))); setPrompts(promptRows.length ? promptRows.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)) : starterPrompts) }
   useEffect(() => { refresh().catch(error => setMessage(error.message)); getAsset('CH-001-sheet').then(async asset => { if (asset) setCharacterImage(URL.createObjectURL(asset.blob)) }).catch(() => undefined) }, [])
   const validation = useMemo(() => validateProductionParts(parts), [parts])
 
@@ -81,6 +88,9 @@ function App() {
     catch (error) { setMessage(error instanceof Error ? error.message : 'इम्पोर्ट विफल हुआ।') }
     finally { setBusy(false) }
   }
+  async function handlePromptSave() { const prompt:PromptTemplate={id:newId(),title:promptTitle.trim(),category:promptCategory,body:promptBody,negative:promptNegative,tags:[],updatedAt:new Date().toISOString()}; const check=validatePrompt(prompt); if(!check.valid){setMessage(check.errors.join(' '));return} await savePrompt(prompt);setPromptTitle('');setPromptBody('');setPromptNegative('');await refresh();setMessage('प्रॉम्प्ट लोकल लाइब्रेरी में सेव हुआ।') }
+  async function handlePackageExport(){if(!packageProjectId){setMessage('पहले प्रोजेक्ट चुनें।');return}setBusy(true);try{const blob=await exportProductionPackage(packageProjectId);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='desi-studio-production-package.zip';a.click();URL.revokeObjectURL(url);setMessage('ZIP production package तैयार है।')}catch(error){setMessage(error instanceof Error?error.message:'ZIP एक्सपोर्ट विफल।')}finally{setBusy(false)}}
+  async function handlePackageImport(file?:File){if(!file)return;setBusy(true);try{const result=await importProductionPackage(file);await refresh();setMessage('ZIP इम्पोर्ट हुआ: '+result.projects+' प्रोजेक्ट, '+result.stories+' कहानियाँ, '+result.assets+' assets.')}catch(error){setMessage(error instanceof Error?error.message:'ZIP इम्पोर्ट विफल।')}finally{setBusy(false)}}
   async function handleCharacterUpload(file?: File) {
     if (!file) return
     if (!file.type.startsWith('image/')) { setMessage('कृपया इमेज फ़ाइल चुनें।'); return }
@@ -136,9 +146,10 @@ function App() {
         <div className="section-heading"><div><p className="eyebrow">SAVED STORIES</p><h3>सेव की गई कहानियाँ</h3></div></div>
         <div className="project-list">{stories.map(story=><article className="project-card" key={story.id}><div><strong>{story.title}</strong><span>{projects.find(project=>project.id===story.projectId)?.title ?? 'प्रोजेक्ट उपलब्ध नहीं'} · {story.scenes.length} दृश्य</span></div><div className="button-row"><button className="secondary-button" onClick={()=>editStory(story)}>खोलें</button><button className="danger-button" onClick={()=>handleStoryDelete(story.id)}>हटाएँ</button></div></article>)}</div>
       </section>}
+      {section==='prompts' && <section className="content-panel wide-panel"><p className="eyebrow">REUSABLE PROMPT LIBRARY</p><h2>प्रॉम्प्ट लाइब्रेरी</h2><p>टेम्पलेट लोकल ब्राउज़र में सेव होते हैं। किसी भी AI टूल में कॉपी करके मैन्युअली उपयोग करें।</p><label>प्रॉम्प्ट का नाम<input value={promptTitle} onChange={e=>setPromptTitle(e.target.value)} /></label><label>कैटेगरी<select value={promptCategory} onChange={e=>setPromptCategory(e.target.value as PromptCategory)}>{PROMPT_CATEGORIES.map(c=><option key={c} value={c}>{c}</option>)}</select></label><label>मुख्य प्रॉम्प्ट<textarea rows={5} value={promptBody} onChange={e=>setPromptBody(e.target.value)} /></label><label>Negative constraints<textarea rows={3} value={promptNegative} onChange={e=>setPromptNegative(e.target.value)} /></label><button className="primary-button" onClick={handlePromptSave}>प्रॉम्प्ट सेव करें</button><div className="project-list">{prompts.map(p=><article className="scene-editor" key={p.id}><strong>{p.title} · {p.category}</strong><p>{p.body}</p><p className="small-warning">{p.negative}</p><div className="button-row"><button className="secondary-button" onClick={()=>{navigator.clipboard?.writeText(p.body+(p.negative?'\nNegative: '+p.negative:''));setMessage('कॉपी अनुरोध भेजा गया।')}}>कॉपी करें</button>{!p.id.startsWith('starter-')&&<button className="danger-button" onClick={async()=>{await deletePrompt(p.id);await refresh()}}>हटाएँ</button>}</div></article>)}</div></section>}
       {section==='characters' && <section className="content-panel"><p className="eyebrow">CHARACTER REGISTRY</p><h2>गट्टू चाचा <span className="locked-pill">LOCKED</span></h2><p>Character ID: <strong>CH-001</strong></p><p>स्वीकृत कैरेक्टर शीट ही अंतिम विज़ुअल रेफरेंस है। बिना अनुमति डिज़ाइन नहीं बदलेगा।</p>{characterImage&&<img className="character-sheet-preview" src={characterImage} alt="गट्टू चाचा की कैरेक्टर शीट"/>}<label className="upload-label">स्वीकृत कैरेक्टर शीट इम्पोर्ट करें<input type="file" accept="image/*" onChange={e=>handleCharacterUpload(e.target.files?.[0])}/></label><p className="small-warning">इमेज केवल इस डिवाइस के IndexedDB में सेव होती है; इसे सार्वजनिक GitHub पर अपलोड नहीं किया जाता।</p><div className="character-facts"><span>सरसों रंग का कुर्ता</span><span>सफेद धोती</span><span>सफेद दाढ़ी और घुमावदार मूँछ</span><span>कंधे पर सफेद गमछा</span></div></section>}
       {section==='workflow' && <section className="content-panel"><p className="eyebrow">ENGINE-AGNOSTIC WORKFLOW</p><h2>प्रोडक्शन वर्कफ़्लो</h2><p>किसी भी AI टूल या मैन्युअल प्रक्रिया का उपयोग करें। Gemini या Google Flow के लिए कोई तय बँटवारा नहीं है।</p><ol className="workflow-list"><li><strong>कहानी और स्क्रिप्ट</strong><span>हुक, दृश्य, संवाद और पंचलाइन तय करें।</span></li><li><strong>स्टोरीबोर्ड</strong><span>हर पार्ट के आरंभ/अंत फ्रेम और कैमरा निरंतरता दर्ज करें।</span></li><li><strong>प्रॉम्प्ट और जनरेशन</strong><span>चुने हुए टूल से क्लिप बनाएँ; टूल बदलना स्वीकार्य है।</span></li><li><strong>कंटिन्यूटी और QC</strong><span>कैरेक्टर, आवाज़, बैकग्राउंड, प्रॉप्स और ऑडियो जाँचें।</span></li><li><strong>एडिट और एक्सपोर्ट</strong><span>45–60 सेकंड, 9:16 और सभी स्वीकृत नियम जाँचें।</span></li></ol><p className="small-warning">यह चेकलिस्ट है; ऐप अभी वीडियो जनरेशन, ऑटोमेटिक कंटिन्यूटी डिटेक्शन या वीडियो एडिटिंग नहीं करता।</p></section>}
-      {section==='settings' && <section className="content-panel"><p className="eyebrow">LOCAL DATA & BACKUP</p><h2>सेटिंग और बैकअप</h2><p>आपके प्रोजेक्ट और कैरेक्टर इमेज इस ब्राउज़र के IndexedDB में सेव होते हैं। सर्वर पर अपलोड नहीं होते।</p><div className="button-row"><button className="primary-button" disabled={busy} onClick={handleExport}>JSON बैकअप डाउनलोड करें</button><label className="secondary-button file-button">बैकअप इम्पोर्ट करें<input type="file" accept="application/json,.json" onChange={e=>handleImport(e.target.files?.[0])}/></label></div><p className="small-warning">बैकअप में प्रोजेक्ट डेटा और कैरेक्टर इमेज शामिल हैं। इम्पोर्ट समान ID वाले रिकॉर्ड को अपडेट कर सकता है। नियमित बैकअप रखें; ब्राउज़र डेटा साफ़ करने पर लोकल रिकॉर्ड मिट सकते हैं।</p></section>}
+      {section==='settings' && <section className="content-panel wide-panel"><p className="eyebrow">LOCAL DATA · IMPORT · EXPORT</p><h2>सेटिंग और बैकअप</h2><p>डेटा इसी ब्राउज़र के IndexedDB में रहता है।</p><div className="button-row"><button className="primary-button" disabled={busy} onClick={handleExport}>पूरा JSON बैकअप डाउनलोड करें</button><label className="secondary-button file-button">JSON बैकअप इम्पोर्ट करें<input type="file" accept="application/json,.json" onChange={e=>handleImport(e.target.files?.[0])}/></label></div><div className="section-heading"><h3>ZIP Production Package</h3></div><label>प्रोजेक्ट चुनें<select value={packageProjectId} onChange={e=>setPackageProjectId(e.target.value)}><option value="">प्रोजेक्ट चुनें</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title} · {p.episode}</option>)}</select></label><div className="button-row"><button className="primary-button" disabled={busy||!packageProjectId} onClick={handlePackageExport}>प्रोजेक्ट ZIP बनाएँ</button><label className="secondary-button file-button">ZIP इम्पोर्ट करें<input type="file" accept=".zip,application/zip" onChange={e=>handlePackageImport(e.target.files?.[0])}/></label></div><p className="small-warning">ZIP में चुना हुआ प्रोजेक्ट, उससे जुड़ी कहानियाँ और उपलब्ध assets शामिल हैं। MVP ZIP uncompressed है और 100 MB तक सीमित है। समान ID वाले रिकॉर्ड इम्पोर्ट पर अपडेट हो सकते हैं; पहले बैकअप लें।</p></section>}
     </main></div>
 }
 function RuleCard({value,label}:{value:string;label:string}){return <article className="rule-card"><strong>{value}</strong><span>{label}</span></article>}

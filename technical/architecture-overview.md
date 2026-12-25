@@ -2,9 +2,9 @@
 
 **Document:** Technical Architecture  
 **Version:** 1.0  
-**Status:** DESIGN PACKAGE COMPLETE — PROPOSED DECISIONS AWAITING USER SIGN-OFF  
+**Status:** APPROVED DESIGN — PHASE 3 MVP IMPLEMENTED IN DRAFT PR; RELEASE VERIFICATION PENDING  
 **Project:** Desi AI 3D Video Studio  
-**Authority:** Master Project Bible v1.3
+**Authority:** Master Project Bible v1.5
 
 ## 1. ARCHITECTURE GOALS
 
@@ -118,16 +118,16 @@ The first MVP should not require a paid backend. Evaluate browser-local persiste
 See [MVP Stack Decision](mvp-stack-decision.md) for the full rationale. Proposed choices:
 - React + TypeScript + Vite for a responsive web application.
 - PWA capability as a later, tested enhancement; do not promise installability before Android browser verification.
-- IndexedDB via Dexie for local structured records.
-- Zod for import/schema validation and JSZip for portable backup archives.
-- Vitest for domain/schema tests and Playwright for browser workflow tests.
+- Native browser IndexedDB for local structured records (Dexie is not installed).
+- Handwritten domain validation and a constrained store-only ZIP reader/writer for portable packages; no Zod or JSZip dependency is currently installed.
+- Vitest for domain tests. Playwright/browser automation is not yet implemented.
 - No mandatory backend, paid service, cloud sync, or provider API in the first MVP.
 
 See [Persistence, Backup & Restore](persistence-backup-restore.md) and [Project Import & Export](import-export-spec.md) for the proposed data portability contract.
 
 ## 10. REMAINING PRODUCT DECISIONS
 
-- User sign-off on the proposed stack and local-only persistence trade-off.
+- Real Android/browser acceptance test and backup/restore end-to-end verification remain pending.
 - Whether cloud sync is ever required; excluded from MVP until explicitly requested.
 - Video assembly/editor integration; separate evaluation after manual workflow is proven.
 - Provider APIs; verify current official docs and user authorization individually.

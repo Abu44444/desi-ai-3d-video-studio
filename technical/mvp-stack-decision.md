@@ -2,7 +2,7 @@
 
 **Document:** MVP Stack Decision Record  
 **Version:** 1.0  
-**Status:** PROPOSED — AWAITING USER SIGN-OFF  
+**Status:** APPROVED — IMPLEMENTED WITH DOCUMENTED MVP DEVIATIONS  
 **Project:** Desi AI 3D Video Studio  
 **Decision type:** Initial MVP only; reversible where practical
 
@@ -16,14 +16,14 @@ Propose a **mobile-first Progressive Web App (PWA)-capable web application**, bu
 | UI | React | Component-based screens and broad ecosystem |
 | Build tooling | Vite | Lightweight development/build workflow |
 | Styling | Plain CSS with responsive design tokens | Avoid unnecessary UI framework dependency |
-| Local database | IndexedDB through Dexie | Structured browser-local persistence without a paid backend |
-| Validation | Zod | Validate imported data and application boundaries |
-| Backup archive | JSZip | Package JSON metadata and optional media files |
+| Local database | Native browser IndexedDB | Structured browser-local persistence without a paid backend; Dexie is not installed |
+| Validation | Handwritten TypeScript domain validation | Used by the current MVP; Zod is not installed |
+| Backup archive | Custom store-only ZIP reader/writer | Used by the current MVP; JSZip is not installed |
 | Unit/domain tests | Vitest | Fast tests for validation and business rules |
-| Browser workflow tests | Playwright | Test key flows at mobile viewport sizes |
+| Browser workflow tests | Manual acceptance pending | Playwright is not installed |
 | Hosting | Static hosting only if/when needed | No server required for the initial local-first prototype |
 
-This is a proposed stack, not a claim that any application code exists or has been tested on the user's device.
+This decision is approved and partially implemented on the Phase 3 branch. GitHub CI verifies unit tests, TypeScript, and Vite build; Android device acceptance is still pending.
 
 ## 2. WHY THIS FITS THE MVP
 

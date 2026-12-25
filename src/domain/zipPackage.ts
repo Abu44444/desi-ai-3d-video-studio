@@ -21,16 +21,16 @@ export async function readZip(blob:Blob,maxBytes=100*1024*1024):Promise<Map<stri
  const buffer=typeof blob.arrayBuffer==='function'?await blob.arrayBuffer():await new Promise<ArrayBuffer>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result as ArrayBuffer);reader.onerror=()=>reject(reader.error);reader.readAsArrayBuffer(blob)});const bytes=new Uint8Array(buffer),view=new DataView(bytes.buffer);let eocd=-1
  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(view.getUint32(i,true)===0x06054b50){eocd=i;break}
  if(eocd<0)throw new Error('मान्य ZIP directory नहीं मिली।')
- const count=view.getUint16(eocd+10,true),cdOffset=view.getUint32(eocd+16,true);if(count>2000)throw new Error('ZIP में बहुत अधिक फ़ाइलें हैं।')
+ const count=view.getUint16(eocd+10,true),cdSize=view.getUint32(eocd+12,true),cdOffset=view.getUint32(eocd+16,true);if(cdOffset+cdSize>eocd)throw new Error('ZIP directory सीमा से बाहर है।');if(count>2000)throw new Error('ZIP में बहुत अधिक फ़ाइलें हैं।')
  const result=new Map<string,Uint8Array>();let p=cdOffset
  for(let i=0;i<count;i++){if(view.getUint32(p,true)!==0x02014b50)throw new Error('ZIP directory corrupt है।')
- const method=view.getUint16(p+10,true),expectedCrc=view.getUint32(p+16,true),size=view.getUint32(p+24,true),nameLen=view.getUint16(p+28,true),extraLen=view.getUint16(p+30,true),commentLen=view.getUint16(p+32,true),localOffset=view.getUint32(p+42,true),name=decoder.decode(bytes.slice(p+46,p+46+nameLen));safePath(name)
- if(method!==0)throw new Error('इस MVP में केवल uncompressed ZIP पैकेज समर्थित हैं।')
+ if(p+46>bytes.length)throw new Error('ZIP directory अधूरी है।');const flags=view.getUint16(p+8,true),method=view.getUint16(p+10,true),expectedCrc=view.getUint32(p+16,true),size=view.getUint32(p+24,true),nameLen=view.getUint16(p+28,true),extraLen=view.getUint16(p+30,true),commentLen=view.getUint16(p+32,true),localOffset=view.getUint32(p+42,true),name=decoder.decode(bytes.slice(p+46,p+46+nameLen));safePath(name)
+ if(flags!==0)throw new Error('ZIP encryption या unsupported flags समर्थित नहीं हैं।');if(method!==0)throw new Error('इस MVP में केवल uncompressed ZIP पैकेज समर्थित हैं।')
  if(size>maxBytes)throw new Error('ZIP entry सुरक्षित सीमा से बड़ी है।')
- const lp=localOffset,localName=view.getUint16(lp+26,true),localExtra=view.getUint16(lp+28,true),start=lp+30+localName+localExtra,data=bytes.slice(start,start+size)
+ const lp=localOffset;if(lp+30>bytes.length||view.getUint32(lp,true)!==0x04034b50)throw new Error('ZIP local header अमान्य है।');const localFlags=view.getUint16(lp+6,true),localMethod=view.getUint16(lp+8,true),localName=view.getUint16(lp+26,true),localExtra=view.getUint16(lp+28,true),localNameText=decoder.decode(bytes.slice(lp+30,lp+30+localName));if(localFlags!==flags||localMethod!==method||localNameText!==name)throw new Error('ZIP local header और directory मेल नहीं खाते।');const start=lp+30+localName+localExtra,data=bytes.slice(start,start+size)
  if(data.length!==size)throw new Error('ZIP entry अधूरी है।');if(crc32(data)!==expectedCrc)throw new Error('ZIP entry checksum मेल नहीं खाता।')
  if(result.has(name))throw new Error('ZIP में duplicate filename मिला।')
- result.set(name,data);p+=46+nameLen+extraLen+commentLen
+ result.set(name,data);p+=46+nameLen+extraLen+commentLen;if(p>cdOffset+cdSize)throw new Error('ZIP directory entry सीमा से बाहर है।')
  }
  return result
 }

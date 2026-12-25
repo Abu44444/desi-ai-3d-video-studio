@@ -34,3 +34,4 @@ describe('locked project rules', () => {
     expect(validateProductionParts(parts).valid).toBe(false)
   })
 })
+  it('rejects an empty production timeline', () => { expect(validateProductionParts([]).valid).toBe(false) })

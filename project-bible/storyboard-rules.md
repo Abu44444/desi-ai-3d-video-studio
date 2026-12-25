@@ -114,4 +114,11 @@ Use statuses from the Master Bible: DRAFT, AWAITING REVIEW, APPROVED, GENERATED,
 - Do not silently change approved dialogue, character design, story outcome, or production constraints.
 - A new generation requires its own explicit authorization even when the storyboard is approved.
 
+## 11. AUTHORIZATION AND COST SAFETY
+
+- A storyboard or prompt approval does not itself authorize generation.
+- Do not start image or video generation without explicit user authorization for that specific generation.
+- Do not initiate paid or chargeable actions without explicit user approval.
+- Do not imply that a tool integration, export, or automated action succeeded unless its result was actually checked.
+
 **END — STORYBOARD RULES v1.0**

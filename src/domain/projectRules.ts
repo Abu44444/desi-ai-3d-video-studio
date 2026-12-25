@@ -27,7 +27,7 @@ export function validateProductionParts(parts: ProductionPart[]) {
     }
     if (seen.has(part.sequenceNumber)) errors.push('एक ही एपिसोड में पार्ट क्रमांक दोहराया नहीं जा सकता।')
     seen.add(part.sequenceNumber)
-    if (!Number.isFinite(part.durationSeconds) || part.durationSeconds <= 0 || part.durationSeconds > PROJECT_RULES.maximumPartDurationSeconds) {
+    if (!Number.isInteger(part.durationSeconds) || part.durationSeconds <= 0 || part.durationSeconds > PROJECT_RULES.maximumPartDurationSeconds) {
       errors.push('हर पार्ट की अवधि 0 से अधिक और अधिकतम 10 सेकंड होनी चाहिए।')
     }
   }

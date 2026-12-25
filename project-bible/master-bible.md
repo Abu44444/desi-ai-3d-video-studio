@@ -5,7 +5,7 @@
 **Project:** Desi AI 3D Video Studio  
 **Official Main Character:** गट्टू चाचा (Gattu Chacha)  
 **Character ID:** CH-001  
-**Version:** 1.4  
+**Version:** 1.5  
 **Lock Date:** 2026-12-26  
 **Approval Authority:** User / Final Creative Director
 
@@ -149,8 +149,33 @@ Evaluate output quality, character and scene consistency, duration and generatio
 - Adapt prompts to the selected engine; do not assume one engine's prompt format will work unchanged in another.
 - Keep the workflow extensible so another tool can be added without redesigning the entire Studio.
 
-## 8. CHARACTER, SCENE, AND TEMPORAL CONTINUITY
+## 8. CHARACTER, BACKGROUND, AUDIO, AND TEMPORAL CONTINUITY
 
+**MANDATORY RULE: Continuity is required across the entire video, not merely within individual clips.** Character identity, character voice, background/location, ambience, and audio perspective must remain coherent from shot to shot and part to part unless a change is explicitly planned in the approved storyboard.
+
+The detailed acceptance standard is defined in [Continuity Rules](continuity-rules.md).
+
+### Character continuity
+- Preserve the approved character's face, age, proportions, hair, beard, moustache, costume, colours, accessories, and recognizable silhouette in every shot.
+- Preserve the same character identity across different AI tools; do not allow face drift, costume drift, scale changes, or accidental redesign.
+- Keep the character's voice identity consistent: same approved voice reference or voice profile, language/dialect, vocal character, pitch range, timbre, speaking rhythm, and recording treatment. Natural emotional variation is allowed; unexplained voice changes are not.
+- Do not imitate a real person's voice without required rights and permission.
+
+### Background and environment continuity
+- Preserve the same location layout, architecture, major background objects, prop placement, time of day, weather, lighting direction/colour, and environmental conditions across connected shots.
+- Do not let walls, doors, windows, furniture, signs, objects, or background extras randomly appear, disappear, move, or change design.
+- Maintain consistent depth, scale, perspective, colour palette, and visual style.
+- A deliberate location/time/weather/set change must be shown or established in the storyboard; otherwise treat it as a continuity error.
+- Reuse approved location/reference images where available and record their versions.
+
+### Audio continuity
+- Keep dialogue voice identity and recording character consistent across parts.
+- Maintain believable ambience for the same location and time; avoid abrupt changes in room tone, environmental sound, distance, reverberation, or stereo perspective.
+- Keep dialogue, ambience, foley, and scene-specific SFX synchronized with the visible action and consistent in loudness and acoustic space.
+- Preserve the strict NO BGM rule. Audio continuity never authorizes background music.
+- When a scene intentionally changes location or acoustic environment, plan the transition rather than allowing an accidental audio jump.
+
+### General continuity
 Check continuity wherever relevant: character identity and proportions; costume and accessories; location, background, lighting, and visual style; camera direction and screen position; props and their state; body pose, movement, and action progression; dialogue, ambience, and sound timing; and the start/end state of each part.
 
 ### Frame continuity
@@ -182,7 +207,7 @@ The storyboard, prompt, and intended action must agree. Identify unsupported ins
 8. Review the actual generated/imported audio and the final export for hidden or automatically added BGM. Remove it before approval. A video containing BGM fails audio QC.
 9. Use original, licensed, or tool-provided permitted SFX; do not copy another creator's distinctive audio or signature sound design.
 
-Dialogue, ambience, and SFX must be synchronized with the action. See [Scene-by-Scene Audio & Comedic SFX Rules](audio-sfx-rules.md).
+Dialogue, ambience, and SFX must be synchronized with the action. See [Scene-by-Scene Audio & Comedic SFX Rules](audio-sfx-rules.md). Continuity acceptance criteria are in [Continuity Rules](continuity-rules.md).
 
 ## 11. VIDEO ASSEMBLY
 
@@ -289,6 +314,7 @@ A phase or module is complete only after implementation and an appropriate test.
 14. Generated output is not automatically approved or verified.
 15. Implementation status must be reported honestly.
 16. No background music in any video; only dialogue, natural ambience, and scene-specific SFX are permitted.
+17. Character appearance and voice, location/background, ambience, and audio perspective must remain consistent across all connected shots and parts unless an intentional change is approved and planned.
 
 ---
 
@@ -299,7 +325,7 @@ A phase or module is complete only after implementation and an appropriate test.
 **Status:** APPROVED & LOCKED  
 **Lock Date:** 2026-12-26  
 **Approved by:** User / Final Creative Director  
-**Supersedes:** Master Project Bible v1.3  
+**Supersedes:** Master Project Bible v1.4  
 **Change policy:** Any change to locked decisions requires explicit user approval and a new version.
 
-**END OF MASTER PROJECT BIBLE v1.4**
+**END OF MASTER PROJECT BIBLE v1.5**

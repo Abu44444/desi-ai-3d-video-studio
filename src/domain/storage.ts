@@ -15,15 +15,14 @@ export const listProjects=()=>runRequest<StudioProject[]>(PROJECT_STORE,'readonl
 export const saveProject=(p:StudioProject)=>runRequest<IDBValidKey>(PROJECT_STORE,'readwrite',s=>s.put(p))
 async function deleteRecords(entries:Array<{store:string;id:string}>):Promise<void>{
  const db=await openDatabase()
- await new Promise<void>((resolve,reject)=>{
+ try{await new Promise<void>((resolve,reject)=>{
   const stores=[...new Set(entries.map(entry=>entry.store))]
   const tx=db.transaction(stores,'readwrite')
   for(const entry of entries)tx.objectStore(entry.store).delete(entry.id)
   tx.oncomplete=()=>resolve()
   tx.onerror=()=>reject(tx.error??new Error('रिकॉर्ड हटाने का ट्रांजैक्शन विफल हुआ।'))
   tx.onabort=()=>reject(tx.error??new Error('रिकॉर्ड हटाना रद्द हुआ।'))
- })
- db.close()
+ })}finally{db.close()}
 }
 export async function deleteProject(id:string){
  const [stories,plans,assets]=await Promise.all([listStories(),listProductionPlans(),listAssets()])
@@ -48,16 +47,16 @@ export const getAsset=(id:string)=>runRequest<StoredAsset|undefined>(ASSET_STORE
 export const listAssets=()=>runRequest<StoredAsset[]>(ASSET_STORE,'readonly',s=>s.getAll())
 export const saveAsset=(a:StoredAsset)=>runRequest<IDBValidKey>(ASSET_STORE,'readwrite',s=>s.put(a))
 async function writeRecords(entries:Array<{store:string;record:object}>):Promise<void>{
+ if(entries.length===0)return
  const db=await openDatabase()
- await new Promise<void>((resolve,reject)=>{
+ try{await new Promise<void>((resolve,reject)=>{
   const stores=[...new Set(entries.map(entry=>entry.store))]
   const tx=db.transaction(stores,'readwrite')
   for(const entry of entries)tx.objectStore(entry.store).put(entry.record)
   tx.oncomplete=()=>resolve()
   tx.onerror=()=>reject(tx.error??new Error('इम्पोर्ट ट्रांजैक्शन विफल हुआ।'))
   tx.onabort=()=>reject(tx.error??new Error('इम्पोर्ट रद्द हुआ; कोई रिकॉर्ड सेव नहीं हुआ।'))
- })
- db.close()
+ })}finally{db.close()}
 }
 async function collectBackup(){const [projects,stories,prompts,assets,qc,productionPlans]=await Promise.all([listProjects(),listStories(),listPrompts(),listAssets(),listQcRecords(),listProductionPlans()]);const assetPayload=await Promise.all(assets.map(async a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,blobData:Array.from(new Uint8Array(await a.blob.arrayBuffer())),projectId:a.projectId})));return {format:'desi-ai-studio-backup',version:4,exportedAt:new Date().toISOString(),projects,stories,prompts,qc,productionPlans,assets:assetPayload}}
 export async function exportBackup():Promise<Blob>{return new Blob([JSON.stringify(await collectBackup())],{type:'application/json'})}
@@ -82,7 +81,7 @@ async function persistBackup(data:BackupData){
  await writeRecords(entries)
 }
 export async function importBackup(file:File):Promise<void>{if(file.size>100*1024*1024)throw new Error('JSON बैकअप 100 MB से बड़ा है।');let data:BackupData;try{data=JSON.parse(await file.text()) as BackupData}catch{throw new Error('JSON बैकअप पढ़ा नहीं जा सका।')}await persistBackup(data)}
-export async function exportProductionPackage(projectId:string):Promise<Blob>{const project=(await listProjects()).find(p=>p.id===projectId);if(!project)throw new Error('चुना हुआ प्रोजेक्ट नहीं मिला।');const stories=(await listStories()).filter(s=>s.projectId===projectId),allAssets=await listAssets(),assets=allAssets.filter(a=>a.projectId===projectId||a.id==='CH-001-sheet'),productionPlan=(await listProductionPlans()).find(p=>p.projectId===projectId);const manifest={format:'desi-ai-production-package',version:2,createdAt:new Date().toISOString(),project,stories,productionPlan,assets:assets.map(a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,path:'media/'+encodeURIComponent(a.id)+'-'+encodeURIComponent(a.name)}))};const files=[{path:'manifest.json',data:JSON.stringify(manifest,null,2)},{path:'README.txt',data:'Desi AI 3D Video Studio production package. Import this ZIP in the Studio. Media files are stored in media/. No credentials or API keys are included.'}];for(let i=0;i<assets.length;i++)files.push({path:manifest.assets[i].path,data:assets[i].blob} as never);return createZip(files)}
+export async function exportProductionPackage(projectId:string):Promise<Blob>{const project=(await listProjects()).find(p=>p.id===projectId);if(!project)throw new Error('चुना हुआ प्रोजेक्ट नहीं मिला।');const stories=(await listStories()).filter(s=>s.projectId===projectId),allAssets=await listAssets(),assets=allAssets.filter(a=>a.projectId===projectId||a.id==='CH-001-sheet'),productionPlan=(await listProductionPlans()).find(p=>p.projectId===projectId);const manifest={format:'desi-ai-production-package',version:2,createdAt:new Date().toISOString(),project,stories,productionPlan,assets:assets.map(a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,path:'media/'+encodeURIComponent(a.id)+'-'+encodeURIComponent(a.name)}))};const files=[{path:'manifest.json',data:JSON.stringify(manifest,null,2)},{path:'README.txt',data:'Desi AI 3D Video Studio production package. Import this ZIP in the Studio. Media files are stored in media/. No credentials or API keys are included.'}];for(let i=0;i<assets.length;i++)files.push({path:manifest.assets[i].path,data:assets[i].blob} as never);const zip=await createZip(files);if(zip.size>100*1024*1024)throw new Error('Production ZIP 100 MB से बड़ा है; कम media files शामिल करें।');return zip}
 export async function importProductionPackage(file:File):Promise<{projects:number;stories:number;assets:number}>{
  const entries=await readZip(file)
  const manifestBytes=entries.get('manifest.json')

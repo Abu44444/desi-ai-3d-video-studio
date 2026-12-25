@@ -22,7 +22,9 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
-    "src",
+    "src"
+  ],
+  "exclude": [
     "vite.config.ts"
   ]
 }

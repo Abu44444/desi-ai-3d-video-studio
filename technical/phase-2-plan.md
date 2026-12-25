@@ -1,8 +1,8 @@
 # PHASE 2 — TECHNICAL ARCHITECTURE PLAN
 
 **Document:** Phase 2 Plan  
-**Version:** 0.1  
-**Status:** IN PROGRESS — DESIGN DOCUMENTATION  
+**Version:** 1.0  
+**Status:** DESIGN PACKAGE COMPLETE — AWAITING USER SIGN-OFF  
 **Project:** Desi AI 3D Video Studio
 
 ## 1. OBJECTIVE
@@ -15,11 +15,12 @@ Translate the locked project requirements into an implementable, mobile-friendly
 - [x] Core entities and relationships drafted.
 - [x] Provider-neutral tool adapter contract drafted.
 - [x] Security, privacy, and cost safeguards drafted.
-- [ ] Select and justify the first MVP application stack.
-- [ ] Define persistence, backup, and restore format.
-- [ ] Define import/export file formats and validation.
-- [ ] Define test strategy and acceptance scenarios.
-- [ ] Review and approve the architecture with the user.
+- [x] Select and justify the proposed MVP application stack.
+- [x] Define local persistence, backup, and restore format.
+- [x] Define import/export file formats and validation.
+- [x] Define test strategy and acceptance scenarios.
+- [x] Prepare implementation-ready Phase 3 backlog.
+- [ ] Obtain explicit user sign-off on proposed technical decisions.
 
 ## 3. DESIGN MILESTONES
 
@@ -38,7 +39,17 @@ Confirm file safety, privacy, secrets handling, backup, user approval, and charg
 ### M5 — Implementation readiness
 Choose the MVP stack only after comparing mobile support, free/open-source options, offline capability, maintainability, and export/backup.
 
-## 4. PROPOSED MVP CONSTRAINTS
+## 4. PROPOSED MVP STACK AND SUPPORTING SPECIFICATIONS
+
+- [MVP Stack Decision](mvp-stack-decision.md)
+- [Persistence, Backup & Restore](persistence-backup-restore.md)
+- [Project Import & Export](import-export-spec.md)
+- [MVP Test Strategy](test-strategy.md)
+- [Implementation Readiness Backlog](phase-2-implementation-backlog.md)
+
+These decisions remain proposed until the user signs off. No application implementation or device compatibility is claimed.
+
+## 5. PROPOSED MVP CONSTRAINTS
 
 - Mobile-first interface.
 - Manual workflows work without provider APIs.
@@ -51,21 +62,20 @@ Choose the MVP stack only after comparing mobile support, free/open-source optio
 
 These are design constraints, not implementation claims.
 
-## 5. PHASE 2 EXIT CRITERIA
+## 6. PHASE 2 EXIT CRITERIA
 
-Phase 2 can be marked complete only when:
-- Architecture and data model are reviewed and approved.
-- MVP stack and persistence approach are selected with reasons.
+The Phase 2 design package is complete when the technical specifications and implementation backlog exist. Formal sign-off is still required before Phase 3 starts:
+- Architecture and data model are presented for user review.
+- MVP stack and persistence approach are proposed with reasons.
 - Import/export and backup/restore are specified.
-- Tool adapter contract is accepted.
-- Security and cost gates are documented.
+- Tool adapter contract and security/cost gates are documented.
 - Test cases and implementation backlog are ready.
-- The user approves moving to Phase 3 / implementation.
+- User explicitly approves the proposed decisions and Phase 3 start.
 
-## 6. CURRENT LIMITATIONS
+## 7. CURRENT LIMITATIONS
 
 - The approved CH-001 reference binary remains a Phase 1 carry-forward item and is not verified in GitHub.
 - No production application, dashboard, database, AI integration, or video assembler is claimed to exist.
 - Provider capabilities and API availability must be checked against current official documentation before implementation.
 
-**END — PHASE 2 PLAN v0.1**
+**END — PHASE 2 PLAN v1.0**

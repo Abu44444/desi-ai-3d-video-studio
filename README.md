@@ -105,19 +105,25 @@ Roadmap items are planned work, not claims of implemented functionality. A modul
 - [Phase 2 Implementation Readiness Backlog](technical/phase-2-implementation-backlog.md)
 - [Phase 2 Plan & Acceptance Gates](technical/phase-2-plan.md)
 
-The approved direction is a mobile-first, modular, local-first Studio using React + TypeScript + Vite, IndexedDB/Dexie, portable JSON/ZIP backups, and manual import/export as the baseline. No AI provider is mandatory; tool selection remains user-controlled. Android device compatibility still requires testing.
+The approved direction is a mobile-first, modular, local-first Studio using React + TypeScript + Vite, native browser IndexedDB, portable JSON/ZIP backups, and manual import/export as the baseline. Dexie is not currently installed or used. No AI provider is mandatory; tool selection remains user-controlled. Android device compatibility still requires testing.
 
 ## Phase 3 — MVP Implementation
 
-**Status:** STARTED — app shell scaffolded on branch `phase-3/mvp-app-shell`.
+**Status:** IMPLEMENTED IN DRAFT PR — CI and device acceptance gates still required.
 
-- React + TypeScript + Vite application shell.
-- Responsive navigation for Home, Projects, Characters, Workflow, and Settings.
-- Gattu Chacha CH-001 character registry placeholder with locked visual rules.
-- Initial project-rule constants and validation tests for part count, duration, and 9:16 format.
-- Development setup guide.
+- Responsive mobile-first app shell: Home, Projects, Stories, Prompt Library, Characters, Workflow, Video Production, and Settings.
+- Local IndexedDB persistence for projects, story/script/storyboards, prompts, QC records, production plans, and imported media assets.
+- Project validation: 45–60 seconds total, up to 6 parts, 1–10 whole seconds per part.
+- Story and storyboard editor with up to 30 scenes.
+- Prompt templates and manual continuity/QC checklist.
+- JSON backup v4 and project ZIP package v2, with preflight validation and transactional persistence for imports.
+- Project deletion removes dependent stories, production plans, and project-scoped media in one IndexedDB transaction.
+- Video Production timeline: up to 6 clips, per-clip status, selected tool/editor, video-file import (50 MB per clip), Start/End Frame references, and continuity notes.
+- Project ZIP packages include that project's linked media plus the global CH-001 character sheet.
 
-The current app shell is a scaffold only. Project persistence, IndexedDB, real asset upload, import/export, backup/restore, provider integrations, and video editing are not implemented yet. See [Development Setup](docs/development-setup.md).
+**Important limitations:** Video Production currently manages and orders clip assets; it is not a multi-track editor and does not render or encode a final MP4. Use an external editor for transitions, audio mixing, and final rendering. QC is manual; the app does not automatically inspect footage. Imported same-ID records are updated by design. ZIP supports uncompressed entries only and is limited to 100 MB.
+
+**Verification still required:** latest-head GitHub CI, dependency vulnerability triage, real Android/browser acceptance, and end-to-end backup/restore tests. The PR remains draft and unmerged; do not treat this as a production release.
 
 ## Canonical document
 

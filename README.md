@@ -78,6 +78,18 @@ Use honest statuses: DRAFT, AWAITING REVIEW, APPROVED, GENERATED, VERIFIED, FAIL
 
 Roadmap items are planned work, not claims of implemented functionality. A module is complete only after implementation and testing.
 
+## Foundation documentation
+
+- [Master Project Bible v1.3](project-bible/master-bible.md)
+- [Character Rules — CH-001](project-bible/character-rules.md)
+- [Storyboard & Shot-Planning Rules](project-bible/storyboard-rules.md)
+- [Asset Management & Reference Registry](project-bible/asset-management.md)
+- [Repository Structure & File Governance](project-bible/repository-structure.md)
+- [CH-001 Character Asset Register](assets/characters/CH-001/README.md)
+- [Phase 1 Foundation Audit](project-bible/foundation-audit.md)
+
+**Phase 1 status:** Foundation documentation and governance committed. The exact approved character-sheet binary is registered but has not yet been verified as committed to this repository; see the Asset Management document and audit report.
+
 ## Canonical document
 
 The complete and controlling project rules are maintained in:

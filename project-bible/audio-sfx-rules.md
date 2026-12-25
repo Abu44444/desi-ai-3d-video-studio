@@ -2,7 +2,7 @@
 
 **Project:** Desi AI 3D Video Studio  
 **Version:** 1.1  
-**Status:** PROJECT STANDARD — ALIGNED WITH MASTER PROJECT BIBLE v1.4  
+**Status:** PROJECT STANDARD — ALIGNED WITH MASTER PROJECT BIBLE v1.5  
 **Applies to:** Every scene, production part, generated clip, edit, and final export
 
 ## 1. NON-NEGOTIABLE: NO BACKGROUND MUSIC

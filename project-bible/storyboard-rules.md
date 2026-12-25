@@ -2,7 +2,7 @@
 
 **Document:** Storyboard Rules  
 **Version:** 1.2  
-**Status:** FOUNDATION STANDARD — ALIGNED WITH MASTER PROJECT BIBLE v1.4  
+**Status:** FOUNDATION STANDARD — ALIGNED WITH MASTER PROJECT BIBLE v1.5  
 **Project:** Desi AI 3D Video Studio  
 **Primary Character:** गट्टू चाचा / CH-001
 

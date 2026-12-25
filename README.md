@@ -1,6 +1,6 @@
 # Desi AI 3D Video Studio
 
-**Project Status:** Foundation Bible v1.3 — APPROVED & LOCKED  
+**Project Status:** Master Project Bible v1.5 — APPROVED & LOCKED  
 **Official Character:** गट्टू चाचा (Gattu Chacha)  
 **Character ID:** CH-001  
 **Official Tagline:** न बंदूक, न तलवार… गट्टू चाचा का दिमाग ही है हथियार!
@@ -80,7 +80,7 @@ Roadmap items are planned work, not claims of implemented functionality. A modul
 
 ## Foundation documentation
 
-- [Master Project Bible v1.3](project-bible/master-bible.md)
+- [Master Project Bible v1.5](project-bible/master-bible.md)
 - [Character Rules — CH-001](project-bible/character-rules.md)
 - [Storyboard & Shot-Planning Rules](project-bible/storyboard-rules.md)
 - [Asset Management & Reference Registry](project-bible/asset-management.md)
@@ -131,6 +131,6 @@ The complete and controlling project rules are maintained in:
 
 [project-bible/master-bible.md](project-bible/master-bible.md)
 
-**Master Project Bible v1.3 — APPROVED & LOCKED**  
+**Master Project Bible v1.5 — APPROVED & LOCKED**  
 Lock date: 2026-12-25  
 Any change to locked decisions requires explicit user approval and a new document version.

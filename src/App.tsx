@@ -74,6 +74,7 @@ function App() {
   }
   async function handleSave() {
     if (!title.trim()) { setMessage('पहले प्रोजेक्ट का नाम लिखें।'); return }
+    if (!validation.valid) { setMessage(validation.errors.join(' ')); return }
     const project: StudioProject = { id: selected ?? newId(), title: title.trim(), episode, notes, status, parts, updatedAt: new Date().toISOString() }
     try { await saveProject(project); await refresh(); setSelected(project.id); setMessage('प्रोजेक्ट इस डिवाइस में सेव हो गया।') }
     catch (error) { setMessage(error instanceof Error ? error.message : 'सेव नहीं हो सका।') }

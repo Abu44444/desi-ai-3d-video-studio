@@ -4,10 +4,10 @@ import type { PromptTemplate } from './promptLibrary'
 import { createZip, readZip } from './zipPackage'
 
 export type StudioProject = { id:string; title:string; episode:string; status:'planning'|'production'|'review'|'complete'; notes:string; parts:ProductionPart[]; updatedAt:string }
-export type StoredAsset = { id:string; name:string; type:string; blob:Blob; updatedAt:string }
-const DB_NAME='desi-ai-3d-video-studio',DB_VERSION=3
-const PROJECT_STORE='projects',ASSET_STORE='assets',STORY_STORE='stories',PROMPT_STORE='prompts'
-function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('इस ब्राउज़र में IndexedDB उपलब्ध नहीं है।'));return}const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;for(const name of [PROJECT_STORE,ASSET_STORE,STORY_STORE,PROMPT_STORE])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error??new Error('डेटाबेस नहीं खुल सका।'))})}
+export type StoredAsset = { id:string; name:string; type:string; blob:Blob; updatedAt:string }\nexport type QcRecord = {id:string;projectId:string;checks:Record<string,boolean>;updatedAt:string}
+const DB_NAME='desi-ai-3d-video-studio',DB_VERSION=4
+const PROJECT_STORE='projects',ASSET_STORE='assets',STORY_STORE='stories',PROMPT_STORE='prompts',QC_STORE='qc'
+function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('इस ब्राउज़र में IndexedDB उपलब्ध नहीं है।'));return}const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;for(const name of [PROJECT_STORE,ASSET_STORE,STORY_STORE,PROMPT_STORE,QC_STORE])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error??new Error('डेटाबेस नहीं खुल सका।'))})}
 async function runRequest<T>(storeName:string,mode:IDBTransactionMode,action:(store:IDBObjectStore)=>IDBRequest<T>):Promise<T>{const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(storeName,mode),request=action(tx.objectStore(storeName));request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error??new Error('डेटा सेव नहीं हो सका।'));tx.oncomplete=()=>db.close();tx.onerror=()=>reject(tx.error??new Error('डेटाबेस ट्रांजैक्शन विफल हुआ।'))})}
 export const listProjects=()=>runRequest<StudioProject[]>(PROJECT_STORE,'readonly',s=>s.getAll())
 export const saveProject=(p:StudioProject)=>runRequest<IDBValidKey>(PROJECT_STORE,'readwrite',s=>s.put(p))
@@ -17,7 +17,7 @@ export const saveStory=(p:StoryDocument)=>runRequest<IDBValidKey>(STORY_STORE,'r
 export const deleteStory=(id:string)=>runRequest<undefined>(STORY_STORE,'readwrite',s=>s.delete(id))
 export const listPrompts=()=>runRequest<PromptTemplate[]>(PROMPT_STORE,'readonly',s=>s.getAll())
 export const savePrompt=(p:PromptTemplate)=>runRequest<IDBValidKey>(PROMPT_STORE,'readwrite',s=>s.put(p))
-export const deletePrompt=(id:string)=>runRequest<undefined>(PROMPT_STORE,'readwrite',s=>s.delete(id))
+export const deletePrompt=(id:string)=>runRequest<undefined>(PROMPT_STORE,'readwrite',s=>s.delete(id))\nexport const listQcRecords=()=>runRequest<QcRecord[]>(QC_STORE,'readonly',s=>s.getAll())\nexport const saveQcRecord=(record:QcRecord)=>runRequest<IDBValidKey>(QC_STORE,'readwrite',s=>s.put(record))
 export const getAsset=(id:string)=>runRequest<StoredAsset|undefined>(ASSET_STORE,'readonly',s=>s.get(id))
 export const listAssets=()=>runRequest<StoredAsset[]>(ASSET_STORE,'readonly',s=>s.getAll())
 export const saveAsset=(a:StoredAsset)=>runRequest<IDBValidKey>(ASSET_STORE,'readwrite',s=>s.put(a))

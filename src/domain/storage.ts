@@ -13,7 +13,26 @@ function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)
 async function runRequest<T>(storeName:string,mode:IDBTransactionMode,action:(store:IDBObjectStore)=>IDBRequest<T>):Promise<T>{const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(storeName,mode),request=action(tx.objectStore(storeName));request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error??new Error('डेटा सेव नहीं हो सका।'));tx.oncomplete=()=>db.close();tx.onerror=()=>reject(tx.error??new Error('डेटाबेस ट्रांजैक्शन विफल हुआ।'))})}
 export const listProjects=()=>runRequest<StudioProject[]>(PROJECT_STORE,'readonly',s=>s.getAll())
 export const saveProject=(p:StudioProject)=>runRequest<IDBValidKey>(PROJECT_STORE,'readwrite',s=>s.put(p))
-export const deleteProject=(id:string)=>runRequest<undefined>(PROJECT_STORE,'readwrite',s=>s.delete(id))
+async function deleteRecords(entries:Array<{store:string;id:string}>):Promise<void>{
+ const db=await openDatabase()
+ await new Promise<void>((resolve,reject)=>{
+  const stores=[...new Set(entries.map(entry=>entry.store))]
+  const tx=db.transaction(stores,'readwrite')
+  for(const entry of entries)tx.objectStore(entry.store).delete(entry.id)
+  tx.oncomplete=()=>resolve()
+  tx.onerror=()=>reject(tx.error??new Error('रिकॉर्ड हटाने का ट्रांजैक्शन विफल हुआ।'))
+  tx.onabort=()=>reject(tx.error??new Error('रिकॉर्ड हटाना रद्द हुआ।'))
+ })
+ db.close()
+}
+export async function deleteProject(id:string){
+ const [stories,plans,assets]=await Promise.all([listStories(),listProductionPlans(),listAssets()])
+ const entries:Array<{store:string;id:string}>=[{store:PROJECT_STORE,id}]
+ for(const story of stories.filter(item=>item.projectId===id))entries.push({store:STORY_STORE,id:story.id})
+ for(const plan of plans.filter(item=>item.projectId===id))entries.push({store:PRODUCTION_STORE,id:plan.id})
+ for(const asset of assets.filter(item=>item.projectId===id))entries.push({store:ASSET_STORE,id:asset.id})
+ await deleteRecords(entries)
+}
 export const listStories=()=>runRequest<StoryDocument[]>(STORY_STORE,'readonly',s=>s.getAll())
 export const saveStory=(p:StoryDocument)=>runRequest<IDBValidKey>(STORY_STORE,'readwrite',s=>s.put(p))
 export const deleteStory=(id:string)=>runRequest<undefined>(STORY_STORE,'readwrite',s=>s.delete(id))

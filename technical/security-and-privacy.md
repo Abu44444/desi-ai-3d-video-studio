@@ -1,7 +1,7 @@
 # SECURITY, PRIVACY & COST SAFEGUARDS
 
 **Document:** Security and Privacy Requirements  
-**Version:** 0.1  
+**Version:** 1.0  
 **Status:** DRAFT — AWAITING USER REVIEW  
 **Related:** [Technical Architecture](architecture-overview.md)
 
@@ -44,11 +44,13 @@
 
 ## 5. DATA LOSS AND BACKUP
 
-- Local browser storage may be cleared, unavailable, or lost with device/browser changes.
-- Provide explicit project export and backup before relying on local persistence.
-- Never claim cloud sync or backup until implemented and tested.
+- Proposed MVP persistence is IndexedDB through Dexie; it remains device/browser-local.
+- Local browser storage may be cleared, unavailable, evicted, or lost with device/browser changes.
+- Provide explicit metadata JSON and ZIP export with optional media before relying on local persistence.
+- Never claim cloud sync or automatic backup until implemented and tested.
 - Keep a separate backup of irreplaceable approved reference assets.
 - Test restoration from a backup, not just creation of one.
+- Show users which media files are omitted from metadata-only exports.
 
 ## 6. ACCESS AND APPROVAL AUDIT
 
@@ -72,4 +74,4 @@ Do not treat general project permission as permanent approval for every future p
 - Paid actions are blocked until explicit approval.
 - External integrations disclose the data they send.
 
-**END — SECURITY, PRIVACY & COST SAFEGUARDS v0.1**
+**END — SECURITY, PRIVACY & COST SAFEGUARDS v1.0**

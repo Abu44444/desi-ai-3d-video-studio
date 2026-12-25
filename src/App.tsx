@@ -78,7 +78,7 @@ function Overview({ onNavigate }: { onNavigate: (section: Section) => void }) {
 
       <section className="section-heading">
         <div><p className="eyebrow">PROJECT RULES</p><h2>आपके प्रोडक्शन के तय नियम</h2></div>
-        <span className="muted-label">Master Bible v1.3</span>
+        <span className="muted-label">Master Bible v1.5</span>
       </section>
       <div className="rule-grid">
         <RuleCard value="45–60 sec" label="फाइनल वीडियो" />
@@ -89,7 +89,7 @@ function Overview({ onNavigate }: { onNavigate: (section: Section) => void }) {
 
       <section className="notice-panel">
         <div className="notice-icon">i</div>
-        <div><strong>अभी क्या काम कर रहा है?</strong><p>यह पहला UI shell है। अभी प्रोजेक्ट सेव करना, फाइल अपलोड, डेटाबेस, बैकअप और AI टूल कनेक्शन सक्रिय नहीं हैं।</p></div>
+        <div><strong>अभी क्या काम कर रहा है?</strong><p>यह शुरुआती UI shell है। CI build और unit tests पास हैं; लेकिन प्रोजेक्ट सेव करना, फाइल अपलोड, डेटाबेस, बैकअप, इम्पोर्ट/एक्सपोर्ट और AI टूल कनेक्शन अभी लागू नहीं हैं।</p></div>
       </section>
     </>
   )

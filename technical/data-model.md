@@ -25,7 +25,9 @@
 | Asset | Image, video, audio, document, or reference | AST-0001 |
 | Story | Episode premise, beats, and dialogue | STR-0001 |
 | Storyboard | Visual plan and shot list | STB-0001 |
-| Production Part | Planned segment of final video | PART-0001 |\n| Production Plan | Project-linked ordered clip timeline | PLAN-0001 |\n| Production Clip | One imported or planned clip in the timeline | CLIP-0001 |
+| Production Part | Planned segment of final video | PART-0001 |
+| Production Plan | Project-linked ordered clip timeline | PLAN-0001 |
+| Production Clip | One imported or planned clip in the timeline | CLIP-0001 |
 | Tool Profile | Describes an external tool and capabilities | TOOL-0001 |
 | Generation Attempt | One actual or manually recorded attempt | TRY-0001 |
 | Prompt Version | Engine-adapted prompt revision | PRM-0001 |
@@ -68,7 +70,13 @@
 ### Production Part
 - id, episode_id, sequence_number, planned_duration_seconds, story_purpose, start_state, end_state, continuity_notes, status.
 
-### Production Plan\n- id, project_id, aspect_ratio (9:16), resolution (1080x1920), clips, updated_at.\n\n### Production Clip\n- id, part_id, sequence_number, duration_seconds, status, tool_name, source_file_name, start_frame_ref, end_frame_ref, notes.\n\n### Tool Profile
+### Production Plan
+- id, project_id, aspect_ratio (9:16), resolution (1080x1920), clips, updated_at.
+
+### Production Clip
+- id, part_id, sequence_number, duration_seconds, status, tool_name, source_file_name, start_frame_ref, end_frame_ref, notes.
+
+### Tool Profile
 - id, provider_name, product_name, official_url, access_mode, capability_notes, known_limits, official_api_status, verification_date, evidence_uri, status.
 
 ### Generation Attempt
@@ -149,4 +157,6 @@ The example is illustrative only. It does not assert that these tools or attempt
 - Keep a backup before applying a migration.
 - Record migration success or failure.
 
-**Implementation note:** The current browser store persists Projects, Stories, Prompts, QC records, Production Plans, and Assets in IndexedDB. JSON backup is v4; project ZIP package is v2. The complete conceptual entities above are not all implemented.\n\n**END — CORE DATA MODEL v0.1**
+**Implementation note:** The current browser store persists Projects, Stories, Prompts, QC records, Production Plans, and Assets in IndexedDB. JSON backup is v4; project ZIP package is v2. The complete conceptual entities above are not all implemented.
+
+**END — CORE DATA MODEL v0.1**

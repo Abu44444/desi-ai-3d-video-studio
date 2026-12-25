@@ -92,7 +92,7 @@ Roadmap items are planned work, not claims of implemented functionality. A modul
 
 ## Phase 2 — Technical Architecture
 
-**Status:** <b>DESIGN PACKAGE COMPLETE — AWAITING USER SIGN-OFF.</b> This is a completed technical design package, not a working application. No integrations or device tests are claimed.
+**Status:** <b>APPROVED — DESIGN PACKAGE SIGNED OFF.</b> The user approved the proposed MVP stack on 2026-12-26. This is a completed technical design package, not a claim that every planned feature is implemented.
 
 - [Technical Architecture Overview](technical/architecture-overview.md)
 - [Core Data Model](technical/data-model.md)
@@ -105,7 +105,19 @@ Roadmap items are planned work, not claims of implemented functionality. A modul
 - [Phase 2 Implementation Readiness Backlog](technical/phase-2-implementation-backlog.md)
 - [Phase 2 Plan & Acceptance Gates](technical/phase-2-plan.md)
 
-The proposed direction is a mobile-first, modular, local-first Studio using React + TypeScript + Vite, IndexedDB/Dexie, portable JSON/ZIP backups, and manual import/export as the baseline. No AI provider is mandatory; tool selection remains user-controlled. The stack is a proposal pending your sign-off and Android device testing.
+The approved direction is a mobile-first, modular, local-first Studio using React + TypeScript + Vite, IndexedDB/Dexie, portable JSON/ZIP backups, and manual import/export as the baseline. No AI provider is mandatory; tool selection remains user-controlled. Android device compatibility still requires testing.
+
+## Phase 3 — MVP Implementation
+
+**Status:** STARTED — app shell scaffolded on branch `phase-3/mvp-app-shell`.
+
+- React + TypeScript + Vite application shell.
+- Responsive navigation for Home, Projects, Characters, Workflow, and Settings.
+- Gattu Chacha CH-001 character registry placeholder with locked visual rules.
+- Initial project-rule constants and validation tests for part count, duration, and 9:16 format.
+- Development setup guide.
+
+The current app shell is a scaffold only. Project persistence, IndexedDB, real asset upload, import/export, backup/restore, provider integrations, and video editing are not implemented yet. See [Development Setup](docs/development-setup.md).
 
 ## Canonical document
 

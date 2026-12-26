@@ -3,7 +3,7 @@
 **Project:** Desi AI 3D Video Studio  
 **Target:** Android phone, current stable Chrome or another Chromium-based browser  
 **Build under test:** Phase 3 branch `phase-3/mvp-app-shell`  
-**Status:** READY FOR MANUAL DEVICE TEST — NOT YET EXECUTED
+**Status:** PARTIALLY VERIFIED ON USER'S ANDROID DEVICE — REMAINING CHECKS PENDING
 
 > This checklist is not evidence that the app has passed on a physical phone. Record each result on the actual device. Do not enter personal or confidential media into a public test environment.
 
@@ -72,11 +72,15 @@ Any failed or blocked test must include:
 
 | Test ID | Result (PASS / FAIL / BLOCKED / NOT RUN) | Notes |
 |---|---|---|
-| AND-01 to AND-04 | NOT RUN | |
-| AND-05 to AND-10 | NOT RUN | |
+| AND-01 to AND-04 | PARTIAL | Earlier portrait and keyboard checks observed; rotation and full navigation recheck pending. |
+| AND-05 | PASS | User confirmed project save and refresh persistence. |
+| AND-06 | PASS | User confirmed project data remains after refresh and can be reopened. |
+| AND-07 | PASS | User confirmed saved Story remains in list after refresh and opens with all fields populated. Latest build also auto-restores the last opened Story. |
+| AND-08 to AND-09 | NOT RUN | Prompt and QC refresh persistence still need device checks. |
+| AND-10 | NOT RUN | Production Plan restoration code is implemented; device test pending. |
 | AND-11 to AND-16 | NOT RUN | |
 | AND-17 to AND-19 | NOT RUN | |
 
-**Final device status:** NOT TESTED
+**Final device status:** PARTIAL — AND-05, AND-06, AND-07 user-confirmed; remaining checks pending.
 
 **END — ANDROID DEVICE ACCEPTANCE CHECKLIST v1.0**

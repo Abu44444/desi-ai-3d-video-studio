@@ -196,7 +196,7 @@ export async function importProductionPackage(file:File):Promise<{projects:numbe
   if(item.path!==expectedPath||paths.has(item.path)||assetIds.has(item.id))throw new Error('Asset path या ID duplicate अथवा अमान्य है।')
   if(item.id==='CH-001-sheet'){
    if(item.projectId!==undefined||!String(item.type).startsWith('image/'))throw new Error('Global character reference की ownership अमान्य है।')
-  }else if(item.projectId!==project.id)throw new Error('Package asset किसी दूसरे project से जुड़ा है।')
+  }else if(item.projectId!==undefined&&item.projectId!==project.id)throw new Error('Package asset किसी दूसरे project से जुड़ा है।')
   paths.add(item.path);assetIds.add(item.id)
   const bytes=entries.get(item.path)
   if(!bytes||bytes.length>50*1024*1024)throw new Error('पैकेज में media file गायब है या 50 MB से बड़ी है।')

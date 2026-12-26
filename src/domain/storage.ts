@@ -47,12 +47,13 @@ async function deleteRecords(entries:Array<{store:string;id:string}>):Promise<vo
  })}finally{db.close()}
 }
 export async function deleteProject(id:string){
- const [stories,plans,assets,qcRecords]=await Promise.all([listStories(),listProductionPlans(),listAssets(),listQcRecords()])
+ const [stories,plans,assets,qcRecords,automationRuns]=await Promise.all([listStories(),listProductionPlans(),listAssets(),listQcRecords(),listAutomationRuns()])
  const entries:Array<{store:string;id:string}>=[{store:PROJECT_STORE,id}]
  for(const story of stories.filter(item=>item.projectId===id))entries.push({store:STORY_STORE,id:story.id})
  for(const plan of plans.filter(item=>item.projectId===id))entries.push({store:PRODUCTION_STORE,id:plan.id})
  for(const asset of assets.filter(item=>item.projectId===id))entries.push({store:ASSET_STORE,id:asset.id})
  for(const record of qcRecords.filter(item=>item.projectId===id))entries.push({store:QC_STORE,id:record.id})
+ for(const run of automationRuns.filter(item=>item.projectId===id))entries.push({store:AUTOMATION_STORE,id:run.id})
  await deleteRecords(entries)
 }
 export const listStories=()=>runRequest<StoryDocument[]>(STORY_STORE,'readonly',s=>s.getAll())

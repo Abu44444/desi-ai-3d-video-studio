@@ -35,6 +35,7 @@ export type AutomationRun = {
   stages: Record<WorkflowStage, StageRecord>
   attempts: GenerationAttempt[]
   finalExportAssetId?: string
+  manualChecks?: { audioReviewed: boolean; assemblyReviewed: boolean; finalNoBgmConfirmed: boolean; finalDurationSeconds: number; finalAspectRatio: string; finalResolution: string }
   updatedAt: string
 }
 export type AutomationContext = {

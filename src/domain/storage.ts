@@ -1,5 +1,6 @@
 import { validateProductionParts, type ProductionPart } from './projectRules'
 import type { StoryDocument } from './storyboard'
+import type { AutomationRun } from './automation'
 import { PROMPT_CATEGORIES, validatePrompt, type PromptTemplate } from './promptLibrary'
 import { QC_ITEMS } from './continuityQc'
 import { validateProductionPlan, type ProductionPlan } from './videoProduction'
@@ -8,9 +9,9 @@ import { createZip, readZip } from './zipPackage'
 export type StudioProject = { id:string; title:string; episode:string; status:'planning'|'production'|'review'|'complete'; notes:string; parts:ProductionPart[]; updatedAt:string }
 export type StoredAsset = { id:string; name:string; type:string; blob:Blob; updatedAt:string; projectId?:string }
 export type QcRecord = {id:string;projectId:string;checks:Record<string,boolean>;updatedAt:string}
-const DB_NAME='desi-ai-3d-video-studio',DB_VERSION=5
-const PROJECT_STORE='projects',ASSET_STORE='assets',STORY_STORE='stories',PROMPT_STORE='prompts',QC_STORE='qc',PRODUCTION_STORE='productionPlans'
-function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('इस ब्राउज़र में IndexedDB उपलब्ध नहीं है।'));return}const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;for(const name of [PROJECT_STORE,ASSET_STORE,STORY_STORE,PROMPT_STORE,QC_STORE,PRODUCTION_STORE])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error??new Error('डेटाबेस नहीं खुल सका।'))})}
+const DB_NAME='desi-ai-3d-video-studio',DB_VERSION=6
+const PROJECT_STORE='projects',ASSET_STORE='assets',STORY_STORE='stories',PROMPT_STORE='prompts',QC_STORE='qc',PRODUCTION_STORE='productionPlans',AUTOMATION_STORE='automationRuns'
+function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('इस ब्राउज़र में IndexedDB उपलब्ध नहीं है।'));return}const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;for(const name of [PROJECT_STORE,ASSET_STORE,STORY_STORE,PROMPT_STORE,QC_STORE,PRODUCTION_STORE,AUTOMATION_STORE])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error??new Error('डेटाबेस नहीं खुल सका।'))})}
 async function runRequest<T>(storeName:string,mode:IDBTransactionMode,action:(store:IDBObjectStore)=>IDBRequest<T>):Promise<T>{
  const db=await openDatabase()
  try{
@@ -63,6 +64,9 @@ export const deletePrompt=(id:string)=>runRequest<undefined>(PROMPT_STORE,'readw
 export const listQcRecords=()=>runRequest<QcRecord[]>(QC_STORE,'readonly',s=>s.getAll())
 export const saveQcRecord=(record:QcRecord)=>runRequest<IDBValidKey>(QC_STORE,'readwrite',s=>s.put(record))
 export const listProductionPlans=()=>runRequest<ProductionPlan[]>(PRODUCTION_STORE,'readonly',s=>s.getAll())
+export const listAutomationRuns=()=>runRequest<AutomationRun[]>(AUTOMATION_STORE,'readonly',s=>s.getAll())
+export const saveAutomationRun=(run:AutomationRun)=>runRequest<IDBValidKey>(AUTOMATION_STORE,'readwrite',s=>s.put(run))
+export const deleteAutomationRun=(id:string)=>runRequest<undefined>(AUTOMATION_STORE,'readwrite',s=>s.delete(id))
 export const saveProductionPlan=(plan:ProductionPlan)=>runRequest<IDBValidKey>(PRODUCTION_STORE,'readwrite',s=>s.put(plan))
 export const deleteProductionPlan=(id:string)=>runRequest<undefined>(PRODUCTION_STORE,'readwrite',s=>s.delete(id))
 export const getAsset=(id:string)=>runRequest<StoredAsset|undefined>(ASSET_STORE,'readonly',s=>s.get(id))

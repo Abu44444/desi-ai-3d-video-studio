@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { validateProductionParts, type ProductionPart } from './domain/projectRules'
 import { createScene, validateStory, type StoryDocument, type StoryScene } from './domain/storyboard'
-import { deleteProject, deleteStory, exportBackup, exportProductionPackage, getAsset, importBackup, importProductionPackage, listProjects, listPrompts, listStories, saveAsset, saveProject, saveStory, savePrompt, deletePrompt, listQcRecords, saveQcRecord, listProductionPlans, saveProductionPlan, type QcRecord, type StudioProject } from './domain/storage'
+import { deleteProject, deleteStory, exportBackup, exportProductionPackage, getAsset, importBackup, importProductionPackage, listProjects, listPrompts, listStories, saveAsset, saveProject, saveStory, savePrompt, deletePrompt, listQcRecords, saveQcRecord, listProductionPlans, saveProductionPlan, saveClipUpload, type QcRecord, type StudioProject } from './domain/storage'
 import { PROMPT_CATEGORIES, starterPrompts, validatePrompt, type PromptCategory, type PromptTemplate } from './domain/promptLibrary'
 import { QC_ITEMS, qcProgress } from './domain/continuityQc'
 import { createProductionPlan, validateProductionPlan, type ProductionClip, type ProductionPlan } from './domain/videoProduction'
@@ -124,10 +124,14 @@ function App() {
     if(file.size>50*1024*1024){setMessage('एक clip file अधिकतम 50 MB हो सकती है।');return}
     const clip=activePlan.clips.find(item=>item.id===clipId)
     if(!clip)return
-    await saveAsset({id:'clip-'+clip.id,name:file.name,type:file.type,blob:file,updatedAt:new Date().toISOString(),projectId:productionProjectId})
-    updateClip(clipId,'sourceFileName',file.name)
-    updateClip(clipId,'status','generated')
-    setMessage('Clip file इस प्रोजेक्ट के लोकल assets में सेव हुई।')
+    const updatedAt=new Date().toISOString()
+    const nextPlan:ProductionPlan={...activePlan,clips:activePlan.clips.map(item=>item.id===clipId?{...item,sourceFileName:file.name,status:'generated'}:item),updatedAt}
+    try{
+      await saveClipUpload({id:'clip-'+clip.id,name:file.name,type:file.type,blob:file,updatedAt,projectId:productionProjectId},nextPlan)
+      setActivePlan(nextPlan)
+      await refresh()
+      setMessage('Clip file और उसका Production Plan इस डिवाइस पर साथ में सेव हो गए।')
+    }catch(error){setMessage(error instanceof Error?error.message:'Clip upload सेव नहीं हो सका।')}
   }
   async function handlePromptSave() { const prompt:PromptTemplate={id:newId(),title:promptTitle.trim(),category:promptCategory,body:promptBody,negative:promptNegative,tags:[],updatedAt:new Date().toISOString()}; const check=validatePrompt(prompt); if(!check.valid){setMessage(check.errors.join(' '));return} await savePrompt(prompt);setPromptTitle('');setPromptBody('');setPromptNegative('');await refresh();setMessage('प्रॉम्प्ट लोकल लाइब्रेरी में सेव हुआ।') }
   async function handlePackageExport(){if(!packageProjectId){setMessage('पहले प्रोजेक्ट चुनें।');return}setBusy(true);try{const blob=await exportProductionPackage(packageProjectId);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='desi-studio-production-package.zip';a.click();URL.revokeObjectURL(url);setMessage('ZIP production package तैयार है।')}catch(error){setMessage(error instanceof Error?error.message:'ZIP एक्सपोर्ट विफल।')}finally{setBusy(false)}}

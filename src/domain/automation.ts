@@ -57,7 +57,7 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
   'continuity', 'audio', 'assembly', 'final_review',
 ]
 const emptyStage = (): StageRecord => ({ status: 'blocked', evidence: [], note: '' })
-export function createAutomationRun(projectId: string, storyId: string, id = crypto.randomUUID()): AutomationRun {
+export function createAutomationRun(projectId: string, storyId: string, id: string = crypto.randomUUID()): AutomationRun {
   const stages = Object.fromEntries(WORKFLOW_STAGES.map(stage => [stage, emptyStage()])) as Record<WorkflowStage, StageRecord>
   stages.story.status = 'ready'
   return { id, projectId, storyId, status: 'active', stages, attempts: [], updatedAt: new Date().toISOString() }

@@ -17,7 +17,7 @@ const statusLabels = { planning: 'योजना', production: 'प्रोड
 const newId = () => crypto.randomUUID()
 
 function App() {
-  const [section, setSection] = useState<Section>('overview')
+  const [section, setSection] = useState<Section>(() => { try { const saved = localStorage.getItem('desi-studio:last-section'); return navigation.some(item => item.id === saved) ? saved as Section : 'overview' } catch { return 'overview' } })
   const [projects, setProjects] = useState<StudioProject[]>([])
   const [stories, setStories] = useState<StoryDocument[]>([])
   const [prompts, setPrompts] = useState<PromptTemplate[]>([])
@@ -40,7 +40,7 @@ function App() {
   const [script, setScript] = useState('')
   const [punchline, setPunchline] = useState('')
   const [scenes, setScenes] = useState<StoryScene[]>([])
-  const [selected, setSelected] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string | null>(() => { try { return localStorage.getItem('desi-studio:last-project') } catch { return null } })
   const [title, setTitle] = useState('')
   const [episode, setEpisode] = useState('एपिसोड 1')
   const [notes, setNotes] = useState('')
@@ -50,8 +50,9 @@ function App() {
   const [characterImage, setCharacterImage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const refresh = async () => { const [projectRows, storyRows, promptRows, qcRows, productionRows] = await Promise.all([listProjects(), listStories(), listPrompts(), listQcRecords(), listProductionPlans()]); setProjects(projectRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))); setStories(storyRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))); setPrompts(promptRows.length ? promptRows.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)) : starterPrompts); setQcRecords(qcRows); setProductionPlans(productionRows) }
+  const refresh = async () => { const [projectRows, storyRows, promptRows, qcRows, productionRows] = await Promise.all([listProjects(), listStories(), listPrompts(), listQcRecords(), listProductionPlans()]); const sortedProjects = projectRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)); setProjects(sortedProjects); setStories(storyRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))); setPrompts(promptRows.length ? promptRows.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)) : starterPrompts); setQcRecords(qcRows); setProductionPlans(productionRows); if (section === 'projects' && selected) { const savedProject = sortedProjects.find(project => project.id === selected); if (savedProject) { setTitle(savedProject.title); setEpisode(savedProject.episode); setNotes(savedProject.notes); setStatus(savedProject.status); setParts(savedProject.parts) } else { setSelected(null) } } }
   useEffect(() => { refresh().catch(error => setMessage(error.message)); getAsset('CH-001-sheet').then(async asset => { if (asset) setCharacterImage(URL.createObjectURL(asset.blob)) }).catch(() => undefined) }, [])
+  useEffect(() => { try { localStorage.setItem('desi-studio:last-section', section); if (selected) localStorage.setItem('desi-studio:last-project', selected); else localStorage.removeItem('desi-studio:last-project') } catch { /* Navigation restoration is optional when browser storage is unavailable. */ } }, [section, selected])
   const validation = useMemo(() => validateProductionParts(parts), [parts])
 
   function blankStory() { setStoryId(null); setStoryTitle(''); setStoryProjectId(selected ?? projects[0]?.id ?? ''); setLogline(''); setHook(''); setSynopsis(''); setScript(''); setPunchline(''); setScenes([createScene(1)]); setSection('stories') }

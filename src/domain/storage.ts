@@ -1,6 +1,7 @@
-import type { ProductionPart } from './projectRules'
+import { validateProductionParts, type ProductionPart } from './projectRules'
 import type { StoryDocument } from './storyboard'
-import type { PromptTemplate } from './promptLibrary'
+import { PROMPT_CATEGORIES, validatePrompt, type PromptTemplate } from './promptLibrary'
+import { QC_ITEMS } from './continuityQc'
 import { validateProductionPlan, type ProductionPlan } from './videoProduction'
 import { createZip, readZip } from './zipPackage'
 
@@ -79,58 +80,141 @@ async function writeRecords(entries:Array<{store:string;record:object}>):Promise
 }
 async function collectBackup(){const [projects,stories,prompts,assets,qc,productionPlans]=await Promise.all([listProjects(),listStories(),listPrompts(),listAssets(),listQcRecords(),listProductionPlans()]);const assetPayload=await Promise.all(assets.map(async a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,blobData:Array.from(new Uint8Array(await a.blob.arrayBuffer())),projectId:a.projectId})));return {format:'desi-ai-studio-backup',version:4,exportedAt:new Date().toISOString(),projects,stories,prompts,qc,productionPlans,assets:assetPayload}}
 export async function exportBackup():Promise<Blob>{return new Blob([JSON.stringify(await collectBackup())],{type:'application/json'})}
-type BackupData={format?:string;version?:number;projects?:StudioProject[];stories?:StoryDocument[];prompts?:PromptTemplate[];qc?:QcRecord[];productionPlans?:ProductionPlan[];assets?:Array<{id:string;name:string;type:string;updatedAt:string;blobData:number[];projectId?:string}>}
-function validateBackup(data:BackupData):asserts data is BackupData&{projects:StudioProject[];assets:NonNullable<BackupData['assets']>}{
- if(data.format!=='desi-ai-studio-backup'||![1,2,3,4].includes(data.version??0)||!Array.isArray(data.projects)||!Array.isArray(data.assets))throw new Error('यह Desi Studio का मान्य बैकअप नहीं है।')
- if(data.projects.length>500||data.assets.length>2000||(data.stories?.length??0)>1000||(data.prompts?.length??0)>2000||(data.qc?.length??0)>500||(data.productionPlans?.length??0)>500)throw new Error('बैकअप में रिकॉर्ड की संख्या सुरक्षित सीमा से अधिक है।')
- const validRows=(rows:unknown[]|undefined)=>rows===undefined||Array.isArray(rows)&&rows.every(row=>!!row&&typeof row==='object'&&typeof (row as {id?:unknown}).id==='string'&&(row as {id:string}).id.length>0)
- if(!validRows(data.projects)||!validRows(data.stories)||!validRows(data.prompts)||!validRows(data.qc)||!validRows(data.productionPlans))throw new Error('बैकअप में किसी रिकॉर्ड की ID अमान्य है।')
- let totalBytes=0
- for(const asset of data.assets){if(!asset||typeof asset.id!=='string'||typeof asset.name!=='string'||typeof asset.type!=='string'||!Array.isArray(asset.blobData)||asset.blobData.some(byte=>!Number.isInteger(byte)||byte<0||byte>255)||asset.blobData.length>50*1024*1024)throw new Error('एसेट डेटा अमान्य या बहुत बड़ा है।');totalBytes+=asset.blobData.length;if(totalBytes>100*1024*1024)throw new Error('बैकअप assets कुल 100 MB से बड़े हैं।')}
+type BackupData={format?:string;version?:number;exportedAt?:string;projects?:StudioProject[];stories?:StoryDocument[];prompts?:PromptTemplate[];qc?:QcRecord[];productionPlans?:ProductionPlan[];assets?:Array<{id:string;name:string;type:string;updatedAt:string;blobData:number[];projectId?:string}>}
+function isRecord(value:unknown):value is Record<string,unknown>{return !!value&&typeof value==='object'&&!Array.isArray(value)}
+function validId(value:unknown):value is string{return typeof value==='string'&&value.length>0&&value.length<=200&&!/[\u0000-\u001f]/.test(value)}
+function validText(value:unknown,max=50000):value is string{return typeof value==='string'&&value.length<=max}
+function validTimestamp(value:unknown):value is string{return typeof value==='string'&&value.length<=64&&Number.isFinite(Date.parse(value))}
+function validParts(value:unknown,complete:boolean):value is ProductionPart[]{
+ if(!Array.isArray(value)||value.length>(complete?6:6))return false
+ const ids=new Set<string>(),numbers=new Set<number>()
+ for(const part of value){
+  if(!isRecord(part)||!validId(part.id)||!Number.isInteger(part.sequenceNumber)||Number(part.sequenceNumber)<1||Number(part.sequenceNumber)>6||!Number.isInteger(part.durationSeconds)||Number(part.durationSeconds)<1||Number(part.durationSeconds)>10)return false
+  if(ids.has(part.id)||numbers.has(Number(part.sequenceNumber)))return false
+  ids.add(part.id);numbers.add(Number(part.sequenceNumber))
+ }
+ return complete?validateProductionParts(value as ProductionPart[]).valid:true
+}
+function validProject(value:unknown):value is StudioProject{
+ if(!isRecord(value)||!validId(value.id)||!validText(value.title,300)||!value.title.trim()||!validText(value.episode,100)||!value.episode.trim()||!['planning','production','review','complete'].includes(String(value.status))||!validText(value.notes)||!validTimestamp(value.updatedAt)||!validParts(value.parts,true))return false
+ return true
+}
+function validStory(value:unknown):value is StoryDocument{
+ if(!isRecord(value)||!validId(value.id)||!validId(value.projectId)||!validText(value.title,300)||!value.title.trim()||!validText(value.logline,5000)||!validText(value.hook,5000)||!validText(value.synopsis,20000)||!validText(value.script,50000)||!validText(value.punchline,5000)||value.aspectRatio!=='9:16'||!validTimestamp(value.updatedAt)||!validParts(value.parts,false)||!Array.isArray(value.scenes)||value.scenes.length>30)return false
+ const ids=new Set<string>(),numbers=new Set<number>()
+ for(const scene of value.scenes){
+  if(!isRecord(scene)||!validId(scene.id)||!Number.isInteger(scene.sceneNumber)||Number(scene.sceneNumber)<1||Number(scene.sceneNumber)>30)return false
+  if(!validText(scene.title,300)||!validText(scene.location,1000)||!validText(scene.action,10000)||!validText(scene.dialogue,10000)||!validText(scene.sfx,3000)||!validText(scene.camera,3000)||!validText(scene.startFrame,5000)||!validText(scene.endFrame,5000)||!validText(scene.continuityNotes,5000))return false
+  if(ids.has(scene.id)||numbers.has(Number(scene.sceneNumber)))return false
+  ids.add(scene.id);numbers.add(Number(scene.sceneNumber))
+ }
+ return true
+}
+function validPrompt(value:unknown):value is PromptTemplate{
+ if(!isRecord(value)||!validId(value.id)||!validText(value.title,120)||!validText(value.body,20000)||!validText(value.negative,20000)||!Array.isArray(value.tags)||value.tags.length>100||!value.tags.every(tag=>validText(tag,100))||!validTimestamp(value.updatedAt)||!PROMPT_CATEGORIES.includes(value.category as never))return false
+ return validatePrompt(value as Pick<PromptTemplate,'title'|'body'>).valid
+}
+function validQc(value:unknown):value is QcRecord{
+ if(!isRecord(value)||!validId(value.id)||!validId(value.projectId)||!validTimestamp(value.updatedAt)||!isRecord(value.checks))return false
+ const allowed=new Set<string>(QC_ITEMS.map(item=>item.id))
+ return Object.entries(value.checks).every(([key,checked])=>allowed.has(key)&&typeof checked==='boolean')
+}
+function validPlan(value:unknown,project:StudioProject):value is ProductionPlan{
+ if(!isRecord(value)||!validId(value.id)||value.projectId!==project.id||value.aspectRatio!=='9:16'||value.resolution!=='1080x1920'||!validTimestamp(value.updatedAt)||!Array.isArray(value.clips))return false
+ const ids=new Set<string>()
+ for(const clip of value.clips){
+  if(!isRecord(clip)||!validId(clip.id)||!validId(clip.partId)||!Number.isInteger(clip.sequenceNumber)||Number(clip.sequenceNumber)<1||Number(clip.sequenceNumber)>6||!Number.isInteger(clip.durationSeconds)||Number(clip.durationSeconds)<1||Number(clip.durationSeconds)>10||!['planned','generated','review','approved'].includes(String(clip.status))||!validText(clip.toolName,500)||!validText(clip.sourceFileName,500)||!validText(clip.startFrameRef,2000)||!validText(clip.endFrameRef,2000)||!validText(clip.notes,5000)||ids.has(clip.id))return false
+  ids.add(clip.id)
+ }
+ return validateProductionPlan(value as ProductionPlan,project.parts).valid
+}
+function validAssetPayload(value:unknown):value is NonNullable<BackupData['assets']>[number]{
+ if(!isRecord(value)||!validId(value.id)||!validText(value.name,500)||!value.name.trim()||!validText(value.type,150)||!/^[-\w.+]+\/[-\w.+]+$/.test(value.type)||!validTimestamp(value.updatedAt)||!Array.isArray(value.blobData)||value.blobData.length>50*1024*1024||!value.blobData.every(byte=>Number.isInteger(byte)&&byte>=0&&byte<=255))return false
+ if(value.projectId!==undefined&&!validId(value.projectId))return false
+ if(value.id==='CH-001-sheet'&&(value.projectId!==undefined||!value.type.startsWith('image/')))return false
+ return true
+}
+function validateBackup(input:unknown):asserts input is BackupData&{projects:StudioProject[];assets:NonNullable<BackupData['assets']>}{
+ if(!isRecord(input)||input.format!=='desi-ai-studio-backup'||![1,2,3,4].includes(Number(input.version))||!Array.isArray(input.projects))throw new Error('यह Desi Studio का मान्य बैकअप नहीं है।')
+ if(input.exportedAt!==undefined&&!validTimestamp(input.exportedAt))throw new Error('बैकअप की export date अमान्य है।')
+ const rows=['stories','prompts','qc','productionPlans','assets'] as const
+ for(const key of rows)if(input[key]!==undefined&&!Array.isArray(input[key]))throw new Error('बैकअप में '+key+' सूची अमान्य है।')
+ const projects=input.projects,stories=(input.stories??[]) as unknown[],prompts=(input.prompts??[]) as unknown[],qc=(input.qc??[]) as unknown[],plans=(input.productionPlans??[]) as unknown[],assets=(input.assets??[]) as unknown[]
+ if(projects.length>500||assets.length>2000||stories.length>1000||prompts.length>2000||qc.length>500||plans.length>500)throw new Error('बैकअप में रिकॉर्ड की संख्या सुरक्षित सीमा से अधिक है।')
+ if(!projects.every(validProject)||!stories.every(validStory)||!prompts.every(validPrompt)||!qc.every(validQc)||!assets.every(validAssetPayload))throw new Error('बैकअप में किसी रिकॉर्ड का पूरा schema अमान्य है।')
+ const projectIds=new Set((projects as StudioProject[]).map(x=>x.id))
+ const unique=(items:unknown[],getId:(item:unknown)=>string)=>{const ids=items.map(getId);return new Set(ids).size===ids.length}
+ if(!unique(projects,x=>(x as StudioProject).id)||!unique(stories,x=>(x as StoryDocument).id)||!unique(prompts,x=>(x as PromptTemplate).id)||!unique(qc,x=>(x as QcRecord).id)||!unique(plans,x=>(x as ProductionPlan).id)||!unique(assets,x=>(x as {id:string}).id))throw new Error('बैकअप में duplicate record ID मिली।')
+ if((stories as StoryDocument[]).some(x=>!projectIds.has(x.projectId))||(qc as QcRecord[]).some(x=>!projectIds.has(x.projectId))||(plans as ProductionPlan[]).some(x=>!projectIds.has(x.projectId))||(assets as NonNullable<BackupData['assets']>).some(x=>x.projectId&&!projectIds.has(x.projectId)))throw new Error('बैकअप में किसी रिकॉर्ड का project link मौजूद नहीं है।')
+ const projectById=new Map((projects as StudioProject[]).map(x=>[x.id,x]))
+ if((plans as ProductionPlan[]).some(plan=>!validPlan(plan,projectById.get(plan.projectId)!)))throw new Error('बैकअप में Production Plan अमान्य है।')
+ const totalBytes=(assets as NonNullable<BackupData['assets']>).reduce((sum,a)=>sum+a.blobData.length,0)
+ if(totalBytes>100*1024*1024)throw new Error('बैकअप assets कुल 100 MB से बड़े हैं।')
+ input.assets=assets
 }
 async function persistBackup(data:BackupData){
  validateBackup(data)
- const unique=(rows:Array<{id:string}>|undefined)=>{if(!rows)return;const ids=rows.map(row=>row.id);if(new Set(ids).size!==ids.length)throw new Error('बैकअप में duplicate record ID मिली।')}
- unique(data.projects);unique(data.stories);unique(data.prompts);unique(data.qc);unique(data.productionPlans)
- const projectIds=new Set(data.projects.map(project=>project.id))
- if((data.stories??[]).some(story=>!projectIds.has(story.projectId))||(data.qc??[]).some(record=>!projectIds.has(record.projectId))||(data.productionPlans??[]).some(plan=>!projectIds.has(plan.projectId))||(data.assets??[]).some(asset=>asset.projectId&&!projectIds.has(asset.projectId)))throw new Error('बैकअप में किसी रिकॉर्ड का project link मौजूद नहीं है।')
+ const assets=data.assets??[],stories=data.stories??[],prompts=data.prompts??[],qc=data.qc??[],plans=data.productionPlans??[]
  const entries:Array<{store:string;record:object}>=[]
- for(const p of data.projects)entries.push({store:PROJECT_STORE,record:p})
- for(const story of data.stories??[])entries.push({store:STORY_STORE,record:story})
- for(const prompt of data.prompts??[])entries.push({store:PROMPT_STORE,record:prompt})
- for(const qc of data.qc??[])entries.push({store:QC_STORE,record:qc})
- for(const plan of data.productionPlans??[])entries.push({store:PRODUCTION_STORE,record:plan})
- for(const asset of data.assets)entries.push({store:ASSET_STORE,record:{id:asset.id,name:asset.name,type:asset.type,blob:new Blob([new Uint8Array(asset.blobData)],{type:asset.type}),updatedAt:asset.updatedAt,projectId:asset.projectId}})
+ for(const p of data.projects!)entries.push({store:PROJECT_STORE,record:p})
+ for(const story of stories)entries.push({store:STORY_STORE,record:story})
+ for(const prompt of prompts)entries.push({store:PROMPT_STORE,record:prompt})
+ for(const record of qc)entries.push({store:QC_STORE,record:record})
+ for(const plan of plans)entries.push({store:PRODUCTION_STORE,record:plan})
+ for(const asset of assets)entries.push({store:ASSET_STORE,record:{id:asset.id,name:asset.name,type:asset.type,blob:new Blob([new Uint8Array(asset.blobData)],{type:asset.type}),updatedAt:asset.updatedAt,projectId:asset.projectId}})
  await writeRecords(entries)
 }
-export async function importBackup(file:File):Promise<void>{if(file.size>100*1024*1024)throw new Error('JSON बैकअप 100 MB से बड़ा है।');let data:BackupData;try{data=JSON.parse(await file.text()) as BackupData}catch{throw new Error('JSON बैकअप पढ़ा नहीं जा सका।')}await persistBackup(data)}
-export async function exportProductionPackage(projectId:string):Promise<Blob>{const project=(await listProjects()).find(p=>p.id===projectId);if(!project)throw new Error('चुना हुआ प्रोजेक्ट नहीं मिला।');const stories=(await listStories()).filter(s=>s.projectId===projectId),allAssets=await listAssets(),assets=allAssets.filter(a=>a.projectId===projectId||a.id==='CH-001-sheet'),productionPlan=(await listProductionPlans()).find(p=>p.projectId===projectId);const manifest={format:'desi-ai-production-package',version:2,createdAt:new Date().toISOString(),project,stories,productionPlan,assets:assets.map(a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,path:'media/'+encodeURIComponent(a.id)+'-'+encodeURIComponent(a.name)}))};const files=[{path:'manifest.json',data:JSON.stringify(manifest,null,2)},{path:'README.txt',data:'Desi AI 3D Video Studio production package. Import this ZIP in the Studio. Media files are stored in media/. No credentials or API keys are included.'}];for(let i=0;i<assets.length;i++)files.push({path:manifest.assets[i].path,data:assets[i].blob} as never);const zip=await createZip(files);if(zip.size>100*1024*1024)throw new Error('Production ZIP 100 MB से बड़ा है; कम media files शामिल करें।');return zip}
+export async function importBackup(file:File):Promise<void>{
+ if(file.size>100*1024*1024)throw new Error('JSON बैकअप 100 MB से बड़ा है।')
+ let data:unknown
+ try{data=JSON.parse(await file.text())}catch{throw new Error('JSON बैकअप पढ़ा नहीं जा सका।')}
+ await persistBackup(data as BackupData)
+}
+export async function exportProductionPackage(projectId:string):Promise<Blob>{const project=(await listProjects()).find(p=>p.id===projectId);if(!project)throw new Error('चुना हुआ प्रोजेक्ट नहीं मिला।');const stories=(await listStories()).filter(s=>s.projectId===projectId),allAssets=await listAssets(),assets=allAssets.filter(a=>a.projectId===projectId||a.id==='CH-001-sheet'),productionPlan=(await listProductionPlans()).find(p=>p.projectId===projectId);const manifest={format:'desi-ai-production-package',version:2,createdAt:new Date().toISOString(),project,stories,productionPlan,assets:assets.map(a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,projectId:a.projectId,path:'media/'+encodeURIComponent(a.id)+'-'+encodeURIComponent(a.name)}))};const files=[{path:'manifest.json',data:JSON.stringify(manifest,null,2)},{path:'README.txt',data:'Desi AI 3D Video Studio production package. Import this ZIP in the Studio. Media files are stored in media/. No credentials or API keys are included.'}];for(let i=0;i<assets.length;i++)files.push({path:manifest.assets[i].path,data:assets[i].blob} as never);const zip=await createZip(files);if(zip.size>100*1024*1024)throw new Error('Production ZIP 100 MB से बड़ा है; कम media files शामिल करें।');return zip}
 export async function importProductionPackage(file:File):Promise<{projects:number;stories:number;assets:number}>{
  const entries=await readZip(file)
  const manifestBytes=entries.get('manifest.json')
  if(!manifestBytes)throw new Error('Production ZIP में manifest.json नहीं मिला।')
- let m:unknown
- try{m=JSON.parse(new TextDecoder().decode(manifestBytes))}catch{throw new Error('Production package manifest अमान्य है।')}
- const data=m as {format?:string;version?:number;project?:StudioProject;stories?:StoryDocument[];productionPlan?:ProductionPlan;assets?:Array<{id:string;name:string;type:string;updatedAt:string;path:string}>}
- if(data.format!=='desi-ai-production-package'||![1,2].includes(data.version??0)||!data.project?.id||!Array.isArray(data.stories)||!Array.isArray(data.assets))throw new Error('Production package का schema समर्थित नहीं है।')
- if(data.stories.length>1000||data.assets.length>2000)throw new Error('पैकेज में रिकॉर्ड की संख्या सीमा से अधिक है।')
- if(data.stories.some(story=>!story?.id||story.projectId!==data.project?.id))throw new Error('पैकेज में किसी कहानी का project link अमान्य है।')
- if(data.productionPlan&&data.productionPlan.projectId!==data.project.id)throw new Error('Production plan का project link अमान्य है।');if(data.productionPlan){const check=validateProductionPlan(data.productionPlan,data.project.parts);if(!check.valid)throw new Error('Production plan अमान्य है: '+check.errors.join(' '))}
- const pending:StoredAsset[]=[]
- const seen=new Set<string>(),assetIds=new Set<string>(),storyIds=new Set<string>()
- for(const story of data.stories){if(storyIds.has(story.id))throw new Error('पैकेज में duplicate story ID मिली।');storyIds.add(story.id)}
- for(const meta of data.assets){
-  if(!meta||typeof meta.id!=='string'||typeof meta.name!=='string'||typeof meta.type!=='string'||typeof meta.path!=='string'||!meta.path.startsWith('media/')||seen.has(meta.path))throw new Error('Asset metadata या path अमान्य है。')
-  seen.add(meta.path);if(assetIds.has(meta.id))throw new Error('पैकेज में duplicate asset ID मिली।');assetIds.add(meta.id)
-  const bytes=entries.get(meta.path)
-  if(!bytes)throw new Error('पैकेज में एक media file गायब है।')
-  if(bytes.length>50*1024*1024)throw new Error('एक media asset 50 MB से बड़ा है।')
-  pending.push({id:meta.id,name:meta.name,type:meta.type,updatedAt:meta.updatedAt,projectId:data.project.id,blob:new Blob([bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer],{type:meta.type})})
+ let raw:unknown
+ try{raw=JSON.parse(new TextDecoder().decode(manifestBytes))}catch{throw new Error('Production package manifest अमान्य है।')}
+ if(!isRecord(raw)||raw.format!=='desi-ai-production-package'||![1,2].includes(Number(raw.version))||!validProject(raw.project)||!Array.isArray(raw.stories)||!Array.isArray(raw.assets))throw new Error('Production package का पूरा schema समर्थित नहीं है।')
+ const project=raw.project,stories=raw.stories as unknown[],metas=raw.assets as unknown[]
+ if(stories.length>1000||metas.length>2000)throw new Error('पैकेज में रिकॉर्ड की संख्या सीमा से अधिक है।')
+ if(!stories.every(validStory)||stories.some(story=>(story as StoryDocument).projectId!==project.id))throw new Error('पैकेज में किसी कहानी का पूरा schema या project link अमान्य है।')
+ const storyIds=new Set((stories as StoryDocument[]).map(x=>x.id))
+ if(storyIds.size!==stories.length)throw new Error('पैकेज में duplicate story ID मिली।')
+ let plan:ProductionPlan|undefined
+ if(raw.productionPlan!==undefined&&raw.productionPlan!==null){
+  if(!validPlan(raw.productionPlan,project))throw new Error('Production plan का पूरा schema या project link अमान्य है।')
+  plan=raw.productionPlan
  }
- const writes:Array<{store:string;record:object}>=[{store:PROJECT_STORE,record:data.project}]
- for(const story of data.stories)writes.push({store:STORY_STORE,record:story})
- if(data.productionPlan)writes.push({store:PRODUCTION_STORE,record:data.productionPlan})
- for(const asset of pending)writes.push({store:ASSET_STORE,record:asset})
+ if(!entries.has('README.txt')||entries.size!==metas.length+2)throw new Error('ZIP में अनजान या अतिरिक्त फ़ाइल मिली।')
+ const pending:StoredAsset[]=[],paths=new Set<string>(),assetIds=new Set<string>()
+ for(const item of metas){
+  if(!isRecord(item)||!validId(item.id)||!validText(item.name,500)||!item.name.trim()||!validText(item.type,150)||!/^[-\w.+]+\/[-\w.+]+$/.test(item.type)||!validTimestamp(item.updatedAt)||!validText(item.path,2000))throw new Error('Asset metadata schema अमान्य है।')
+  const expectedPath='media/'+encodeURIComponent(item.id)+'-'+encodeURIComponent(item.name)
+  if(item.path!==expectedPath||paths.has(item.path)||assetIds.has(item.id))throw new Error('Asset path या ID duplicate अथवा अमान्य है।')
+  if(item.id==='CH-001-sheet'){
+   if(item.projectId!==undefined||!String(item.type).startsWith('image/'))throw new Error('Global character reference की ownership अमान्य है।')
+  }else if(item.projectId!==project.id)throw new Error('Package asset किसी दूसरे project से जुड़ा है।')
+  paths.add(item.path);assetIds.add(item.id)
+  const bytes=entries.get(item.path)
+  if(!bytes||bytes.length>50*1024*1024)throw new Error('पैकेज में media file गायब है या 50 MB से बड़ी है।')
+  pending.push({id:item.id,name:item.name,type:item.type,updatedAt:item.updatedAt,projectId:item.id==='CH-001-sheet'?undefined:project.id,blob:new Blob([bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer],{type:item.type})})
+ }
+ const totalBytes=pending.reduce((sum,a)=>sum+a.blob.size,0)
+ if(totalBytes>100*1024*1024)throw new Error('पैकेज के media assets कुल 100 MB से बड़े हैं।')
+ const [existingStories,existingPlans,existingAssets]=await Promise.all([listStories(),listProductionPlans(),listAssets()])
+ for(const story of stories as StoryDocument[]){const old=existingStories.find(x=>x.id===story.id);if(old&&old.projectId!==project.id)throw new Error('कहानी ID पहले से किसी दूसरे project में उपयोग हो रही है।')}
+ for(const asset of pending){const old=existingAssets.find(x=>x.id===asset.id);if(old&&old.projectId!==asset.projectId)throw new Error('Asset ID पहले से किसी दूसरे project या global reference में उपयोग हो रही है।')}
+ if(plan){const old=existingPlans.find(x=>x.id===plan!.id);if(old&&old.projectId!==project.id)throw new Error('Production Plan ID पहले से किसी दूसरे project में उपयोग हो रही है।')}
+ const writes:Array<{store:string;record:object}>=[{store:PROJECT_STORE,record:project}]
+ for(const story of stories as StoryDocument[])writes.push({store:STORY_STORE,record:story})
+ if(plan)writes.push({store:PRODUCTION_STORE,record:plan})
+ for(const asset of pending){
+  if(asset.id==='CH-001-sheet'&&existingAssets.some(x=>x.id==='CH-001-sheet'))continue
+  writes.push({store:ASSET_STORE,record:asset})
+ }
  await writeRecords(writes)
- return {projects:1,stories:data.stories.length,assets:pending.length}
+ return {projects:1,stories:stories.length,assets:pending.length}
 }

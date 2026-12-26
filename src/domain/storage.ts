@@ -141,10 +141,10 @@ function validQc(value:unknown):value is QcRecord{
 }
 function validPlan(value:unknown,project:StudioProject):value is ProductionPlan{
  if(!isRecord(value)||!validId(value.id)||value.projectId!==project.id||value.aspectRatio!=='9:16'||value.resolution!=='1080x1920'||!validTimestamp(value.updatedAt)||!Array.isArray(value.clips))return false
- const ids=new Set<string>()
+ const ids=new Set<string>(),partIds=new Set<string>(),sequences=new Set<number>()
  for(const clip of value.clips){
-  if(!isRecord(clip)||!validId(clip.id)||!validId(clip.partId)||!Number.isInteger(clip.sequenceNumber)||Number(clip.sequenceNumber)<1||Number(clip.sequenceNumber)>6||!Number.isInteger(clip.durationSeconds)||Number(clip.durationSeconds)<1||Number(clip.durationSeconds)>10||!['planned','generated','review','approved'].includes(String(clip.status))||!validText(clip.toolName,500)||!validText(clip.sourceFileName,500)||!validText(clip.startFrameRef,2000)||!validText(clip.endFrameRef,2000)||!validText(clip.notes,5000)||ids.has(clip.id))return false
-  ids.add(clip.id)
+  if(!isRecord(clip)||!validId(clip.id)||!validId(clip.partId)||!Number.isInteger(clip.sequenceNumber)||Number(clip.sequenceNumber)<1||Number(clip.sequenceNumber)>6||!Number.isInteger(clip.durationSeconds)||Number(clip.durationSeconds)<1||Number(clip.durationSeconds)>10||!['planned','generated','review','approved'].includes(String(clip.status))||!validText(clip.toolName,500)||!validText(clip.sourceFileName,500)||!validText(clip.startFrameRef,2000)||!validText(clip.endFrameRef,2000)||!validText(clip.notes,5000)||ids.has(clip.id)||partIds.has(clip.partId)||sequences.has(Number(clip.sequenceNumber)))return false
+  ids.add(clip.id);partIds.add(clip.partId);sequences.add(Number(clip.sequenceNumber))
  }
  return validateProductionPlan(value as ProductionPlan,project.parts).valid
 }
@@ -164,7 +164,7 @@ function validateBackup(input:unknown):asserts input is BackupData&{projects:Stu
  if(!projects.every(validProject)||!stories.every(validStory)||!prompts.every(validPrompt)||!qc.every(validQc)||!assets.every(validAssetPayload))throw new Error('बैकअप में किसी रिकॉर्ड का पूरा schema अमान्य है।')
  const projectIds=new Set((projects as StudioProject[]).map(x=>x.id))
  const unique=(items:unknown[],getId:(item:unknown)=>string)=>{const ids=items.map(getId);return new Set(ids).size===ids.length}
- if(!unique(projects,x=>(x as StudioProject).id)||!unique(stories,x=>(x as StoryDocument).id)||!unique(prompts,x=>(x as PromptTemplate).id)||!unique(qc,x=>(x as QcRecord).id)||!unique(plans,x=>(x as ProductionPlan).id)||!unique(assets,x=>(x as {id:string}).id))throw new Error('बैकअप में duplicate record ID मिली।')
+ if(!unique(projects,x=>(x as StudioProject).id)||!unique(stories,x=>(x as StoryDocument).id)||!unique(prompts,x=>(x as PromptTemplate).id)||!unique(qc,x=>(x as QcRecord).id)||!unique(plans,x=>(x as ProductionPlan).id)||!unique(assets,x=>(x as {id:string}).id)||!unique(qc,x=>(x as QcRecord).projectId)||!unique(plans,x=>(x as ProductionPlan).projectId))throw new Error('बैकअप में duplicate record ID या project record मिला।')
  if((stories as StoryDocument[]).some(x=>!projectIds.has(x.projectId))||(qc as QcRecord[]).some(x=>!projectIds.has(x.projectId))||(plans as ProductionPlan[]).some(x=>!projectIds.has(x.projectId))||(assets as NonNullable<BackupData['assets']>).some(x=>x.projectId&&!projectIds.has(x.projectId)))throw new Error('बैकअप में किसी रिकॉर्ड का project link मौजूद नहीं है।')
  const projectById=new Map((projects as StudioProject[]).map(x=>[x.id,x]))
  if((plans as ProductionPlan[]).some(plan=>!validPlan(plan,projectById.get(plan.projectId)!)))throw new Error('बैकअप में Production Plan अमान्य है।')

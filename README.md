@@ -127,7 +127,7 @@ The approved direction is a mobile-first, modular, local-first Studio using Reac
 
 **Important limitations:** Video Production currently manages and orders clip assets; it is not a multi-track editor and does not render or encode a final MP4. Use an external editor for transitions, audio mixing, and final rendering. QC is manual; the app does not automatically inspect footage. Imported same-ID records are updated by design. ZIP supports uncompressed entries only and is limited to 100 MB.
 
-**Verified on code commit `845743b52e32aa3a2b54e4d6b5f4a1a4ead4507d`:** 31 automated tests across 7 files, TypeScript check, Vite production build, npm audit (0 vulnerabilities), and GitHub Pages preview deployment all passed. Physical Android acceptance and browser end-to-end / backup-restore round-trip tests remain pending. The PR remains draft and unmerged; do not treat this as a production release. See [the current Phase 3 audit report](technical/phase-3-audit-report.md).
+**Verified on code commit `ad0ae79b8473f08b9812f92a321188108d7a3b82`:** 32 automated tests across 7 files, TypeScript check, Vite production build, npm audit (0 vulnerabilities), and GitHub Pages preview deployment all passed. Physical Android acceptance and browser end-to-end / backup-restore round-trip tests remain pending. The PR remains draft and unmerged; do not treat this as a production release. See [the current Phase 3 audit report](technical/phase-3-audit-report.md).
 
 ## Canonical document
 

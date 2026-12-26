@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { validateProductionParts, type ProductionPart } from './domain/projectRules'
 import { createScene, validateStory, type StoryDocument, type StoryScene } from './domain/storyboard'
 import { deleteProject, deleteStory, exportBackup, exportProductionPackage, getAsset, importBackup, importProductionPackage, listProjects, listPrompts, listStories, saveAsset, saveProject, saveStory, savePrompt, deletePrompt, listQcRecords, saveQcRecord, listProductionPlans, saveProductionPlan, saveClipUpload, type QcRecord, type StudioProject } from './domain/storage'
@@ -49,6 +49,8 @@ function App() {
   const [message, setMessage] = useState('')
   const [characterImage, setCharacterImage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const storyHydrated = useRef(false)
+  const productionHydratedProjectId = useRef<string | null>(null)
 
   const refresh = async () => { const [projectRows, storyRows, promptRows, qcRows, productionRows] = await Promise.all([listProjects(), listStories(), listPrompts(), listQcRecords(), listProductionPlans()]); const sortedProjects = projectRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)); setProjects(sortedProjects); setStories(storyRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))); setPrompts(promptRows.length ? promptRows.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)) : starterPrompts); setQcRecords(qcRows); setProductionPlans(productionRows); if (section === 'projects' && selected) { const savedProject = sortedProjects.find(project => project.id === selected); if (savedProject) { setTitle(savedProject.title); setEpisode(savedProject.episode); setNotes(savedProject.notes); setStatus(savedProject.status); setParts(savedProject.parts) } else { setSelected(null) } } }
   useEffect(() => { refresh().catch(error => setMessage(error.message)); getAsset('CH-001-sheet').then(async asset => { if (asset) setCharacterImage(URL.createObjectURL(asset.blob)) }).catch(() => undefined) }, [])
@@ -58,26 +60,29 @@ function App() {
   useEffect(() => { try { if (qcProjectId) localStorage.setItem('desi-studio:last-qc-project', qcProjectId); else localStorage.removeItem('desi-studio:last-qc-project') } catch { /* QC selection restoration is optional. */ } }, [qcProjectId])
   useEffect(() => { try { if (packageProjectId) localStorage.setItem('desi-studio:last-package-project', packageProjectId); else localStorage.removeItem('desi-studio:last-package-project') } catch { /* Package selection restoration is optional. */ } }, [packageProjectId])
   useEffect(() => {
-    if (section !== 'stories' || !storyId) return
+    if (section !== 'stories' || !storyId || storyHydrated.current) return
     const savedStory = stories.find(story => story.id === storyId)
     if (savedStory) {
       setStoryTitle(savedStory.title); setStoryProjectId(savedStory.projectId); setLogline(savedStory.logline); setHook(savedStory.hook)
       setSynopsis(savedStory.synopsis); setScript(savedStory.script); setPunchline(savedStory.punchline); setScenes(savedStory.scenes)
+      storyHydrated.current = true
     } else if (stories.length) {
       setStoryId(null)
     }
   }, [section, stories, storyId])
   useEffect(() => {
-    if (section !== 'production' || !productionProjectId) return
+    if (!productionProjectId) { productionHydratedProjectId.current = null; setActivePlan(null); return }
+    if (section !== 'production' || productionHydratedProjectId.current === productionProjectId) return
     const project = projects.find(item => item.id === productionProjectId)
     if (!project) { if (projects.length) { setProductionProjectId(''); setActivePlan(null) }; return }
     const savedPlan = productionPlans.find(plan => plan.projectId === productionProjectId)
     setActivePlan(createProductionPlan(productionProjectId, project.parts, savedPlan))
+    productionHydratedProjectId.current = productionProjectId
   }, [section, productionProjectId, projects, productionPlans])
   const validation = useMemo(() => validateProductionParts(parts), [parts])
 
-  function blankStory() { setStoryId(null); setStoryTitle(''); setStoryProjectId(selected ?? projects[0]?.id ?? ''); setLogline(''); setHook(''); setSynopsis(''); setScript(''); setPunchline(''); setScenes([createScene(1)]); setSection('stories') }
-  function editStory(story: StoryDocument) { setStoryId(story.id); setStoryTitle(story.title); setStoryProjectId(story.projectId); setLogline(story.logline); setHook(story.hook); setSynopsis(story.synopsis); setScript(story.script); setPunchline(story.punchline); setScenes(story.scenes); setSection('stories') }
+  function blankStory() { storyHydrated.current = false; setStoryId(null); setStoryTitle(''); setStoryProjectId(selected ?? projects[0]?.id ?? ''); setLogline(''); setHook(''); setSynopsis(''); setScript(''); setPunchline(''); setScenes([createScene(1)]); setSection('stories') }
+  function editStory(story: StoryDocument) { storyHydrated.current = true; setStoryId(story.id); setStoryTitle(story.title); setStoryProjectId(story.projectId); setLogline(story.logline); setHook(story.hook); setSynopsis(story.synopsis); setScript(story.script); setPunchline(story.punchline); setScenes(story.scenes); setSection('stories') }
   async function handleStorySave() {
     const draft: StoryDocument = { id: storyId ?? newId(), projectId: storyProjectId, title: storyTitle.trim(), logline, hook, synopsis, script, punchline, aspectRatio: '9:16', parts: projects.find(project => project.id === storyProjectId)?.parts ?? [], scenes, updatedAt: new Date().toISOString() }
     const check = validateStory(draft); if (!check.valid) { setMessage(check.errors.join(' ')); return }
@@ -124,6 +129,7 @@ function App() {
     if(!project){setMessage('पहले प्रोजेक्ट चुनें।');return}
     const existing=productionPlans.find(plan=>plan.projectId===projectId)
     setProductionProjectId(projectId)
+    productionHydratedProjectId.current = projectId
     setPackageProjectId(projectId)
     setActivePlan(createProductionPlan(projectId,project.parts,existing))
     setSection('production')

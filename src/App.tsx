@@ -202,7 +202,8 @@ function App() {
     const assets=await Promise.all((plan?.clips??[]).map(clip=>getAsset('clip-'+clip.id)))
     const importedAssetIdsByPart=Object.fromEntries((plan?.clips??[]).map((clip,index)=>[clip.partId,assets[index]?'clip-'+clip.id:'']))
     const qc=qcRecords.find(r=>r.projectId===run.projectId)
-    const manual=run.manualChecks??{audioReviewed:false,assemblyReviewed:false,finalNoBgmConfirmed:false,finalDurationSeconds:0,finalAspectRatio:'',finalResolution:''}\n    const context:AutomationContext={story,plan,promptsByPart,importedAssetIdsByPart,qcChecks:qc?.checks??{},audioReviewed:manual.audioReviewed,assemblyReviewed:manual.assemblyReviewed,finalNoBgmConfirmed:manual.finalNoBgmConfirmed,finalDurationSeconds:manual.finalDurationSeconds,finalAspectRatio:manual.finalAspectRatio,finalResolution:manual.finalResolution,finalExportAssetId:run.finalExportAssetId}
+    const manual=run.manualChecks??{audioReviewed:false,assemblyReviewed:false,finalNoBgmConfirmed:false,finalDurationSeconds:0,finalAspectRatio:'',finalResolution:''}
+    const context:AutomationContext={story,plan,promptsByPart,importedAssetIdsByPart,qcChecks:qc?.checks??{},audioReviewed:manual.audioReviewed,assemblyReviewed:manual.assemblyReviewed,finalNoBgmConfirmed:manual.finalNoBgmConfirmed,finalDurationSeconds:manual.finalDurationSeconds,finalAspectRatio:manual.finalAspectRatio,finalResolution:manual.finalResolution,finalExportAssetId:run.finalExportAssetId}
     const next=evaluateAutomation(run,context)
     await saveAutomationRun(next);setAutomationRuns(rows=>rows.map(r=>r.id===next.id?next:r));setMessage('पाइपलाइन की उपलब्ध जानकारी दोबारा जाँची गई।')
   }

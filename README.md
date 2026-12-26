@@ -53,9 +53,9 @@ Broad creative inspirations are not permission to copy another creator's protect
 
 ## Production and quality rules
 
-Plan the story, dialogue, storyboard, prompts, references, and audio according to the selected tool's capabilities. Review character identity, costume, location, camera direction, props, action, timing, and cross-part continuity.
+Plan the story, dialogue, storyboard, prompts, references, and audio according to the selected tool's capabilities. **Mandatory continuity:** preserve the same approved character identity and voice, background/location layout, lighting and environmental conditions, props, ambience, dialogue recording character, and audio perspective across connected shots and parts. Any intentional change must be planned and approved. Review actual outputs side by side; prompts alone do not prove continuity.
 
-Background music is optional and requires explicit approval for the specific video or project setting. Dialogue, ambience, and sound effects must be synchronized.
+**NO BACKGROUND MUSIC (NO BGM) — STRICT RULE:** Background music, songs, instrumental beds, and AI-generated music are prohibited in every video and final export. Permitted audio is dialogue, natural ambience, foley, and scene-specific sound effects only. Add funny/comedic SFX selectively to the exact visual beats (actions, reactions, reveals, pauses, and punchlines); do not cover dialogue or overload the scene. Each scene/part must list its SFX cue and trigger/timing, or state “No extra SFX — natural sound/dialogue only.” Check imported/generated clips and final export for unwanted BGM. See [Scene-by-Scene Audio & Comedic SFX Rules](project-bible/audio-sfx-rules.md) and [Mandatory Continuity Rules](project-bible/continuity-rules.md).
 
 Before final export, check sequence, missing/duplicate parts, total duration, 9:16 framing, resolution, frame rate, transitions, audio sync, and the complete ending.
 
@@ -82,7 +82,9 @@ Roadmap items are planned work, not claims of implemented functionality. A modul
 
 - [Master Project Bible v1.5](project-bible/master-bible.md)
 - [Character Rules — CH-001](project-bible/character-rules.md)
+- [Mandatory Audio, Character & Background Continuity Rules](project-bible/continuity-rules.md)
 - [Storyboard & Shot-Planning Rules](project-bible/storyboard-rules.md)
+- [Scene-by-Scene Audio & Comedic SFX Rules](project-bible/audio-sfx-rules.md)
 - [Asset Management & Reference Registry](project-bible/asset-management.md)
 - [Repository Structure & File Governance](project-bible/repository-structure.md)
 - [CH-001 Character Asset Register](assets/characters/CH-001/README.md)
@@ -134,5 +136,5 @@ The complete and controlling project rules are maintained in:
 [project-bible/master-bible.md](project-bible/master-bible.md)
 
 **Master Project Bible v1.5 — APPROVED & LOCKED**  
-Lock date: 2026-12-25  
+Lock date: 2026-12-26  
 Any change to locked decisions requires explicit user approval and a new document version.

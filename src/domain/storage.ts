@@ -1,5 +1,6 @@
 import { validateProductionParts, type ProductionPart } from './projectRules'
 import type { StoryDocument } from './storyboard'
+import { WORKFLOW_STAGES, type AutomationRun } from './automation'
 import { PROMPT_CATEGORIES, validatePrompt, type PromptTemplate } from './promptLibrary'
 import { QC_ITEMS } from './continuityQc'
 import { validateProductionPlan, type ProductionPlan } from './videoProduction'
@@ -8,9 +9,9 @@ import { createZip, readZip } from './zipPackage'
 export type StudioProject = { id:string; title:string; episode:string; status:'planning'|'production'|'review'|'complete'; notes:string; parts:ProductionPart[]; updatedAt:string }
 export type StoredAsset = { id:string; name:string; type:string; blob:Blob; updatedAt:string; projectId?:string }
 export type QcRecord = {id:string;projectId:string;checks:Record<string,boolean>;updatedAt:string}
-const DB_NAME='desi-ai-3d-video-studio',DB_VERSION=5
-const PROJECT_STORE='projects',ASSET_STORE='assets',STORY_STORE='stories',PROMPT_STORE='prompts',QC_STORE='qc',PRODUCTION_STORE='productionPlans'
-function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('इस ब्राउज़र में IndexedDB उपलब्ध नहीं है।'));return}const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;for(const name of [PROJECT_STORE,ASSET_STORE,STORY_STORE,PROMPT_STORE,QC_STORE,PRODUCTION_STORE])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error??new Error('डेटाबेस नहीं खुल सका।'))})}
+const DB_NAME='desi-ai-3d-video-studio',DB_VERSION=6
+const PROJECT_STORE='projects',ASSET_STORE='assets',STORY_STORE='stories',PROMPT_STORE='prompts',QC_STORE='qc',PRODUCTION_STORE='productionPlans',AUTOMATION_STORE='automationRuns'
+function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('इस ब्राउज़र में IndexedDB उपलब्ध नहीं है।'));return}const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;for(const name of [PROJECT_STORE,ASSET_STORE,STORY_STORE,PROMPT_STORE,QC_STORE,PRODUCTION_STORE,AUTOMATION_STORE])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error??new Error('डेटाबेस नहीं खुल सका।'))})}
 async function runRequest<T>(storeName:string,mode:IDBTransactionMode,action:(store:IDBObjectStore)=>IDBRequest<T>):Promise<T>{
  const db=await openDatabase()
  try{
@@ -46,12 +47,13 @@ async function deleteRecords(entries:Array<{store:string;id:string}>):Promise<vo
  })}finally{db.close()}
 }
 export async function deleteProject(id:string){
- const [stories,plans,assets,qcRecords]=await Promise.all([listStories(),listProductionPlans(),listAssets(),listQcRecords()])
+ const [stories,plans,assets,qcRecords,automationRuns]=await Promise.all([listStories(),listProductionPlans(),listAssets(),listQcRecords(),listAutomationRuns()])
  const entries:Array<{store:string;id:string}>=[{store:PROJECT_STORE,id}]
  for(const story of stories.filter(item=>item.projectId===id))entries.push({store:STORY_STORE,id:story.id})
  for(const plan of plans.filter(item=>item.projectId===id))entries.push({store:PRODUCTION_STORE,id:plan.id})
  for(const asset of assets.filter(item=>item.projectId===id))entries.push({store:ASSET_STORE,id:asset.id})
  for(const record of qcRecords.filter(item=>item.projectId===id))entries.push({store:QC_STORE,id:record.id})
+ for(const run of automationRuns.filter(item=>item.projectId===id))entries.push({store:AUTOMATION_STORE,id:run.id})
  await deleteRecords(entries)
 }
 export const listStories=()=>runRequest<StoryDocument[]>(STORY_STORE,'readonly',s=>s.getAll())
@@ -63,6 +65,9 @@ export const deletePrompt=(id:string)=>runRequest<undefined>(PROMPT_STORE,'readw
 export const listQcRecords=()=>runRequest<QcRecord[]>(QC_STORE,'readonly',s=>s.getAll())
 export const saveQcRecord=(record:QcRecord)=>runRequest<IDBValidKey>(QC_STORE,'readwrite',s=>s.put(record))
 export const listProductionPlans=()=>runRequest<ProductionPlan[]>(PRODUCTION_STORE,'readonly',s=>s.getAll())
+export const listAutomationRuns=()=>runRequest<AutomationRun[]>(AUTOMATION_STORE,'readonly',s=>s.getAll())
+export const saveAutomationRun=(run:AutomationRun)=>runRequest<IDBValidKey>(AUTOMATION_STORE,'readwrite',s=>s.put(run))
+export const deleteAutomationRun=(id:string)=>runRequest<undefined>(AUTOMATION_STORE,'readwrite',s=>s.delete(id))
 export const saveProductionPlan=(plan:ProductionPlan)=>runRequest<IDBValidKey>(PRODUCTION_STORE,'readwrite',s=>s.put(plan))
 export const deleteProductionPlan=(id:string)=>runRequest<undefined>(PRODUCTION_STORE,'readwrite',s=>s.delete(id))
 export const getAsset=(id:string)=>runRequest<StoredAsset|undefined>(ASSET_STORE,'readonly',s=>s.get(id))
@@ -98,9 +103,9 @@ async function writeRecords(entries:Array<{store:string;record:object}>):Promise
   tx.onabort=()=>reject(tx.error??new Error('इम्पोर्ट रद्द हुआ; कोई रिकॉर्ड सेव नहीं हुआ।'))
  })}finally{db.close()}
 }
-async function collectBackup(){const [projects,stories,prompts,assets,qc,productionPlans]=await Promise.all([listProjects(),listStories(),listPrompts(),listAssets(),listQcRecords(),listProductionPlans()]);const assetPayload=await Promise.all(assets.map(async a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,blobData:Array.from(new Uint8Array(await a.blob.arrayBuffer())),projectId:a.projectId})));return {format:'desi-ai-studio-backup',version:4,exportedAt:new Date().toISOString(),projects,stories,prompts,qc,productionPlans,assets:assetPayload}}
+async function collectBackup(){const [projects,stories,prompts,assets,qc,productionPlans,automationRuns]=await Promise.all([listProjects(),listStories(),listPrompts(),listAssets(),listQcRecords(),listProductionPlans(),listAutomationRuns()]);const assetPayload=await Promise.all(assets.map(async a=>({id:a.id,name:a.name,type:a.type,updatedAt:a.updatedAt,blobData:Array.from(new Uint8Array(await a.blob.arrayBuffer())),projectId:a.projectId})));return {format:'desi-ai-studio-backup',version:5,exportedAt:new Date().toISOString(),projects,stories,prompts,qc,productionPlans,automationRuns,assets:assetPayload}}
 export async function exportBackup():Promise<Blob>{return new Blob([JSON.stringify(await collectBackup())],{type:'application/json'})}
-type BackupData={format?:string;version?:number;exportedAt?:string;projects?:StudioProject[];stories?:StoryDocument[];prompts?:PromptTemplate[];qc?:QcRecord[];productionPlans?:ProductionPlan[];assets?:Array<{id:string;name:string;type:string;updatedAt:string;blobData:number[];projectId?:string}>}
+type BackupData={format?:string;version?:number;exportedAt?:string;projects?:StudioProject[];stories?:StoryDocument[];prompts?:PromptTemplate[];qc?:QcRecord[];productionPlans?:ProductionPlan[];automationRuns?:AutomationRun[];assets?:Array<{id:string;name:string;type:string;updatedAt:string;blobData:number[];projectId?:string}>}
 function isRecord(value:unknown):value is Record<string,unknown>{return !!value&&typeof value==='object'&&!Array.isArray(value)}
 function validId(value:unknown):value is string{return typeof value==='string'&&value.length>0&&value.length<=200&&!/[\u0000-\u001f]/.test(value)}
 function validText(value:unknown,max=50000):value is string{return typeof value==='string'&&value.length<=max}
@@ -148,6 +153,14 @@ function validPlan(value:unknown,project:StudioProject):value is ProductionPlan{
  }
  return validateProductionPlan(value as ProductionPlan,project.parts).valid
 }
+function validAutomationRun(value:unknown):value is AutomationRun{
+ if(!isRecord(value)||!validId(value.id)||!validId(value.projectId)||!validId(value.storyId)||!['active','blocked','complete'].includes(String(value.status))||!validTimestamp(value.updatedAt)||!isRecord(value.stages)||!Array.isArray(value.attempts)||value.attempts.length>500)return false
+ const stages=value.stages as Record<string,unknown>
+ if(!WORKFLOW_STAGES.every(stage=>isRecord(stages[stage])&&['blocked','ready','in_progress','complete','failed'].includes(String((stages[stage] as Record<string,unknown>).status))&&Array.isArray((stages[stage] as Record<string,unknown>).evidence)&&((stages[stage] as Record<string,unknown>).evidence as unknown[]).every(item=>validText(item,2000))&&validText((stages[stage] as Record<string,unknown>).note,5000)))return false
+ if(value.finalExportAssetId!==undefined&&!validId(value.finalExportAssetId))return false
+ if(value.manualChecks!==undefined){const m=value.manualChecks;if(!isRecord(m)||typeof m.audioReviewed!=='boolean'||typeof m.assemblyReviewed!=='boolean'||typeof m.finalNoBgmConfirmed!=='boolean'||!Number.isFinite(m.finalDurationSeconds)||!validText(m.finalAspectRatio,20)||!validText(m.finalResolution,40))return false}
+ return value.attempts.every(attempt=>isRecord(attempt)&&validId(attempt.id)&&validId(attempt.partId)&&validId(attempt.toolProfileId)&&['MANUAL','FILE_HANDOFF','OFFICIAL_API','UNAVAILABLE'].includes(String(attempt.accessMode))&&['prepared','submitted','generated','imported','failed','cancelled'].includes(String(attempt.status))&&validId(attempt.promptVersionId)&&typeof attempt.costApproved==='boolean'&&validTimestamp(attempt.createdAt)&&(attempt.outputAssetId===undefined||validId(attempt.outputAssetId))&&(attempt.externalJobId===undefined||validText(attempt.externalJobId,500)))
+}
 function validAssetPayload(value:unknown):value is NonNullable<BackupData['assets']>[number]{
  if(!isRecord(value)||!validId(value.id)||!validText(value.name,500)||!value.name.trim()||!validText(value.type,150)||!/^[-\w.+]+\/[-\w.+]+$/.test(value.type)||!validTimestamp(value.updatedAt)||!Array.isArray(value.blobData)||value.blobData.length>50*1024*1024||!value.blobData.every(byte=>Number.isInteger(byte)&&byte>=0&&byte<=255))return false
  if(value.projectId!==undefined&&!validId(value.projectId))return false
@@ -155,17 +168,17 @@ function validAssetPayload(value:unknown):value is NonNullable<BackupData['asset
  return true
 }
 function validateBackup(input:unknown):asserts input is BackupData&{projects:StudioProject[];assets:NonNullable<BackupData['assets']>}{
- if(!isRecord(input)||input.format!=='desi-ai-studio-backup'||![1,2,3,4].includes(Number(input.version))||!Array.isArray(input.projects))throw new Error('यह Desi Studio का मान्य बैकअप नहीं है।')
+ if(!isRecord(input)||input.format!=='desi-ai-studio-backup'||![1,2,3,4,5].includes(Number(input.version))||!Array.isArray(input.projects))throw new Error('यह Desi Studio का मान्य बैकअप नहीं है।')
  if(input.exportedAt!==undefined&&!validTimestamp(input.exportedAt))throw new Error('बैकअप की export date अमान्य है।')
- const rows=['stories','prompts','qc','productionPlans','assets'] as const
+ const rows=['stories','prompts','qc','productionPlans','automationRuns','assets'] as const
  for(const key of rows)if(input[key]!==undefined&&!Array.isArray(input[key]))throw new Error('बैकअप में '+key+' सूची अमान्य है।')
- const projects=input.projects,stories=(input.stories??[]) as unknown[],prompts=(input.prompts??[]) as unknown[],qc=(input.qc??[]) as unknown[],plans=(input.productionPlans??[]) as unknown[],assets=(input.assets??[]) as unknown[]
- if(projects.length>500||assets.length>2000||stories.length>1000||prompts.length>2000||qc.length>500||plans.length>500)throw new Error('बैकअप में रिकॉर्ड की संख्या सुरक्षित सीमा से अधिक है।')
- if(!projects.every(validProject)||!stories.every(validStory)||!prompts.every(validPrompt)||!qc.every(validQc)||!assets.every(validAssetPayload))throw new Error('बैकअप में किसी रिकॉर्ड का पूरा schema अमान्य है।')
+ const projects=input.projects,stories=(input.stories??[]) as unknown[],prompts=(input.prompts??[]) as unknown[],qc=(input.qc??[]) as unknown[],plans=(input.productionPlans??[]) as unknown[],automationRuns=(input.automationRuns??[]) as unknown[],assets=(input.assets??[]) as unknown[]
+ if(projects.length>500||assets.length>2000||stories.length>1000||prompts.length>2000||qc.length>500||plans.length>500||automationRuns.length>500)throw new Error('बैकअप में रिकॉर्ड की संख्या सुरक्षित सीमा से अधिक है।')
+ if(!projects.every(validProject)||!stories.every(validStory)||!prompts.every(validPrompt)||!qc.every(validQc)||!automationRuns.every(validAutomationRun)||!assets.every(validAssetPayload))throw new Error('बैकअप में किसी रिकॉर्ड का पूरा schema अमान्य है।')
  const projectIds=new Set((projects as StudioProject[]).map(x=>x.id))
  const unique=(items:unknown[],getId:(item:unknown)=>string)=>{const ids=items.map(getId);return new Set(ids).size===ids.length}
- if(!unique(projects,x=>(x as StudioProject).id)||!unique(stories,x=>(x as StoryDocument).id)||!unique(prompts,x=>(x as PromptTemplate).id)||!unique(qc,x=>(x as QcRecord).id)||!unique(plans,x=>(x as ProductionPlan).id)||!unique(assets,x=>(x as {id:string}).id)||!unique(qc,x=>(x as QcRecord).projectId)||!unique(plans,x=>(x as ProductionPlan).projectId))throw new Error('बैकअप में duplicate record ID या project record मिला।')
- if((stories as StoryDocument[]).some(x=>!projectIds.has(x.projectId))||(qc as QcRecord[]).some(x=>!projectIds.has(x.projectId))||(plans as ProductionPlan[]).some(x=>!projectIds.has(x.projectId))||(assets as NonNullable<BackupData['assets']>).some(x=>x.projectId&&!projectIds.has(x.projectId)))throw new Error('बैकअप में किसी रिकॉर्ड का project link मौजूद नहीं है।')
+ if(!unique(projects,x=>(x as StudioProject).id)||!unique(stories,x=>(x as StoryDocument).id)||!unique(prompts,x=>(x as PromptTemplate).id)||!unique(qc,x=>(x as QcRecord).id)||!unique(plans,x=>(x as ProductionPlan).id)||!unique(automationRuns,x=>(x as AutomationRun).id)||!unique(assets,x=>(x as {id:string}).id)||!unique(qc,x=>(x as QcRecord).projectId)||!unique(plans,x=>(x as ProductionPlan).projectId))throw new Error('बैकअप में duplicate record ID या project record मिला।')
+ if((stories as StoryDocument[]).some(x=>!projectIds.has(x.projectId))||(qc as QcRecord[]).some(x=>!projectIds.has(x.projectId))||(plans as ProductionPlan[]).some(x=>!projectIds.has(x.projectId))||(automationRuns as AutomationRun[]).some(x=>!projectIds.has(x.projectId)||!(stories as StoryDocument[]).some(story=>story.id===x.storyId&&story.projectId===x.projectId))||(assets as NonNullable<BackupData['assets']>).some(x=>x.projectId&&!projectIds.has(x.projectId)))throw new Error('बैकअप में किसी रिकॉर्ड का project link मौजूद नहीं है।')
  const projectById=new Map((projects as StudioProject[]).map(x=>[x.id,x]))
  if((plans as ProductionPlan[]).some(plan=>!validPlan(plan,projectById.get(plan.projectId)!)))throw new Error('बैकअप में Production Plan अमान्य है।')
  const totalBytes=(assets as NonNullable<BackupData['assets']>).reduce((sum,a)=>sum+a.blobData.length,0)
@@ -174,13 +187,14 @@ function validateBackup(input:unknown):asserts input is BackupData&{projects:Stu
 }
 async function persistBackup(data:BackupData){
  validateBackup(data)
- const assets=data.assets??[],stories=data.stories??[],prompts=data.prompts??[],qc=data.qc??[],plans=data.productionPlans??[]
+ const assets=data.assets??[],stories=data.stories??[],prompts=data.prompts??[],qc=data.qc??[],plans=data.productionPlans??[],automationRuns=data.automationRuns??[]
  const entries:Array<{store:string;record:object}>=[]
  for(const p of data.projects!)entries.push({store:PROJECT_STORE,record:p})
  for(const story of stories)entries.push({store:STORY_STORE,record:story})
  for(const prompt of prompts)entries.push({store:PROMPT_STORE,record:prompt})
  for(const record of qc)entries.push({store:QC_STORE,record:record})
  for(const plan of plans)entries.push({store:PRODUCTION_STORE,record:plan})
+ for(const run of automationRuns)entries.push({store:AUTOMATION_STORE,record:run})
  for(const asset of assets)entries.push({store:ASSET_STORE,record:{id:asset.id,name:asset.name,type:asset.type,blob:new Blob([new Uint8Array(asset.blobData)],{type:asset.type}),updatedAt:asset.updatedAt,projectId:asset.projectId}})
  await writeRecords(entries)
 }

@@ -2,9 +2,9 @@ name: MVP checks
 
 on:
   push:
-    branches: [main, "phase-3/**"]
+    branches: [main, "phase-3/**", "feature/**"]
   pull_request:
-    branches: [main]
+    branches: [main, "phase-3/**"]
 
 jobs:
   verify:

@@ -11,7 +11,27 @@ export type QcRecord = {id:string;projectId:string;checks:Record<string,boolean>
 const DB_NAME='desi-ai-3d-video-studio',DB_VERSION=5
 const PROJECT_STORE='projects',ASSET_STORE='assets',STORY_STORE='stories',PROMPT_STORE='prompts',QC_STORE='qc',PRODUCTION_STORE='productionPlans'
 function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('इस ब्राउज़र में IndexedDB उपलब्ध नहीं है।'));return}const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;for(const name of [PROJECT_STORE,ASSET_STORE,STORY_STORE,PROMPT_STORE,QC_STORE,PRODUCTION_STORE])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error??new Error('डेटाबेस नहीं खुल सका।'))})}
-async function runRequest<T>(storeName:string,mode:IDBTransactionMode,action:(store:IDBObjectStore)=>IDBRequest<T>):Promise<T>{const db=await openDatabase();return new Promise<T>((resolve,reject)=>{const tx=db.transaction(storeName,mode),request=action(tx.objectStore(storeName));request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error??new Error('डेटा सेव नहीं हो सका।'));tx.onerror=()=>reject(tx.error??new Error('डेटाबेस ट्रांजैक्शन विफल हुआ।'))}).finally(()=>db.close())}
+async function runRequest<T>(storeName:string,mode:IDBTransactionMode,action:(store:IDBObjectStore)=>IDBRequest<T>):Promise<T>{
+ const db=await openDatabase()
+ try{
+  return await new Promise<T>((resolve,reject)=>{
+   const tx=db.transaction(storeName,mode)
+   let result:T|undefined
+   let requestError:DOMException|null=null
+   tx.oncomplete=()=>resolve(result as T)
+   tx.onerror=()=>reject(requestError??tx.error??new Error('डेटाबेस ट्रांजैक्शन विफल हुआ।'))
+   tx.onabort=()=>reject(requestError??tx.error??new Error('डेटाबेस ट्रांजैक्शन रद्द हुआ; बदलाव सेव नहीं हुए।'))
+   try{
+    const request=action(tx.objectStore(storeName))
+    request.onsuccess=()=>{result=request.result}
+    request.onerror=()=>{requestError=request.error??new Error('डेटा सेव नहीं हो सका।')}
+   }catch(error){
+    requestError=error instanceof DOMException?error:new DOMException('डेटा ऑपरेशन शुरू नहीं हो सका।','UnknownError')
+    try{tx.abort()}catch{}
+   }
+  })
+ }finally{db.close()}
+}
 export const listProjects=()=>runRequest<StudioProject[]>(PROJECT_STORE,'readonly',s=>s.getAll())
 export const saveProject=(p:StudioProject)=>runRequest<IDBValidKey>(PROJECT_STORE,'readwrite',s=>s.put(p))
 async function deleteRecords(entries:Array<{store:string;id:string}>):Promise<void>{

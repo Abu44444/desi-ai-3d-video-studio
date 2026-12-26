@@ -47,6 +47,19 @@ export const deleteProductionPlan=(id:string)=>runRequest<undefined>(PRODUCTION_
 export const getAsset=(id:string)=>runRequest<StoredAsset|undefined>(ASSET_STORE,'readonly',s=>s.get(id))
 export const listAssets=()=>runRequest<StoredAsset[]>(ASSET_STORE,'readonly',s=>s.getAll())
 export const saveAsset=(a:StoredAsset)=>runRequest<IDBValidKey>(ASSET_STORE,'readwrite',s=>s.put(a))
+export async function saveClipUpload(asset:StoredAsset,plan:ProductionPlan):Promise<void>{
+ const db=await openDatabase()
+ try{
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction([ASSET_STORE,PRODUCTION_STORE],'readwrite')
+   tx.objectStore(ASSET_STORE).put(asset)
+   tx.objectStore(PRODUCTION_STORE).put(plan)
+   tx.oncomplete=()=>resolve()
+   tx.onerror=()=>reject(tx.error??new Error('Clip और production plan सेव नहीं हो सके।'))
+   tx.onabort=()=>reject(tx.error??new Error('Clip upload transaction रद्द हुआ; कोई बदलाव सेव नहीं हुआ।'))
+  })
+ }finally{db.close()}
+}
 async function writeRecords(entries:Array<{store:string;record:object}>):Promise<void>{
  if(entries.length===0)return
  const db=await openDatabase()

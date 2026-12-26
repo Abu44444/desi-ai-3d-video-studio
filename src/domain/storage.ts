@@ -52,11 +52,16 @@ export async function saveClipUpload(asset:StoredAsset,plan:ProductionPlan):Prom
  try{
   await new Promise<void>((resolve,reject)=>{
    const tx=db.transaction([ASSET_STORE,PRODUCTION_STORE],'readwrite')
-   tx.objectStore(ASSET_STORE).put(asset)
-   tx.objectStore(PRODUCTION_STORE).put(plan)
    tx.oncomplete=()=>resolve()
    tx.onerror=()=>reject(tx.error??new Error('Clip और production plan सेव नहीं हो सके।'))
    tx.onabort=()=>reject(tx.error??new Error('Clip upload transaction रद्द हुआ; कोई बदलाव सेव नहीं हुआ।'))
+   try{
+    tx.objectStore(ASSET_STORE).put(asset)
+    tx.objectStore(PRODUCTION_STORE).put(plan)
+   }catch(error){
+    try{tx.abort()}catch{}
+    reject(error instanceof Error?error:new Error('Clip upload डेटा अमान्य है।'))
+   }
   })
  }finally{db.close()}
 }

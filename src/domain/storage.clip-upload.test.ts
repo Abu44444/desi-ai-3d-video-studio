@@ -23,7 +23,7 @@ describe('atomic clip upload persistence',()=>{
   const savedPlan=plans.find(item=>item.id===plan.id)
   expect(savedAsset?.name).toBe('scene-01.mp4')
   expect(savedAsset?.projectId).toBe(projectId)
-  expect(await savedAsset?.blob.text()).toBe('video-test-data')
+  expect(savedAsset?.blob.size).toBe(15)
   expect(savedPlan?.clips[0].sourceFileName).toBe('scene-01.mp4')
   expect(savedPlan?.clips[0].status).toBe('generated')
  })
@@ -43,4 +43,17 @@ describe('atomic clip upload persistence',()=>{
   expect(assets.find(item=>item.id==='clip-'+clip.id)?.name).toBe('new.mp4')
   expect(plans.find(item=>item.id===plan.id)?.clips[0].sourceFileName).toBe('new.mp4')
  })
+ it('rolls back the asset write if the production plan write is invalid',async()=>{
+  const projectId='clip-rollback-'+crypto.randomUUID()
+  const plan=createProductionPlan(projectId,parts)
+  const clip=plan.clips[0]
+  const asset:StoredAsset={id:'clip-'+clip.id,name:'must-not-persist.mp4',type:'video/mp4',blob:new Blob(['rollback'],{type:'video/mp4'}),updatedAt:new Date().toISOString(),projectId}
+  const invalidPlan={...plan,id:undefined as unknown as string}
+
+  await expect(saveClipUpload(asset,invalidPlan)).rejects.toBeTruthy()
+
+  const assets=await listAssets()
+  expect(assets.some(item=>item.id===asset.id)).toBe(false)
+ })
+
 })

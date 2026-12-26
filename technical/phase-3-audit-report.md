@@ -2,15 +2,15 @@
 
 **Project:** Desi AI 3D Video Studio  
 **Branch:** `phase-3/mvp-app-shell`  
-**Verified code commit:** `845743b52e32aa3a2b54e4d6b5f4a1a4ead4507d`  
+**Verified code commit:** `ad0ae79b8473f08b9812f92a321188108d7a3b82`  
 **Main commit incorporated:** `8f8143220c764582c8070c098a51b09cfb90c1b4`  
 **Status:** AUTOMATED CHECKS PASS — PHYSICAL DEVICE ACCEPTANCE STILL INCOMPLETE
 
 ## 1. Verified CI and deployment
 
-- MVP Checks run: https://github.com/Abu44444/desi-ai-3d-video-studio/actions/runs/51924242390
-- Android Preview run: https://github.com/Abu44444/desi-ai-3d-video-studio/actions/runs/51924242371
-- Unit tests: **31 passed across 7 test files**.
+- MVP Checks run: https://github.com/Abu44444/desi-ai-3d-video-studio/actions/runs/51924461003
+- Android Preview run: https://github.com/Abu44444/desi-ai-3d-video-studio/actions/runs/51924461028
+- Unit tests: **32 passed across 7 test files**.
 - TypeScript project check: **passed**.
 - Vite production build: **passed** (Vite 6.4.6).
 - npm audit: **0 vulnerabilities** (0 info, low, moderate, high, or critical).
@@ -45,7 +45,7 @@ ZIP Production Package import now validates the complete project/story/plan/asse
 
 Generic IndexedDB operations now resolve only when the complete transaction fires `complete`. Request success alone is no longer reported as a successful save. Transaction error/abort rejects the operation. The multi-store clip-upload operation continues to save the asset and production-plan metadata atomically.
 
-New automated coverage includes malformed nested backup records, duplicate IDs, orphaned links, malformed clip and asset data, malformed ZIP manifests, protection of an existing global character reference, successful valid backup import, and abort-after-request-success behavior.
+New automated coverage includes malformed nested backup records, duplicate IDs, orphaned links, malformed clip and asset data, malformed ZIP manifests, protection of an existing global character reference, successful valid backup import, and abort-after-request-success behavior, duplicate clip-to-part mappings, and duplicate production plans for one project.
 
 ## 5. Video Production MVP
 

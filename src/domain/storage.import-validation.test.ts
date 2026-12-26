@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { createZip } from './zipPackage'
+import { createAutomationRun } from './automation'
 import { createProductionPlan } from './videoProduction'
 import type { ProductionPart } from './projectRules'
 import {
-  importBackup, importProductionPackage, listAssets, listProjects, saveAsset, saveProject,
+  importBackup, importProductionPackage, listAssets, listProjects, listAutomationRuns, deleteProject, saveAsset, saveProject,
   type StudioProject,
 } from './storage'
 
@@ -100,6 +101,29 @@ describe('backup import schema validation', () => {
     const data = makeBackup()
     await importBackup(asJsonFile(data))
     expect((await listProjects()).some(project => project.id === data.projects[0].id)).toBe(true)
+  })
+})
+
+
+describe('automation run backup persistence', () => {
+  it('exports and restores a linked automation run in backup v5', async () => {
+    const data = makeBackup()
+    const run = createAutomationRun(data.projects[0].id, data.stories[0].id, 'run-id')
+    data.version = 5
+    ;(data as typeof data & { automationRuns: ReturnType<typeof createAutomationRun>[] }).automationRuns = [run]
+    await importBackup(asJsonFile(data))
+    expect((await listAutomationRuns()).find(item => item.id === run.id)?.storyId).toBe(data.stories[0].id)
+    await deleteProject(data.projects[0].id)
+    expect((await listAutomationRuns()).some(item => item.id === run.id)).toBe(false)
+  })
+
+  it('rejects automation runs linked to a missing story', async () => {
+    const data = makeBackup()
+    data.version = 5
+    const run = createAutomationRun(data.projects[0].id, data.stories[0].id, 'orphan-run')
+    run.storyId = 'missing-story'
+    ;(data as typeof data & { automationRuns: ReturnType<typeof createAutomationRun>[] }).automationRuns = [run]
+    await expect(importBackup(asJsonFile(data))).rejects.toThrow()
   })
 })
 

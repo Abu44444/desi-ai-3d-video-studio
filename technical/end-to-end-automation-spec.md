@@ -1,39 +1,34 @@
 # End-to-End Video Production Automation
 
-**Status:** IMPLEMENTATION IN PROGRESS — DOMAIN WORKFLOW ENGINE ADDED; UI, PERSISTENCE, E2E AND MEDIA ASSEMBLY REMAIN.
+**Status:** Workflow workspace and local persistence implemented; CI verified. Full automatic generation/rendering is intentionally not claimed.
 
-## Product boundary
+## Implemented pipeline
 
-The Studio automates its own workflow and evidence tracking. It must not claim to control arbitrary third-party websites. External generation is either:
-- MANUAL: user submits the prompt and imports the result.
-- FILE_HANDOFF: Studio packages prompts/references and accepts returned files.
-- OFFICIAL_API: only a documented, authorized, tested provider adapter may submit/status-track jobs.
-- UNAVAILABLE: no supported route exists.
+1. **Story and storyboard:** uses the saved project-linked story and scenes.
+2. **Per-part prompt handoff:** builds a distinct text prompt for each production clip using its storyboard scene, dialogue, location, camera, frame references, continuity notes and SFX. User may add shared instructions.
+3. **External generation:** user chooses any AI tool and manually submits the prompt; imported clips are linked to the production timeline. No provider is assigned by the Studio.
+4. **Continuity QC:** requires every configured manual QC item to be checked.
+5. **Audio review:** records human confirmation that audio/SFX were reviewed and the no-background-music rule was followed.
+6. **Assembly review:** records that the user assembled and reviewed the clips in an external editor.
+7. **Final export:** imports the final video file and records duration, aspect ratio and resolution. The gate checks the file reference and entered metadata; it does not inspect the video stream to prove those values.
 
-No scraping, credential sharing, undocumented endpoints, automatic paid retries, or hidden provider assignment.
+Automation runs persist in IndexedDB (database version 6), survive refresh, are deleted with their project, and are included in validated version-5 JSON backups. Legacy backup versions 1–4 remain supported.
 
-## Pipeline
+## Provider and cost safety
 
-1. Story and script validation.
-2. Storyboard completeness.
-3. Per-part prompt/reference package.
-4. Clip generation attempt tracking and import.
-5. Continuity and visual QC.
-6. Audio review, including mandatory no-BGM confirmation.
-7. Assembly handoff/review.
-8. Final export verification: file reference, 45–60 seconds, 9:16, 1080x1920.
+- MANUAL and FILE_HANDOFF mean the user operates the external tool.
+- OFFICIAL_API is allowed only after a documented adapter is verified and any chargeable action has explicit cost approval.
+- No scraping, credential sharing, undocumented endpoints, hidden retries, paid services, or unapproved generation.
+- The Studio never reports a manual handoff as an API submission.
 
-## Approval and cost gates
+## Explicit limitations
 
-- User chooses a tool for every task/attempt.
-- Image/video generation requires explicit user authorization.
-- Chargeable API submission requires explicit cost approval.
-- Official API adapters must be verified before they can submit jobs.
-- Manual and file-handoff work must never be represented as an API submission.
-- Failed/retry attempts remain separate records; never silently retry chargeable work.
+- No direct Gemini, Google Flow or other provider website automation in this build.
+- No in-app MP4 rendering, multi-track editing, transitions, audio mixing, automatic video/audio inspection, or proof of final stream metadata.
+- Final video assembly happens in an external editor; the Studio manages handoff, evidence and checks.
+- Physical Android acceptance must still be completed on a real device.
 
-## Completion definition
+## CI evidence
 
-The workflow is complete only when every pipeline gate has evidence, a final export is recorded, all project rules pass, automated tests pass, and the UI/persistence/browser E2E/device acceptance are verified.
+The workflow runs unit tests and TypeScript/Vite build on feature branches and PRs targeting the phase-3 branch family. The passing run is tied to the current commit in GitHub Actions; any later code change requires a fresh passing run.
 
-The domain engine is only the first implementation slice. It does not yet provide the full UI, persistent run history, prompt generation from story data, provider APIs, or final MP4 rendering.

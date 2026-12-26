@@ -25,13 +25,13 @@ function App() {
   const [promptCategory, setPromptCategory] = useState<PromptCategory>('video')
   const [promptBody, setPromptBody] = useState('')
   const [promptNegative, setPromptNegative] = useState('')
-  const [packageProjectId, setPackageProjectId] = useState('')
+  const [packageProjectId, setPackageProjectId] = useState(() => { try { return localStorage.getItem('desi-studio:last-package-project') ?? '' } catch { return '' } })
   const [qcRecords, setQcRecords] = useState<QcRecord[]>([])
   const [productionPlans, setProductionPlans] = useState<ProductionPlan[]>([])
-  const [productionProjectId, setProductionProjectId] = useState('')
+  const [productionProjectId, setProductionProjectId] = useState(() => { try { return localStorage.getItem('desi-studio:last-production-project') ?? '' } catch { return '' } })
   const [activePlan, setActivePlan] = useState<ProductionPlan | null>(null)
-  const [qcProjectId, setQcProjectId] = useState('')
-  const [storyId, setStoryId] = useState<string | null>(null)
+  const [qcProjectId, setQcProjectId] = useState(() => { try { return localStorage.getItem('desi-studio:last-qc-project') ?? '' } catch { return '' } })
+  const [storyId, setStoryId] = useState<string | null>(() => { try { return localStorage.getItem('desi-studio:last-story') } catch { return null } })
   const [storyTitle, setStoryTitle] = useState('')
   const [storyProjectId, setStoryProjectId] = useState('')
   const [logline, setLogline] = useState('')
@@ -53,6 +53,27 @@ function App() {
   const refresh = async () => { const [projectRows, storyRows, promptRows, qcRows, productionRows] = await Promise.all([listProjects(), listStories(), listPrompts(), listQcRecords(), listProductionPlans()]); const sortedProjects = projectRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)); setProjects(sortedProjects); setStories(storyRows.sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))); setPrompts(promptRows.length ? promptRows.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)) : starterPrompts); setQcRecords(qcRows); setProductionPlans(productionRows); if (section === 'projects' && selected) { const savedProject = sortedProjects.find(project => project.id === selected); if (savedProject) { setTitle(savedProject.title); setEpisode(savedProject.episode); setNotes(savedProject.notes); setStatus(savedProject.status); setParts(savedProject.parts) } else { setSelected(null) } } }
   useEffect(() => { refresh().catch(error => setMessage(error.message)); getAsset('CH-001-sheet').then(async asset => { if (asset) setCharacterImage(URL.createObjectURL(asset.blob)) }).catch(() => undefined) }, [])
   useEffect(() => { try { localStorage.setItem('desi-studio:last-section', section); if (selected) localStorage.setItem('desi-studio:last-project', selected); else localStorage.removeItem('desi-studio:last-project') } catch { /* Navigation restoration is optional when browser storage is unavailable. */ } }, [section, selected])
+  useEffect(() => { try { if (storyId) localStorage.setItem('desi-studio:last-story', storyId); else localStorage.removeItem('desi-studio:last-story') } catch { /* Story selection restoration is optional. */ } }, [storyId])
+  useEffect(() => { try { if (productionProjectId) localStorage.setItem('desi-studio:last-production-project', productionProjectId); else localStorage.removeItem('desi-studio:last-production-project') } catch { /* Production selection restoration is optional. */ } }, [productionProjectId])
+  useEffect(() => { try { if (qcProjectId) localStorage.setItem('desi-studio:last-qc-project', qcProjectId); else localStorage.removeItem('desi-studio:last-qc-project') } catch { /* QC selection restoration is optional. */ } }, [qcProjectId])
+  useEffect(() => { try { if (packageProjectId) localStorage.setItem('desi-studio:last-package-project', packageProjectId); else localStorage.removeItem('desi-studio:last-package-project') } catch { /* Package selection restoration is optional. */ } }, [packageProjectId])
+  useEffect(() => {
+    if (section !== 'stories' || !storyId) return
+    const savedStory = stories.find(story => story.id === storyId)
+    if (savedStory) {
+      setStoryTitle(savedStory.title); setStoryProjectId(savedStory.projectId); setLogline(savedStory.logline); setHook(savedStory.hook)
+      setSynopsis(savedStory.synopsis); setScript(savedStory.script); setPunchline(savedStory.punchline); setScenes(savedStory.scenes)
+    } else if (stories.length) {
+      setStoryId(null)
+    }
+  }, [section, stories, storyId])
+  useEffect(() => {
+    if (section !== 'production' || !productionProjectId) return
+    const project = projects.find(item => item.id === productionProjectId)
+    if (!project) { if (projects.length) { setProductionProjectId(''); setActivePlan(null) }; return }
+    const savedPlan = productionPlans.find(plan => plan.projectId === productionProjectId)
+    setActivePlan(createProductionPlan(productionProjectId, project.parts, savedPlan))
+  }, [section, productionProjectId, projects, productionPlans])
   const validation = useMemo(() => validateProductionParts(parts), [parts])
 
   function blankStory() { setStoryId(null); setStoryTitle(''); setStoryProjectId(selected ?? projects[0]?.id ?? ''); setLogline(''); setHook(''); setSynopsis(''); setScript(''); setPunchline(''); setScenes([createScene(1)]); setSection('stories') }

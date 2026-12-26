@@ -124,3 +124,26 @@ describe('production package import validation', () => {
     expect((await listAssets()).find(asset => asset.id === 'CH-001-sheet')?.name).toBe('approved-local.png')
   })
 })
+
+describe('generic IndexedDB transaction completion', () => {
+  it('rejects a save when its transaction aborts after the request succeeds', async () => {
+    const originalPut = IDBObjectStore.prototype.put
+    const abortingPut = function (this: IDBObjectStore, value: any, key?: IDBValidKey) {
+      const request = key === undefined
+        ? originalPut.call(this, value)
+        : originalPut.call(this, value, key)
+      request.addEventListener('success', () => {
+        try { this.transaction.abort() } catch { /* transaction already finished */ }
+      }, { once: true })
+      return request
+    }
+    IDBObjectStore.prototype.put = abortingPut as typeof IDBObjectStore.prototype.put
+    try {
+      const project = makeProject('aborted-save-' + crypto.randomUUID())
+      await expect(saveProject(project)).rejects.toThrow()
+      expect((await listProjects()).some(item => item.id === project.id)).toBe(false)
+    } finally {
+      IDBObjectStore.prototype.put = originalPut
+    }
+  })
+})

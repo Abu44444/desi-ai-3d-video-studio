@@ -75,6 +75,17 @@ describe('backup import schema validation', () => {
     await expect(importBackup(asJsonFile(assetData))).rejects.toThrow()
   })
 
+  it('rejects duplicate clip-to-part mappings and duplicate project plans', async () => {
+    const duplicateClip = makeBackup()
+    const clips = duplicateClip.productionPlans[0].clips
+    clips[1] = { ...clips[1], partId: clips[0].partId, sequenceNumber: clips[0].sequenceNumber }
+    await expect(importBackup(asJsonFile(duplicateClip))).rejects.toThrow()
+
+    const duplicatePlan = makeBackup()
+    duplicatePlan.productionPlans.push({ ...duplicatePlan.productionPlans[0], id: 'another-plan-id' })
+    await expect(importBackup(asJsonFile(duplicatePlan))).rejects.toThrow()
+  })
+
   it('rejects orphaned project links and duplicate IDs', async () => {
     const orphan = makeBackup()
     orphan.stories[0].projectId = 'missing-project'

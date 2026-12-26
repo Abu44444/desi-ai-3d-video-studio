@@ -198,7 +198,7 @@ function App() {
   }
   async function refreshAutomation(run:AutomationRun) {
     const story=stories.find(s=>s.id===run.storyId), plan=productionPlans.find(p=>p.projectId===run.projectId)
-    const promptsByPart=Object.fromEntries((plan?.clips??[]).map(clip=>[clip.partId,automationPrompt.trim()||[story?.title,story?.logline,story?.synopsis,story?.script,story?.scenes.map(scene=>scene.title+': '+scene.action).join('\n')].filter(Boolean).join('\n')]))
+    const promptsByPart=Object.fromEntries((plan?.clips??[]).map(clip=>{const scene=story?.scenes[Math.min(clip.sequenceNumber-1,Math.max(0,(story?.scenes.length??1)-1))];return [clip.partId,[story?.title,story?.logline,scene?.title,scene?.action,scene?.dialogue,scene?.location,scene?.camera,scene?.startFrame,scene?.endFrame,scene?.continuityNotes,scene?.sfx,automationPrompt.trim()].filter(Boolean).join('\\n')]}))
     const assets=await Promise.all((plan?.clips??[]).map(clip=>getAsset('clip-'+clip.id)))
     const importedAssetIdsByPart=Object.fromEntries((plan?.clips??[]).map((clip,index)=>[clip.partId,assets[index]?'clip-'+clip.id:'']))
     const qc=qcRecords.find(r=>r.projectId===run.projectId)

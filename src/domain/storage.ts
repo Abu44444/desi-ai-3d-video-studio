@@ -17,7 +17,7 @@ async function runRequest<T>(storeName:string,mode:IDBTransactionMode,action:(st
   return await new Promise<T>((resolve,reject)=>{
    const tx=db.transaction(storeName,mode)
    let result:T|undefined
-   let requestError:DOMException|null=null
+   let requestError:unknown=null
    tx.oncomplete=()=>resolve(result as T)
    tx.onerror=()=>reject(requestError??tx.error??new Error('डेटाबेस ट्रांजैक्शन विफल हुआ।'))
    tx.onabort=()=>reject(requestError??tx.error??new Error('डेटाबेस ट्रांजैक्शन रद्द हुआ; बदलाव सेव नहीं हुए।'))

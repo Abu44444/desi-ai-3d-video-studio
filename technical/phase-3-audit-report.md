@@ -2,7 +2,7 @@
 
 **Project:** Desi AI 3D Video Studio  
 **Branch:** `phase-3/mvp-app-shell`  
-**Verified code commit:** `ad0ae79b8473f08b9812f92a321188108d7a3b82`  
+**Verified code commit:** `c88028d327d8fddd120e9ed718686ae4dc4299dc`  
 **Main commit incorporated:** `8f8143220c764582c8070c098a51b09cfb90c1b4`  
 **Status:** AUTOMATED CHECKS PASS — PHYSICAL DEVICE ACCEPTANCE STILL INCOMPLETE
 
@@ -43,7 +43,7 @@ ZIP Production Package import now validates the complete project/story/plan/asse
 
 ## 4. IndexedDB transaction completion
 
-Generic IndexedDB operations now resolve only when the complete transaction fires `complete`. Request success alone is no longer reported as a successful save. Transaction error/abort rejects the operation. The multi-store clip-upload operation continues to save the asset and production-plan metadata atomically.
+Generic IndexedDB operations now resolve only when the complete transaction fires `complete`. Request success alone is no longer reported as a successful save. Transaction error/abort rejects the operation. The multi-store clip-upload operation continues to save the asset and production-plan metadata atomically. The last opened Story ID and Production project selection are now restored after refresh; the corresponding saved Story form and Production Plan are rehydrated from IndexedDB. QC and package-project selections are also retained. Hydration runs once per selection so an unrelated list refresh does not overwrite active unsaved edits.
 
 New automated coverage includes malformed nested backup records, duplicate IDs, orphaned links, malformed clip and asset data, malformed ZIP manifests, protection of an existing global character reference, successful valid backup import, and abort-after-request-success behavior, duplicate clip-to-part mappings, and duplicate production plans for one project.
 

@@ -16,7 +16,7 @@ const plan: ProductionPlan = {
   clips: [{ id: 'clip-1', partId: 'part-1', sequenceNumber: 1, durationSeconds: 8, status: 'generated', toolName: 'Manual tool', sourceFileName: 'clip.mp4', startFrameRef: 'start', endFrameRef: 'end', notes: '' }],
 }
 const completeContext: AutomationContext = {
-  story, plan, promptsByPart: { 'part-1': 'prompt' }, importedAssetIdsByPart: { 'part-1': 'asset-1' },
+  story, plan, promptsByPart: { 'part-1': 'prompt' }, promptApprovedByPart: { 'part-1': true }, importedAssetIdsByPart: { 'part-1': 'asset-1' },
   qcChecks: Object.fromEntries(QC_ITEMS.map(item => [item.id, true])),
   audioReviewed: true, assemblyReviewed: true, finalExportAssetId: 'final.mp4',
   finalDurationSeconds: 48, finalAspectRatio: '9:16', finalResolution: '1080x1920', finalNoBgmConfirmed: true,
@@ -36,6 +36,25 @@ describe('automation workflow engine', () => {
     expect(run.status).not.toBe('complete')
     expect(run.stages.story.status).toBe('ready')
     expect(run.stages.clip_generation.status).toBe('blocked')
+  })
+  it('does not complete the prompt stage until each part is explicitly reviewed', () => {
+    const context = { ...completeContext, promptApprovedByPart: {} }
+    const run = evaluateAutomation(createAutomationRun('project-1', 'story-1', 'run-1'), context)
+    expect(run.stages.prompts.status).toBe('ready')
+    expect(run.stages.clip_generation.status).toBe('blocked')
+    expect(run.status).not.toBe('complete')
+  })
+  it('keeps audio blocked until clips are imported and continuity QC passes', () => {
+    const context = { ...completeContext, importedAssetIdsByPart: {} }
+    const run = evaluateAutomation(createAutomationRun('project-1', 'story-1', 'run-1'), context)
+    expect(run.stages.continuity.status).toBe('blocked')
+    expect(run.stages.audio.status).toBe('blocked')
+  })
+  it('does not accept an asset reference when the clip source filename is missing', () => {
+    const context = { ...completeContext, plan: { ...plan, clips: [{ ...plan.clips[0], sourceFileName: '' }] } }
+    const run = evaluateAutomation(createAutomationRun('project-1', 'story-1', 'run-1'), context)
+    expect(run.stages.clip_generation.status).toBe('ready')
+    expect(run.stages.continuity.status).toBe('blocked')
   })
   it('completes only when every pipeline gate has evidence', () => {
     const run = evaluateAutomation(createAutomationRun('project-1', 'story-1', 'run-1'), completeContext)

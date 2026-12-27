@@ -1,0 +1,52 @@
+import { createScene, type StoryScene } from './storyboard'
+
+export type DraftCharacter = {
+  id: string
+  name: string
+  role: string
+  appearance: string
+  voice: string
+  referenceStatus: 'locked-approved' | 'needs-review'
+  approved: boolean
+}
+
+export type IdeaStoryDraft = {
+  title: string
+  logline: string
+  hook: string
+  synopsis: string
+  script: string
+  punchline: string
+  scenes: StoryScene[]
+  characters: DraftCharacter[]
+}
+
+/**
+ * Offline starter-draft builder. It deliberately does not claim to call an AI model.
+ * A provider adapter can replace this function when a user-approved provider is configured.
+ */
+export function createIdeaStoryDraft(idea: string, projectTitle = 'Desi Comedy Series'): IdeaStoryDraft {
+  const cleanIdea = idea.trim().replace(/\s+/g, ' ')
+  if (cleanIdea.length < 8) throw new Error('कृपया कम-से-कम 8 अक्षरों में कहानी का आइडिया लिखें।')
+  const shortIdea = cleanIdea.length > 180 ? cleanIdea.slice(0, 177).trimEnd() + '…' : cleanIdea
+  const title = cleanIdea.length <= 48 ? cleanIdea : cleanIdea.slice(0, 45).trimEnd() + '…'
+  const scenes = [
+    { ...createScene(1), title: 'मज़ेदार शुरुआत', location: 'शहरी कानपुर का मोहल्ला', camera: 'मीडियम शॉट, हल्का पुश-इन', action: 'मुख्य किरदार रोज़मर्रा की स्थिति में दिखाई देता है और आइडिया से जुड़ी परेशानी सामने आती है।', dialogue: 'गट्टू चाचा: अरे भइया, ई मामला तो कुछ अलगै लग रहा है!', sfx: 'हल्का मोहल्ला ambience; कोई background music नहीं।', startFrame: 'मुख्य किरदार अपने तय costume और approved character reference के साथ फ्रेम में।', endFrame: 'किरदार समस्या पर प्रतिक्रिया देता है; अगला दृश्य उसी दिशा और costume से शुरू हो।', continuityNotes: 'गट्टू चाचा CH-001 की locked character sheet, चेहरा, कपड़े और proportions न बदलें।' },
+    { ...createScene(2), title: 'समस्या बढ़ती है', location: 'वही मोहल्ला / संबंधित जगह', camera: 'ओवर-द-शोल्डर से मीडियम टू-शॉट', action: 'दूसरा किरदार समस्या को और उलझा देता है। मुख्य किरदार ध्यान से सुनकर तिकड़म सोचता है।', dialogue: 'पड़ोसी: चाचा, अब इसका का जुगाड़ निकलेगा?\nगट्टू चाचा: जुगाड़ तो है, बस दिमाग लगाना पड़ेगा!', sfx: 'कदमों और आसपास की हल्की आवाज़ें।', startFrame: 'पिछले दृश्य के end frame से matching pose और screen direction।', endFrame: 'मुख्य किरदार अपनी तरकीब बताने के लिए तैयार।', continuityNotes: 'एक ही समय, लोकेशन और props; बिना कारण costume या camera axis न बदलें।' },
+    { ...createScene(3), title: 'चाचा की तिकड़म', location: 'वही जगह', camera: 'क्लोज़-अप, फिर reaction shot', action: 'मुख्य किरदार अपनी अनोखी तरकीब आज़माता है; बाकी किरदारों की स्वाभाविक प्रतिक्रिया दिखती है।', dialogue: 'गट्टू चाचा: अरे, अक्ल लगाओ भइया… हर बात का सीधा रास्ता थोड़े होता है!', sfx: 'हल्का prop movement और reaction ambience।', startFrame: 'मुख्य किरदार की योजना शुरू होने से ठीक पहले।', endFrame: 'तरकीब का नतीजा सामने आने वाला है।', continuityNotes: 'एक्शन सरल रखें; हाथों में props और उनकी position shot-to-shot consistent हों।' },
+    { ...createScene(4), title: 'आखिरी पंच', location: 'वही जगह', camera: 'रिएक्शन क्लोज़-अप, स्थिर अंतिम फ्रेम', action: 'तरकीब का मज़ेदार नतीजा सामने आता है और मुख्य किरदार punchline देकर scene खत्म करता है।', dialogue: 'गट्टू चाचा: न बंदूक, न तलवार… गट्टू चाचा का दिमाग ही है हथियार!', sfx: 'छोटी comic reaction sound; कोई BGM नहीं।', startFrame: 'पिछले दृश्य की action continuity बनी रहे।', endFrame: 'मुख्य किरदार का साफ़ reaction pose; अगले episode के लिए छोटा hold।', continuityNotes: 'पंचलाइन के बाद अनावश्यक नया action न जोड़ें; final pose और audio साफ़ रखें।' },
+  ]
+  return {
+    title: title || 'नई कहानी',
+    logline: shortIdea,
+    hook: 'अरे भइया! आज मोहल्ले में ऐसा क्या हुआ कि सबकी बोलती बंद हो गई?',
+    synopsis: `कहानी का मूल आइडिया: ${shortIdea}\n\nशुरुआत: मोहल्ले में एक रोज़मर्रा की परेशानी सामने आती है।\nमध्य: पड़ोसी की बात से मामला और उलझता है।\nमोड़: गट्टू चाचा अपनी अलग तिकड़म लगाते हैं।\nअंत: उसी तिकड़म से मज़ेदार नतीजा और punchline निकलती है।\n\nप्रोजेक्ट: ${projectTitle}`,
+    script: `दृश्य 1 — शुरुआत\n[मोहल्ले का माहौल। गट्टू चाचा स्थिति देखते हैं।]\nगट्टू चाचा: अरे भइया, ई मामला तो कुछ अलगै लग रहा है!\n\nदृश्य 2 — समस्या\nपड़ोसी: चाचा, अब इसका का जुगाड़ निकलेगा?\nगट्टू चाचा: जुगाड़ तो है, बस दिमाग लगाना पड़ेगा!\n\nदृश्य 3 — तिकड़म\n[चाचा अपनी तरकीब आज़माते हैं।]\nगट्टू चाचा: अरे, अक्ल लगाओ भइया… हर बात का सीधा रास्ता थोड़े होता है!\n\nदृश्य 4 — पंचलाइन\n[मज़ेदार नतीजा सामने आता है।]\nगट्टू चाचा: न बंदूक, न तलवार… गट्टू चाचा का दिमाग ही है हथियार!`,
+    punchline: 'न बंदूक, न तलवार… गट्टू चाचा का दिमाग ही है हथियार!',
+    scenes,
+    characters: [
+      { id: 'CH-001', name: 'गट्टू चाचा', role: 'मुख्य किरदार', appearance: 'Approved locked character sheet CH-001: काले-सफेद लहराते बाल, सफेद दाढ़ी और घुमावदार मूँछ, सरसों रंग का कुर्ता, सफेद धोती, सफेद गमछा, भूरे जूते।', voice: 'शहरी कानपुरिया हिंदी; तेज़, चतुर, स्वाभाविक; बिना ज़बरदस्ती slang या लगातार चिल्लाहट।', referenceStatus: 'locked-approved', approved: true },
+      { id: 'SUP-001', name: 'पड़ोसी', role: 'सहायक किरदार', appearance: 'उम्र और पहनावा कहानी के अनुसार तय करें; मुख्य किरदार से अलग silhouette और रंग रखें।', voice: 'स्वाभाविक शहरी हिंदी; गट्टू चाचा से अलग आवाज़ और बोलने की गति।', referenceStatus: 'needs-review', approved: false },
+    ],
+  }
+}

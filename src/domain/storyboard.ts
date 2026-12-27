@@ -14,7 +14,7 @@ export type StoryScene = {
   continuityNotes: string
 }
 
-export type StoryDocument = {
+export type StoryCharacter = { id: string; name: string; role: string; appearance: string; voice: string; referenceStatus: 'locked-approved' | 'needs-review'; approved: boolean }\n\nexport type StoryDocument = {\n  idea?: string\n  characters?: StoryCharacter[]\n  approvalStatus?: 'draft' | 'approved'
   id: string
   projectId: string
   title: string
@@ -36,8 +36,8 @@ export function createScene(sceneNumber: number): StoryScene {
   }
 }
 
-export function validateStory(story: Pick<StoryDocument, 'title' | 'projectId' | 'scenes' | 'parts'>) {
-  const errors: string[] = []
+export function validateStory(story: Pick<StoryDocument, 'title' | 'projectId' | 'scenes' | 'parts'> & Partial<Pick<StoryDocument, 'characters'>>) {
+  const errors: string[] = []\n  if (story.characters && story.characters.length > 20) errors.push('एक कहानी में अधिकतम 20 कैरेक्टर रखें।')\n  if (story.characters?.some(character => !character.id || !character.name.trim() || !character.role.trim() || !character.appearance.trim() || !character.voice.trim())) errors.push('हर कैरेक्टर का नाम, भूमिका, दिखावट और आवाज़ भरें।')
   if (!story.projectId) errors.push('कहानी को किसी सेव प्रोजेक्ट से जोड़ें।')
   if (!story.title.trim()) errors.push('कहानी का शीर्षक लिखें।')
   if (story.scenes.length > 30) errors.push('MVP में अधिकतम 30 दृश्य रखे जा सकते हैं।')

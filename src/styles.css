@@ -203,3 +203,9 @@ body{
     overflow-wrap:anywhere;
   }
 }
+
+.idea-first-panel{max-width:960px}
+.idea-first-panel .small-warning{line-height:1.6}
+.idea-first-panel .scene-editor{margin:12px 0}
+.idea-first-panel .button-row{align-items:center}
+.idea-first-panel .button-row .small-warning{margin:0}

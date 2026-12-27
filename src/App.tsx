@@ -7,6 +7,7 @@ import { QC_ITEMS, qcProgress } from './domain/continuityQc'
 import { createProductionPlan, validateProductionPlan, type ProductionClip, type ProductionPlan } from './domain/videoProduction'
 import { createAutomationRun, evaluateAutomation, WORKFLOW_STAGES, type AutomationRun, type AutomationContext } from './domain/automation'
 import './styles.css'
+import { findStoryToRestore } from './domain/storyEditor'
 
 type Section = 'overview' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'automation' | 'settings'
 const navigation: { id: Section; label: string; symbol: string }[] = [
@@ -67,15 +68,13 @@ function App() {
   useEffect(() => { try { if (qcProjectId) localStorage.setItem('desi-studio:last-qc-project', qcProjectId); else localStorage.removeItem('desi-studio:last-qc-project') } catch { /* QC selection restoration is optional. */ } }, [qcProjectId])
   useEffect(() => { try { if (packageProjectId) localStorage.setItem('desi-studio:last-package-project', packageProjectId); else localStorage.removeItem('desi-studio:last-package-project') } catch { /* Package selection restoration is optional. */ } }, [packageProjectId])
   useEffect(() => {
-    if (section !== 'stories' || !storyId || storyHydrated.current) return
-    const savedStory = stories.find(story => story.id === storyId)
-    if (savedStory) {
-      setStoryTitle(savedStory.title); setStoryProjectId(savedStory.projectId); setLogline(savedStory.logline); setHook(savedStory.hook)
-      setSynopsis(savedStory.synopsis); setScript(savedStory.script); setPunchline(savedStory.punchline); setScenes(savedStory.scenes)
-      storyHydrated.current = true
-    } else if (stories.length) {
-      setStoryId(null)
-    }
+    if (section !== 'stories' || storyHydrated.current) return
+    const savedStory = findStoryToRestore(stories, storyId)
+    if (!savedStory) return
+    setStoryTitle(savedStory.title); setStoryProjectId(savedStory.projectId); setLogline(savedStory.logline); setHook(savedStory.hook)
+    setSynopsis(savedStory.synopsis); setScript(savedStory.script); setPunchline(savedStory.punchline); setScenes(savedStory.scenes)
+    if (storyId !== savedStory.id) setStoryId(savedStory.id)
+    storyHydrated.current = true
   }, [section, stories, storyId])
   useEffect(() => {
     if (!productionProjectId) { productionHydratedProjectId.current = null; setActivePlan(null); return }
@@ -88,11 +87,11 @@ function App() {
   }, [section, productionProjectId, projects, productionPlans])
   const validation = useMemo(() => validateProductionParts(parts), [parts])
 
-  function blankStory() { storyHydrated.current = false; setStoryId(null); setStoryTitle(''); setStoryProjectId(selected ?? projects[0]?.id ?? ''); setLogline(''); setHook(''); setSynopsis(''); setScript(''); setPunchline(''); setScenes([createScene(1)]); setSection('stories') }
+  function blankStory() { storyHydrated.current = true; setStoryId(null); setStoryTitle(''); setStoryProjectId(selected ?? projects[0]?.id ?? ''); setLogline(''); setHook(''); setSynopsis(''); setScript(''); setPunchline(''); setScenes([createScene(1)]); setSection('stories') }
   function editStory(story: StoryDocument) { storyHydrated.current = true; setStoryId(story.id); setStoryTitle(story.title); setStoryProjectId(story.projectId); setLogline(story.logline); setHook(story.hook); setSynopsis(story.synopsis); setScript(story.script); setPunchline(story.punchline); setScenes(story.scenes); setSection('stories') }
   async function handleStorySave() {
     const draft: StoryDocument = { id: storyId ?? newId(), projectId: storyProjectId, title: storyTitle.trim(), logline, hook, synopsis, script, punchline, aspectRatio: '9:16', parts: projects.find(project => project.id === storyProjectId)?.parts ?? [], scenes, updatedAt: new Date().toISOString() }
-    const check = validateStory(draft); if (!check.valid) { setMessage(check.errors.join(' ')); return }
+    const check = validateStory(draft); if (!projects.some(project => project.id === storyProjectId)) { setMessage('कहानी को किसी मौजूदा सेव प्रोजेक्ट से जोड़ें।'); return } if (!check.valid) { setMessage(check.errors.join(' ')); return }
     try { await saveStory(draft); await refresh(); setStoryId(draft.id); setMessage('कहानी, स्क्रिप्ट और स्टोरीबोर्ड लोकल डिवाइस पर सेव हो गए।') } catch (error) { setMessage(error instanceof Error ? error.message : 'कहानी सेव नहीं हुई।') }
   }
   function updateScene(id: string, key: keyof StoryScene, value: string) { setScenes(current => current.map(scene => scene.id === id ? { ...scene, [key]: value } : scene)) }

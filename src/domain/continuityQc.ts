@@ -2,7 +2,7 @@ export const QC_ITEMS=[
 {id:'character',label:'कैरेक्टर का चेहरा, बाल, दाढ़ी, मूँछ, कपड़े और अनुपात approved reference से मेल खाते हैं।'},
 {id:'acting',label:'चेहरे के भाव, आँखों की दिशा, gestures और body acting स्वाभाविक तथा shot के अनुरूप हैं।'},
 {id:'anatomy',label:'हाथ, उँगलियाँ, चेहरे और शरीर की बनावट में विकृति या अनचाहे बदलाव नहीं हैं।'},
-{id:'motion',label:'चलना, gestures, वस्तुओं का संपर्क और motion physics सहज हैं; अनचाहा jitter नहीं है。'},
+{id:'motion',label:'चलना, gestures, वस्तुओं का संपर्क और motion physics सहज हैं; अनचाहा jitter नहीं है।'},
 {id:'temporal',label:'लगातार frames में flicker, face drift, costume drift या अचानक shape बदलना नहीं है।'},
 {id:'render',label:'बाल, दाढ़ी, त्वचा, कपड़े और surfaces में साफ़ detail तथा coherent materials हैं।'},
 {id:'lighting',label:'Lighting, shadows, exposure, colour contrast और depth of field shot के अनुरूप हैं।'},

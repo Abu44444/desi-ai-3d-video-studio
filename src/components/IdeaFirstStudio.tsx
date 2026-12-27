@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createIdeaStoryDraft, type DraftCharacter } from '../domain/ideaFirstStory'
-import { createScene, validateStory, type StoryDocument, type StoryScene } from '../domain/storyboard'
+import { validateStory, type StoryDocument, type StoryScene } from '../domain/storyboard'
 import { saveStory, type StudioProject } from '../domain/storage'
 
 type Props = { projects: StudioProject[]; onSaved: () => Promise<void> }

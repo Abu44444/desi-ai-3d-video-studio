@@ -8,6 +8,7 @@ import { createProductionPlan, validateProductionPlan, type ProductionClip, type
 import { createAutomationRun, evaluateAutomation, WORKFLOW_STAGES, type AutomationRun, type AutomationContext } from './domain/automation'
 import './styles.css'
 import { findStoryToRestore } from './domain/storyEditor'
+import { applyStudioLanguage, type StudioLanguage } from './domain/i18n'
 
 type Section = 'overview' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'automation' | 'settings'
 const navigation: { id: Section; label: string; symbol: string }[] = [
@@ -19,6 +20,13 @@ const statusLabels = { planning: 'योजना', production: 'प्रोड
 const newId = () => crypto.randomUUID()
 
 function App() {
+  const [language, setLanguage] = useState<StudioLanguage>(() => {
+    try { return localStorage.getItem('desi-studio:language') === 'en' ? 'en' : 'hi' } catch { return 'hi' }
+  })
+  useEffect(() => {
+    try { localStorage.setItem('desi-studio:language', language) } catch { /* Language preference is optional. */ }
+    return applyStudioLanguage(language)
+  }, [language])
   const [section, setSection] = useState<Section>(() => { try { const saved = localStorage.getItem('desi-studio:last-section'); return navigation.some(item => item.id === saved) ? saved as Section : 'overview' } catch { return 'overview' } })
   const [projects, setProjects] = useState<StudioProject[]>([])
   const [stories, setStories] = useState<StoryDocument[]>([])
@@ -221,7 +229,7 @@ function App() {
       <nav aria-label="मुख्य नेविगेशन">{navigation.map(item => <button className={section===item.id?'nav-item active':'nav-item'} key={item.id} onClick={()=>setSection(item.id)} type="button"><span className="nav-symbol" aria-hidden="true">{item.symbol}</span>{item.label}</button>)}</nav>
       <div className="sidebar-note"><span className="status-dot"/> लोकल-फर्स्ट स्टूडियो<small>डेटा इसी ब्राउज़र में सेव होता है</small></div>
     </aside>
-    <main className="main-area"><header className="topbar"><div><p className="eyebrow">DESI AI 3D VIDEO STUDIO</p><h1>{navigation.find(item=>item.id===section)?.label}</h1></div><span className="phase-chip">MVP · LOCAL</span></header>
+    <main className="main-area"><header className="topbar"><div><p className="eyebrow">DESI AI 3D VIDEO STUDIO</p><h1>{navigation.find(item=>item.id===section)?.label}</h1></div><div className="topbar-actions"><label className="language-switch">भाषा / Language<select aria-label="भाषा चुनें / Choose language" value={language} onChange={e=>setLanguage(e.target.value as StudioLanguage)}><option value="hi">हिंदी</option><option value="en">English</option></select></label><span className="phase-chip">MVP · LOCAL</span></div></header>
       {message && <div className="toast" role="status">{message}<button onClick={()=>setMessage('')} aria-label="बंद करें">×</button></div>}
       {section==='overview' && <><section className="welcome-panel"><div><span className="kicker">आपका क्रिएटिव कंट्रोल रूम</span><h2>गट्टू चाचा की अगली कहानी शुरू करें।</h2><p>प्रोजेक्ट बनाएँ, पार्ट की अवधि तय करें और अपने काम का बैकअप रखें।</p><button className="primary-button" onClick={blankProject} type="button">नया प्रोजेक्ट बनाएँ →</button></div><div className="mascot-card"><span className="mascot-eyebrow">OFFICIAL CHARACTER</span>{characterImage?<img className="mascot-photo" src={characterImage} alt="गट्टू चाचा की सेव की गई कैरेक्टर शीट"/>:<div className="mascot-face">☺</div>}<strong>गट्टू चाचा</strong><small>CH-001 · Character locked</small></div></section>
         <section className="section-heading"><div><p className="eyebrow">WORKSPACE</p><h2>आपके प्रोजेक्ट</h2></div><button className="text-button" onClick={()=>setSection('projects')}>सभी देखें</button></section>

@@ -35,6 +35,7 @@ export type AutomationRun = {
   stages: Record<WorkflowStage, StageRecord>
   attempts: GenerationAttempt[]
   finalExportAssetId?: string
+  promptApprovals?: Record<string, boolean>
   manualChecks?: { audioReviewed: boolean; assemblyReviewed: boolean; finalNoBgmConfirmed: boolean; finalDurationSeconds: number; finalAspectRatio: string; finalResolution: string }
   updatedAt: string
 }
@@ -42,6 +43,7 @@ export type AutomationContext = {
   story?: StoryDocument
   plan?: ProductionPlan
   promptsByPart?: Record<string, string>
+  promptApprovedByPart?: Record<string, boolean>
   importedAssetIdsByPart?: Record<string, string>
   qcChecks?: Record<string, boolean>
   audioReviewed?: boolean
@@ -76,14 +78,15 @@ export function evaluateAutomation(run: AutomationRun, context: AutomationContex
   const storyboardOk = Boolean(storyOk && story && story.scenes.length > 0 && story.scenes.every(scene => scene.title.trim() && scene.action.trim()))
   set('storyboard', storyboardOk ? 'complete' : (storyOk ? 'ready' : 'blocked'), storyboardOk ? [`${story!.scenes.length} storyboard scenes checked`] : [])
   const plan = context.plan
-  const planOk = Boolean(plan && plan.projectId === run.projectId && plan.clips.length > 0 && plan.clips.every(clip => Boolean(context.promptsByPart?.[clip.partId]?.trim())))
+  const planOk = Boolean(plan && plan.projectId === run.projectId && plan.clips.length > 0 && plan.clips.every(clip => Boolean(context.promptsByPart?.[clip.partId]?.trim()) && context.promptApprovedByPart?.[clip.partId] === true))
   set('prompts', planOk ? 'complete' : (storyboardOk ? 'ready' : 'blocked'), planOk ? ['A non-empty prompt is recorded for every production part'] : [])
-  const clipsOk = Boolean(planOk && plan && plan.clips.every(clip => Boolean(context.importedAssetIdsByPart?.[clip.partId])))
+  const clipsOk = Boolean(planOk && plan && plan.clips.every(clip => Boolean(clip.sourceFileName.trim()) && Boolean(context.importedAssetIdsByPart?.[clip.partId])))
   set('clip_generation', clipsOk ? 'complete' : (planOk ? 'ready' : 'blocked'), clipsOk ? ['An imported output asset is recorded for every production part'] : [])
   const qcOk = QC_ITEMS.every(item => context.qcChecks?.[item.id] === true)
-  set('continuity', clipsOk ? (qcOk ? 'complete' : 'ready') : 'blocked', qcOk ? ['All continuity and quality checklist items passed'] : [])
-  const audioOk = Boolean(context.audioReviewed && context.finalNoBgmConfirmed)
-  set('audio', qcOk ? (audioOk ? 'complete' : 'ready') : 'blocked', audioOk ? ['Audio reviewed; no-background-music rule confirmed'] : [])
+  const continuityOk = clipsOk && qcOk
+  set('continuity', clipsOk ? (qcOk ? 'complete' : 'ready') : 'blocked', continuityOk ? ['All continuity and quality checklist items passed'] : [])
+  const audioOk = Boolean(continuityOk && context.audioReviewed && context.finalNoBgmConfirmed)
+  set('audio', continuityOk ? (audioOk ? 'complete' : 'ready') : 'blocked', audioOk ? ['Audio reviewed; no-background-music rule confirmed'] : [])
   const assemblyOk = Boolean(audioOk && context.assemblyReviewed)
   set('assembly', assemblyOk ? 'complete' : (audioOk ? 'ready' : 'blocked'), assemblyOk ? ['Assembly review recorded'] : [])
   const duration = context.finalDurationSeconds ?? 0

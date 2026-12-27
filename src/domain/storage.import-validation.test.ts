@@ -109,12 +109,24 @@ describe('automation run backup persistence', () => {
   it('exports and restores a linked automation run in backup v5', async () => {
     const data = makeBackup()
     const run = createAutomationRun(data.projects[0].id, data.stories[0].id, 'run-id')
+    run.promptApprovals = { [data.productionPlans[0].clips[0].partId]: true }
     data.version = 5
     ;(data as typeof data & { automationRuns: ReturnType<typeof createAutomationRun>[] }).automationRuns = [run]
     await importBackup(asJsonFile(data))
-    expect((await listAutomationRuns()).find(item => item.id === run.id)?.storyId).toBe(data.stories[0].id)
+    const restored = (await listAutomationRuns()).find(item => item.id === run.id)
+    expect(restored?.storyId).toBe(data.stories[0].id)
+    expect(restored?.promptApprovals).toEqual(run.promptApprovals)
     await deleteProject(data.projects[0].id)
     expect((await listAutomationRuns()).some(item => item.id === run.id)).toBe(false)
+  })
+
+  it('rejects malformed per-part prompt review confirmations', async () => {
+    const data = makeBackup()
+    data.version = 5
+    const run = createAutomationRun(data.projects[0].id, data.stories[0].id, 'bad-prompt-review-run')
+    ;(run as unknown as { promptApprovals: Record<string, unknown> }).promptApprovals = { 'part-1': 'yes' }
+    ;(data as typeof data & { automationRuns: ReturnType<typeof createAutomationRun>[] }).automationRuns = [run]
+    await expect(importBackup(asJsonFile(data))).rejects.toThrow()
   })
 
   it('rejects automation runs linked to a missing story', async () => {

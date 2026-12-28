@@ -12,7 +12,7 @@ export type DraftCharacter = {
 
 export function nextCharacterId(characters: Pick<DraftCharacter, 'id'>[]): string {
   const highest = characters.reduce((max, character) => {
-    const match = /^CH-(\\d+)$/.exec(character.id)
+    const match = /^CH-(\d+)$/.exec(character.id)
     return match ? Math.max(max, Number(match[1])) : max
   }, 0)
   return 'CH-' + String(highest + 1).padStart(3, '0')

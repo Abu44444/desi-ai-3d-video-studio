@@ -14,8 +14,8 @@ export const LOCKED_GATTU_CHARACTER: DraftCharacter = {
   id: 'CH-001',
   name: 'गट्टू चाचा',
   role: 'मुख्य किरदार',
-  appearance: 'Official approved character sheet CH-001: dark wavy black-and-white hair, white beard and curled white moustache, mustard kurta, white dhoti, white shoulder scarf (gamcha), and brown traditional shoes. Do not redesign or alter proportions, face, costume, or silhouette.',
-  voice: 'Urban Kanpuriya Hindi; witty, sharp, and natural. No rural caricature, forced slang, or constant shouting.',
+  appearance: 'स्वीकृत locked character sheet CH-001: काले-सफेद लहराते बाल, सफेद दाढ़ी और घुमावदार मूँछ, सरसों रंग का कुर्ता, सफेद धोती, सफेद गमछा और भूरे जूते। चेहरा, proportions, costume या silhouette न बदलें।',
+  voice: 'शहरी कानपुरिया हिंदी; चतुर, तीखा और स्वाभाविक अंदाज़। देहाती caricature, ज़बरदस्ती slang या लगातार चिल्लाहट नहीं।',
   referenceStatus: 'locked-approved',
   approved: true,
 }

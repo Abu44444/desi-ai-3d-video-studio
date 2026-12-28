@@ -12,12 +12,13 @@ import { LOCKED_GATTU_CHARACTER, nextCharacterId, type DraftCharacter } from './
 import { applyStudioLanguage, type StudioLanguage } from './domain/i18n'
 import IdeaFirstStudio from './components/IdeaFirstStudio'
 import AIHub from './components/AIHub'
+import SkillStudio from './components/SkillStudio'
 
-type Section = 'overview' | 'idea' | 'ai' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'automation' | 'settings'
+type Section = 'overview' | 'idea' | 'ai' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'automation' | 'skills' | 'settings'
 const navigation: { id: Section; label: string; symbol: string }[] = [
   { id: 'overview', label: 'होम', symbol: '⌂' }, { id: 'idea', label: 'आइडिया', symbol: '✦' }, { id: 'ai', label: 'AI Hub', symbol: '✧' }, { id: 'projects', label: 'प्रोजेक्ट', symbol: '▣' },
   { id: 'stories', label: 'कहानी', symbol: '✎' }, { id: 'prompts', label: 'प्रॉम्प्ट', symbol: '⌘' }, { id: 'production', label: 'वीडियो', symbol: '▶' }, { id: 'characters', label: 'कैरेक्टर', symbol: '◉' }, { id: 'workflow', label: 'वर्कफ़्लो', symbol: '⇢' },
-  { id: 'automation', label: 'ऑटोमेशन', symbol: '⟳' }, { id: 'settings', label: 'सेटिंग', symbol: '⚙' },
+  { id: 'automation', label: 'ऑटोमेशन', symbol: '⟳' }, { id: 'skills', label: 'AI Skills', symbol: '✧' }, { id: 'settings', label: 'सेटिंग', symbol: '⚙' },
 ]
 const statusLabels = { planning: 'योजना', production: 'प्रोडक्शन', review: 'रिव्यू', complete: 'पूरा' } as const
 const newId = () => crypto.randomUUID()
@@ -264,6 +265,7 @@ function App() {
       {message && <div className="toast" role="status">{message}<button onClick={()=>setMessage('')} aria-label="बंद करें">×</button></div>}
       {section==='idea' && <IdeaFirstStudio projects={projects} onSaved={refresh}/>}
       {section==='ai' && <AIHub/>}
+      {section==='skills' && <SkillStudio/>}
       {section==='overview' && <><section className="welcome-panel"><div><span className="kicker">आपका क्रिएटिव कंट्रोल रूम</span><h2>गट्टू चाचा की अगली कहानी शुरू करें।</h2><p>प्रोजेक्ट बनाएँ, पार्ट की अवधि तय करें और अपने काम का बैकअप रखें।</p><button className="primary-button" onClick={blankProject} type="button">नया प्रोजेक्ट बनाएँ →</button></div><div className="mascot-card"><span className="mascot-eyebrow">OFFICIAL CHARACTER</span>{characterImage?<img className="mascot-photo" src={characterImage} alt="गट्टू चाचा की सेव की गई कैरेक्टर शीट"/>:<div className="mascot-face">☺</div>}<strong>गट्टू चाचा</strong><small>CH-001 · Character locked</small></div></section>
         <section className="section-heading"><div><p className="eyebrow">WORKSPACE</p><h2>आपके प्रोजेक्ट</h2></div><button className="text-button" onClick={()=>setSection('projects')}>सभी देखें</button></section>
         <div className="rule-grid"><RuleCard value={String(projects.length)} label="सेव प्रोजेक्ट"/><RuleCard value="45–60 sec" label="वीडियो अवधि"/><RuleCard value="≤ 6" label="प्रोडक्शन पार्ट"/><RuleCard value="9:16" label="वर्टिकल फ्रेम"/></div>

@@ -16,3 +16,11 @@ export const starterPrompts:PromptTemplate[]=[
  {id:'starter-video',title:'Short video clip',category:'video',body:'Generate one coherent vertical 9:16 clip. Follow the supplied duration, action, camera movement, character reference and start/end frame. Keep motion physically readable.',negative:'No extra characters, unintended cuts, text overlays, logos or background music.',tags:['video','9:16'],updatedAt:'2026-01-01T00:00:00.000Z'},
  {id:'starter-audio',title:'Dialogue and ambience',category:'audio',body:'Use only the supplied dialogue and natural ambience/SFX. Keep voice identity, delivery, loudness and acoustic space consistent across connected clips.',negative:'No background music, extra dialogue, voice change or unrelated sound effects.',tags:['audio','SFX'],updatedAt:'2026-01-01T00:00:00.000Z'},
 ]
+
+export function includeStarterPrompts(saved: PromptTemplate[]): PromptTemplate[] {
+ const starterIds = new Set(starterPrompts.map(prompt => prompt.id))
+ const savedById = new Map(saved.map(prompt => [prompt.id, prompt]))
+ const starters = starterPrompts.map(prompt => savedById.get(prompt.id) ?? prompt)
+ const custom = saved.filter(prompt => !starterIds.has(prompt.id))
+ return [...starters, ...custom].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
+}

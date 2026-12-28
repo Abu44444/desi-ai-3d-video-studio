@@ -126,6 +126,17 @@ function validProject(value:unknown):value is StudioProject{
 }
 function validStory(value:unknown):value is StoryDocument{
  if(!isRecord(value)||!validId(value.id)||!validId(value.projectId)||!validText(value.title,300)||!value.title.trim()||!validText(value.logline,5000)||!validText(value.hook,5000)||!validText(value.synopsis,20000)||!validText(value.script,50000)||!validText(value.punchline,5000)||value.aspectRatio!=='9:16'||!validTimestamp(value.updatedAt)||!validParts(value.parts,false)||!Array.isArray(value.scenes)||value.scenes.length>30)return false
+ if(value.idea!==undefined&&!validText(value.idea,5000))return false
+ if(value.approvalStatus!==undefined&&!['draft','approved'].includes(String(value.approvalStatus)))return false
+ if(value.characters!==undefined){
+  if(!Array.isArray(value.characters)||value.characters.length>20)return false
+  const characterIds=new Set<string>()
+  for(const character of value.characters){
+   if(!isRecord(character)||!validId(character.id)||!validText(character.name,200)||!character.name.trim()||!validText(character.role,500)||!character.role.trim()||!validText(character.appearance,5000)||!character.appearance.trim()||!validText(character.voice,3000)||!character.voice.trim()||!['locked-approved','needs-review'].includes(String(character.referenceStatus))||typeof character.approved!=='boolean'||characterIds.has(character.id))return false
+   if(character.referenceStatus==='locked-approved'&&character.approved!==true)return false
+   characterIds.add(character.id)
+  }
+ }
  const ids=new Set<string>(),numbers=new Set<number>()
  for(const scene of value.scenes){
   if(!isRecord(scene)||!validId(scene.id)||!Number.isInteger(scene.sceneNumber)||Number(scene.sceneNumber)<1||Number(scene.sceneNumber)>30)return false

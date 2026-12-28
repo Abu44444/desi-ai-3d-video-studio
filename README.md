@@ -80,7 +80,7 @@ Roadmap items are planned work, not claims of implemented functionality. A modul
 
 ## Foundation documentation
 
-- [Master Project Bible v1.4](project-bible/master-bible.md)
+- [Master Project Bible v1.5](project-bible/master-bible.md)
 - [Character Rules — CH-001](project-bible/character-rules.md)
 - [Mandatory Audio, Character & Background Continuity Rules](project-bible/continuity-rules.md)
 - [Storyboard & Shot-Planning Rules](project-bible/storyboard-rules.md)
@@ -94,7 +94,7 @@ Roadmap items are planned work, not claims of implemented functionality. A modul
 
 ## Phase 2 — Technical Architecture
 
-**Status:** <b>DESIGN PACKAGE COMPLETE — AWAITING USER SIGN-OFF.</b> This is a completed technical design package, not a working application. No integrations or device tests are claimed.
+**Status:** <b>APPROVED — DESIGN PACKAGE SIGNED OFF.</b> The user approved the proposed MVP stack on 2026-12-26. This is a completed technical design package, not a claim that every planned feature is implemented.
 
 - [Technical Architecture Overview](technical/architecture-overview.md)
 - [Core Data Model](technical/data-model.md)
@@ -107,7 +107,27 @@ Roadmap items are planned work, not claims of implemented functionality. A modul
 - [Phase 2 Implementation Readiness Backlog](technical/phase-2-implementation-backlog.md)
 - [Phase 2 Plan & Acceptance Gates](technical/phase-2-plan.md)
 
-The proposed direction is a mobile-first, modular, local-first Studio using React + TypeScript + Vite, IndexedDB/Dexie, portable JSON/ZIP backups, and manual import/export as the baseline. No AI provider is mandatory; tool selection remains user-controlled. The stack is a proposal pending your sign-off and Android device testing.
+The approved direction is a mobile-first, modular, local-first Studio using React + TypeScript + Vite, native browser IndexedDB, portable JSON/ZIP backups, and manual import/export as the baseline. Dexie is not currently installed or used. No AI provider is mandatory; tool selection remains user-controlled. Android device compatibility still requires testing.
+
+## Phase 3 — MVP Implementation
+
+**Audit report:** [Phase 3 Audit & Stabilization](technical/phase-3-audit-report.md)
+
+**Status:** IMPLEMENTED IN DRAFT PR — CI and device acceptance gates still required.
+
+- Responsive mobile-first app shell: Home, Projects, Stories, Prompt Library, Characters, Workflow, Video Production, and Settings.
+- Local IndexedDB persistence for projects, story/script/storyboards, prompts, QC records, production plans, and imported media assets.
+- Project validation: 45–60 seconds total, up to 6 parts, 1–10 whole seconds per part.
+- Story and storyboard editor with up to 30 scenes.
+- Prompt templates and manual continuity/QC checklist.
+- JSON backup v4 and project ZIP package v2, with preflight validation and transactional persistence for imports.
+- Project deletion removes dependent stories, production plans, and project-scoped media in one IndexedDB transaction.
+- Video Production timeline: up to 6 clips, per-clip status, selected tool/editor, video-file import (50 MB per clip), Start/End Frame references, and continuity notes.
+- Project ZIP packages include that project's linked media plus the global CH-001 character sheet.
+
+**Important limitations:** Video Production currently manages and orders clip assets; it is not a multi-track editor and does not render or encode a final MP4. Use an external editor for transitions, audio mixing, and final rendering. QC is manual; the app does not automatically inspect footage. Imported same-ID records are updated by design. ZIP supports uncompressed entries only and is limited to 100 MB.
+
+**Verified on code commit `ad0ae79b8473f08b9812f92a321188108d7a3b82`:** 32 automated tests across 7 files, TypeScript check, Vite production build, npm audit (0 vulnerabilities), and GitHub Pages preview deployment all passed. Physical Android acceptance and browser end-to-end / backup-restore round-trip tests remain pending. The PR remains draft and unmerged; do not treat this as a production release. See [the current Phase 3 audit report](technical/phase-3-audit-report.md).
 
 ## Canonical document
 

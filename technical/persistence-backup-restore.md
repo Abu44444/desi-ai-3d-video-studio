@@ -2,12 +2,12 @@
 
 **Document:** Persistence and Backup Contract  
 **Version:** 1.0  
-**Status:** PROPOSED — AWAITING USER SIGN-OFF  
+**Status:** MVP IMPLEMENTED — DEVICE ACCEPTANCE PENDING  
 **Related:** MVP Stack Decision; Core Data Model
 
 ## 1. PERSISTENCE APPROACH
 
-For the first MVP, use browser IndexedDB through Dexie for structured project metadata.
+The current MVP uses native browser IndexedDB (not Dexie) for projects, stories, prompts, QC records, production plans, and local asset blobs.
 
 Store records such as projects, episodes, characters, assets metadata, prompts, production parts, attempts, reviews, approvals, and export records in IndexedDB.
 
@@ -21,30 +21,23 @@ Do not assume that a browser database is permanent, synchronized, or backed up. 
 - If binary blobs are stored in IndexedDB for a tested workflow, enforce size limits and provide clear storage warnings.
 - A missing external media file must be marked MISSING or EXTERNAL_REFERENCE, not silently treated as available.
 
-## 3. BACKUP FORMAT
+## 3. IMPLEMENTED BACKUP FORMATS
 
-Use a portable ZIP archive with:
-- `manifest.json`: archive format version, creation time, app/schema version, included item counts, and media inclusion mode.
-- `project.json`: project metadata and related records in a versioned portable schema.
-- `media/`: optional included media files, preserving stable asset IDs through manifest mappings.
-- `checksums.json`: checksums for included files when supported.
+- JSON backup v4: projects, stories, prompt templates, manual QC records, production plans, and locally stored asset blobs encoded as byte arrays.
+- Project ZIP package v2: `manifest.json`, `README.txt`, and media files under `media/`. Includes the selected project, linked stories, its production plan, project-scoped video assets, and the global CH-001 character sheet.
+- ZIP reader supports uncompressed entries only, validates CRC and local/central filenames, rejects unsafe paths and duplicate paths, and enforces a 100 MB archive limit.
+- Individual ZIP media imports are limited to 50 MB.
 
-Also support a metadata-only JSON export for small, text-focused backups. A metadata-only export must clearly list media that was not included.
+## 4. IMPLEMENTED RESTORE BEHAVIOR
 
-## 4. RESTORE FLOW
+1. User selects a JSON or ZIP backup.
+2. App enforces file/archive size and format/version limits.
+3. App parses and preflight-validates required records, IDs, project links, asset paths, and available checksums.
+4. App rejects malformed or inconsistent data before writing.
+5. App writes all records for that import in one IndexedDB transaction.
+6. IndexedDB rolls back the transaction if a write fails; the app reports success or an error.
 
-1. User selects a backup file.
-2. App checks file type, archive structure, declared version, file count, and size limits.
-3. App validates JSON against the declared schema.
-4. App checks ID collisions and missing media references.
-5. App shows a restore preview and warnings before writing.
-6. App creates a safety snapshot of current local data where feasible.
-7. User confirms restore/merge behavior.
-8. App imports records and media in a controlled transaction/batched process.
-9. App verifies record counts and available checksums.
-10. App reports success, partial restore, or failure with actionable details.
-
-Never silently overwrite an existing project. Provide an explicit replace or merge choice after showing the affected project identity.
+Same-ID records are updated. The MVP does not yet provide an import conflict preview, automatic pre-import snapshot, or user-selectable merge/replace mode. Users should download a backup before importing.
 
 ## 5. BACKUP POLICY AND USER WARNINGS
 
@@ -55,14 +48,15 @@ Never silently overwrite an existing project. Provide an explicit replace or mer
 - Do not include credentials, tokens, or secrets in any archive.
 - A backup is only considered restore-tested after a successful test restore.
 
-## 6. ACCEPTANCE TESTS
+## 6. REMAINING ACCEPTANCE TESTS
 
-- Export metadata-only JSON and restore it.
-- Export ZIP with media and restore it.
-- Detect malformed JSON, malformed ZIP, unsupported schema versions, and missing media.
-- Detect duplicate IDs and prevent silent overwrite.
-- Verify checksums when present.
-- Confirm that an interrupted import does not leave the database in an inconsistent state.
-- Confirm that the user can see exactly which media is included or omitted.
+These workflows still require manual Android/browser acceptance; GitHub domain tests do not replace them.
+
+- Export and restore JSON v4 with stories, prompts, QC, production plans, and assets.
+- Export and restore ZIP v2 with video media and CH-001 reference.
+- Test malformed JSON, malformed ZIP, unsupported schema versions, missing media, and corrupted CRC values through the UI.
+- Confirm duplicate IDs and same-ID update behavior are clearly explained to the user before import.
+- Confirm an interrupted import does not leave the database in an inconsistent state.
+- Confirm the user can identify exactly which media is included or omitted.
 
 **END — PERSISTENCE, BACKUP & RESTORE SPECIFICATION v1.0**

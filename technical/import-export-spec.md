@@ -2,7 +2,7 @@
 
 **Document:** Import and Export Contract  
 **Version:** 1.0  
-**Status:** PROPOSED — AWAITING USER SIGN-OFF
+**Status:** MVP SUBSET IMPLEMENTED — SEE LIMITATIONS
 
 ## 1. GOAL
 
@@ -19,7 +19,7 @@ Make project records portable across devices and tools, with a manual-first file
 | MP3/WAV/M4A | Audio assets | Record/import as files; codec support must be tested |
 | TXT/Markdown | Prompts, scripts, notes | Required |
 
-Do not promise support for every codec, container variant, or maximum file size until tested on the target device/browser.
+The current ZIP implementation supports uncompressed entries only, has a 100 MB archive limit and a 50 MB per-asset import limit. Browser/device codec playback has not been verified.
 
 ## 3. EXPORT CONTENT
 
@@ -55,15 +55,13 @@ The user opens their chosen external tool, performs the work, downloads the outp
 
 The Studio must record the selected tool and attempt only when the user supplies or confirms that information. It must not claim that it submitted, monitored, or received a generation job when the workflow was manual.
 
-## 6. ACCEPTANCE TESTS
+## 6. REMAINING ACCEPTANCE TESTS
 
-- Round-trip export/import preserves stable IDs and relationships.
-- Metadata-only export clearly identifies omitted media.
-- ZIP export includes only user-selected media.
-- Malformed or suspicious archives are rejected safely.
-- Import preview lists conflicts before mutation.
-- Imported attempts retain prompt/tool provenance when supplied.
-- User can cancel before final import.
-- No import action silently overwrites existing approved assets.
+- Complete round-trip export/import tests in the actual Android browser.
+- Verify ZIP media and CH-001 character-sheet restoration on-device.
+- Add an import conflict preview and user-selectable merge/replace behavior in a future version.
+- Add a cancel-before-commit UI state; current imports commit after preflight validation when the user selects the file.
+- Same-ID records currently update existing records; this is documented behavior, not a no-overwrite guarantee.
+- Verify imported files, MIME types, playback behavior, and browser storage limits on the target device.
 
 **END — PROJECT IMPORT & EXPORT SPECIFICATION v1.0**

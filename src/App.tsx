@@ -22,7 +22,7 @@ const newId = () => crypto.randomUUID()
 
 function App() {
   const [language, setLanguage] = useState<StudioLanguage>(() => {
-    try { return localStorage.getItem('desi-studio:language') === 'en' ? 'en' : 'hi' } catch { return 'hi' }
+    try { return localStorage.getItem('desi-studio:language') === 'hi' ? 'hi' : 'en' } catch { return 'en' }
   })
   useEffect(() => {
     try { localStorage.setItem('desi-studio:language', language) } catch { /* Language preference is optional. */ }

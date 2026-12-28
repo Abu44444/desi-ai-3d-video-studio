@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { createIdeaStoryDraft, type DraftCharacter } from '../domain/ideaFirstStory'
+import { createIdeaStoryDraft, LOCKED_GATTU_CHARACTER, type DraftCharacter } from '../domain/ideaFirstStory'
 import { validateStory, type StoryDocument, type StoryScene } from '../domain/storyboard'
-import { saveStory, type StudioProject } from '../domain/storage'
+import { listStories, saveStory, type StudioProject } from '../domain/storage'
 
 type Props = { projects: StudioProject[]; onSaved: () => Promise<void> }
 const makeId = () => crypto.randomUUID()
@@ -31,25 +31,48 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
   useEffect(() => {
     if (restored.current || projects.length === 0) return
     restored.current = true
-    try {
-      const raw = localStorage.getItem(draftKey)
-      if (!raw) return
-      const saved = JSON.parse(raw) as Partial<StoryDocument> & { projectId?: string }
-      if (!saved.projectId || !projects.some(project => project.id === saved.projectId) || !saved.title || !Array.isArray(saved.scenes) || !Array.isArray(saved.characters)) return
-      setProjectId(saved.projectId)
-      setStoryId(saved.id ?? null)
-      setIdea(saved.idea ?? '')
-      setTitle(saved.title)
-      setLogline(saved.logline ?? '')
-      setHook(saved.hook ?? '')
-      setSynopsis(saved.synopsis ?? '')
-      setScript(saved.script ?? '')
-      setPunchline(saved.punchline ?? '')
-      setScenes(saved.scenes)
-      setCharacters(saved.characters as DraftCharacter[])
-      setApproved(saved.approvalStatus === 'approved')
-      setMessage('पिछला Idea draft वापस लोड हो गया है।')
-    } catch { /* Ignore an unreadable local draft; saved stories remain untouched. */ }
+    let cancelled = false
+
+    async function restoreDraft() {
+      let candidate: Partial<StoryDocument> & { projectId?: string } | null = null
+      try {
+        const raw = localStorage.getItem(draftKey)
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<StoryDocument> & { projectId?: string }
+          if (parsed.projectId && projects.some(project => project.id === parsed.projectId) && parsed.title && Array.isArray(parsed.scenes)) candidate = parsed
+        }
+      } catch { /* Fall back to IndexedDB below. */ }
+
+      if (!candidate) {
+        try {
+          const stored = await listStories()
+          candidate = stored
+            .filter(story => story.approvalStatus !== 'approved' && projects.some(project => project.id === story.projectId))
+            .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0] ?? null
+        } catch { /* Existing stories remain untouched if IndexedDB is unavailable. */ }
+      }
+      if (cancelled || !candidate?.projectId || !candidate.title || !Array.isArray(candidate.scenes)) return
+
+      const restoredCharacters = Array.isArray(candidate.characters)
+        ? candidate.characters.map(character => character.id === 'CH-001' ? { ...character, ...LOCKED_GATTU_CHARACTER } : character)
+        : []
+      setProjectId(candidate.projectId)
+      setStoryId(candidate.id ?? null)
+      setIdea(candidate.idea ?? '')
+      setTitle(candidate.title)
+      setLogline(candidate.logline ?? '')
+      setHook(candidate.hook ?? '')
+      setSynopsis(candidate.synopsis ?? '')
+      setScript(candidate.script ?? '')
+      setPunchline(candidate.punchline ?? '')
+      setScenes(candidate.scenes)
+      setCharacters(restoredCharacters)
+      setApproved(candidate.approvalStatus === 'approved')
+      setMessage('Previous draft restored from this browser.')
+    }
+
+    void restoreDraft()
+    return () => { cancelled = true }
   }, [projects])
 
   useEffect(() => {
@@ -88,6 +111,7 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
   }
 
   function updateCharacter(id: string, key: keyof DraftCharacter, value: string | boolean) {
+    if (id === 'CH-001') return
     setCharacters(rows => rows.map(item => item.id === id ? { ...item, [key]: value } as DraftCharacter : item))
     setApproved(false)
   }
@@ -138,9 +162,9 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
           <div className="scene-heading"><strong>{character.name} · {character.id}</strong><span className="muted-label">{character.referenceStatus === 'locked-approved' ? 'LOCKED REFERENCE' : character.approved ? 'APPROVED' : 'REVIEW REQUIRED'}</span></div>
           <label>नाम<input value={character.name} disabled={character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'name',event.target.value)}/></label>
           <label>कहानी में भूमिका<input value={character.role} onChange={event => updateCharacter(character.id,'role',event.target.value)}/></label>
-          <label>दिखावट / कैरेक्टर शीट निर्देश<textarea rows={3} value={character.appearance} disabled={character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'appearance',event.target.value)}/></label>
+          <label>दिखावट / कैरेक्टर शीट निर्देश<textarea rows={3} value={character.appearance} disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'appearance',event.target.value)}/></label>
           <label>आवाज़ और बोलने का अंदाज़<textarea rows={2} value={character.voice} onChange={event => updateCharacter(character.id,'voice',event.target.value)}/></label>
-          {character.referenceStatus === 'locked-approved' ? <p className="validation-ok">मौजूदा approved CH-001 reference सुरक्षित है; इसे बदला नहीं जाएगा।</p> : <label className="qc-item"><input type="checkbox" checked={character.approved} onChange={event => updateCharacter(character.id,'approved',event.target.checked)}/>इस कैरेक्टर की जानकारी approve है</label>}
+          {character.id === 'CH-001' || character.referenceStatus === 'locked-approved' ? <p className="validation-ok">Official CH-001 character sheet, appearance, role, and voice are locked. Only story context may refer to this character.</p> : <label className="qc-item"><input type="checkbox" checked={character.approved} onChange={event => updateCharacter(character.id,'approved',event.target.checked)}/>इस कैरेक्टर की जानकारी approve है</label>}
         </article>)}
         <div className="section-heading"><h3>दृश्य का सार</h3></div>
         {scenes.map(scene => <article className="scene-editor" key={scene.id}>

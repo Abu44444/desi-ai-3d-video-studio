@@ -8,6 +8,9 @@ export type DraftCharacter = {
   voice: string
   referenceStatus: 'locked-approved' | 'needs-review'
   approved: boolean
+  referencePhotoAssetId?: string
+  characterSheetAssetId?: string
+  characterSheetPrompt?: string
 }
 
 export function nextCharacterId(characters: Pick<DraftCharacter, 'id'>[]): string {
@@ -67,4 +70,23 @@ export function createIdeaStoryDraft(idea: string, projectTitle = 'Desi Comedy S
       { id: 'CH-002', name: 'पड़ोसी', role: 'सहायक किरदार', appearance: 'उम्र और पहनावा कहानी के अनुसार तय करें; मुख्य किरदार से अलग silhouette और रंग रखें।', voice: 'स्वाभाविक शहरी हिंदी; गट्टू चाचा से अलग आवाज़ और बोलने की गति।', referenceStatus: 'needs-review', approved: false },
     ],
   }
+}
+
+
+export function buildCharacterSheetPrompt(character: Pick<DraftCharacter, 'name' | 'role' | 'appearance' | 'voice'>): string {
+  return [
+    'Create ONE single horizontal 4-panel character reference sheet on a uniform light-grey background.',
+    'Use the uploaded reference photo as the primary identity source. Preserve the same recognizable face, age presentation, hair, skin appearance, body proportions and distinctive visible features. Do not invent or infer identity details.',
+    'All four panels must show the exact same character with identical clothing, colors, accessories, hairstyle and proportions:',
+    'PANEL 1 — FRONT: full-body, standing neutral pose, facing camera.',
+    'PANEL 2 — BACK: full-body rear view, neutral standing pose.',
+    'PANEL 3 — SIDE: full-body clean side profile, neutral standing pose.',
+    'PANEL 4 — FACE CLOSE-UP: clear, sharp head-and-shoulders close-up with facial features in focus.',
+    'Keep all four views evenly spaced, fully inside their panels, with consistent scale where applicable. Studio-neutral lighting, clean professional character-design reference, no dramatic perspective, no extra characters, no props unless visible in the reference.',
+    'Do not place text, labels, logos, watermarks, borders or decorative graphics inside the image. Keep the background light grey in every panel.',
+    'Character name: ' + character.name,
+    'Story role: ' + character.role,
+    'Appearance and clothing notes: ' + character.appearance,
+    'Voice note for context only (do not render text): ' + character.voice,
+  ].join('\\n')
 }

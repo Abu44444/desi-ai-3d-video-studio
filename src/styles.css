@@ -203,3 +203,33 @@ body{
     overflow-wrap:anywhere;
   }
 }
+
+
+/* Conversational command center — compact and mobile-first */
+.command-center{
+  display:grid;
+  gap:8px;
+  margin:0 0 18px;
+  padding:13px 15px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:linear-gradient(145deg,#21192b,#1a1422);
+}
+.command-center>label{font-size:12px;font-weight:700;color:var(--accent)}
+.command-input-row{display:flex;gap:8px;align-items:stretch;min-width:0}
+.command-input-row input{
+  flex:1 1 auto;
+  width:100%;
+  min-width:0;
+  padding:11px 12px;
+  border:1px solid #574365;
+  border-radius:8px;
+  background:#120d19;
+  color:#f7f1fb;
+}
+.command-input-row button{flex:0 0 auto}
+.command-center p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:420px){
+  .command-input-row{flex-wrap:wrap}
+  .command-input-row button{width:100%}
+}

@@ -10,6 +10,16 @@ export type DraftCharacter = {
   approved: boolean
 }
 
+export const LOCKED_GATTU_CHARACTER: DraftCharacter = {
+  id: 'CH-001',
+  name: 'गट्टू चाचा',
+  role: 'मुख्य किरदार',
+  appearance: 'Official approved character sheet CH-001: dark wavy black-and-white hair, white beard and curled white moustache, mustard kurta, white dhoti, white shoulder scarf (gamcha), and brown traditional shoes. Do not redesign or alter proportions, face, costume, or silhouette.',
+  voice: 'Urban Kanpuriya Hindi; witty, sharp, and natural. No rural caricature, forced slang, or constant shouting.',
+  referenceStatus: 'locked-approved',
+  approved: true,
+}
+
 export type IdeaStoryDraft = {
   title: string
   logline: string
@@ -45,7 +55,7 @@ export function createIdeaStoryDraft(idea: string, projectTitle = 'Desi Comedy S
     punchline: 'न बंदूक, न तलवार… गट्टू चाचा का दिमाग ही है हथियार!',
     scenes,
     characters: [
-      { id: 'CH-001', name: 'गट्टू चाचा', role: 'मुख्य किरदार', appearance: 'Approved locked character sheet CH-001: काले-सफेद लहराते बाल, सफेद दाढ़ी और घुमावदार मूँछ, सरसों रंग का कुर्ता, सफेद धोती, सफेद गमछा, भूरे जूते।', voice: 'शहरी कानपुरिया हिंदी; तेज़, चतुर, स्वाभाविक; बिना ज़बरदस्ती slang या लगातार चिल्लाहट।', referenceStatus: 'locked-approved', approved: true },
+      { ...LOCKED_GATTU_CHARACTER },
       { id: 'SUP-001', name: 'पड़ोसी', role: 'सहायक किरदार', appearance: 'उम्र और पहनावा कहानी के अनुसार तय करें; मुख्य किरदार से अलग silhouette और रंग रखें।', voice: 'स्वाभाविक शहरी हिंदी; गट्टू चाचा से अलग आवाज़ और बोलने की गति।', referenceStatus: 'needs-review', approved: false },
     ],
   }

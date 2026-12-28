@@ -10,10 +10,11 @@ import './styles.css'
 import { findStoryToRestore } from './domain/storyEditor'
 import { applyStudioLanguage, type StudioLanguage } from './domain/i18n'
 import IdeaFirstStudio from './components/IdeaFirstStudio'
+import AIHub from './components/AIHub'
 
-type Section = 'overview' | 'idea' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'automation' | 'settings'
+type Section = 'overview' | 'idea' | 'ai' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'automation' | 'settings'
 const navigation: { id: Section; label: string; symbol: string }[] = [
-  { id: 'overview', label: 'होम', symbol: '⌂' }, { id: 'idea', label: 'आइडिया', symbol: '✦' }, { id: 'projects', label: 'प्रोजेक्ट', symbol: '▣' },
+  { id: 'overview', label: 'होम', symbol: '⌂' }, { id: 'idea', label: 'आइडिया', symbol: '✦' }, { id: 'ai', label: 'AI Hub', symbol: '✧' }, { id: 'projects', label: 'प्रोजेक्ट', symbol: '▣' },
   { id: 'stories', label: 'कहानी', symbol: '✎' }, { id: 'prompts', label: 'प्रॉम्प्ट', symbol: '⌘' }, { id: 'production', label: 'वीडियो', symbol: '▶' }, { id: 'characters', label: 'कैरेक्टर', symbol: '◉' }, { id: 'workflow', label: 'वर्कफ़्लो', symbol: '⇢' },
   { id: 'automation', label: 'ऑटोमेशन', symbol: '⟳' }, { id: 'settings', label: 'सेटिंग', symbol: '⚙' },
 ]
@@ -239,6 +240,7 @@ function App() {
     <main className="main-area"><header className="topbar"><div><p className="eyebrow">DESI AI 3D VIDEO STUDIO</p><h1>{navigation.find(item=>item.id===section)?.label}</h1></div><div className="topbar-actions"><label className="language-switch">भाषा / Language<select aria-label="भाषा चुनें / Choose language" value={language} onChange={e=>setLanguage(e.target.value as StudioLanguage)}><option value="hi">हिंदी</option><option value="en">English</option></select></label><span className="phase-chip">MVP · LOCAL</span></div></header>
       {message && <div className="toast" role="status">{message}<button onClick={()=>setMessage('')} aria-label="बंद करें">×</button></div>}
       {section==='idea' && <IdeaFirstStudio projects={projects} onSaved={refresh}/>}
+      {section==='ai' && <AIHub/>}
       {section==='overview' && <><section className="welcome-panel"><div><span className="kicker">आपका क्रिएटिव कंट्रोल रूम</span><h2>गट्टू चाचा की अगली कहानी शुरू करें।</h2><p>प्रोजेक्ट बनाएँ, पार्ट की अवधि तय करें और अपने काम का बैकअप रखें।</p><button className="primary-button" onClick={blankProject} type="button">नया प्रोजेक्ट बनाएँ →</button></div><div className="mascot-card"><span className="mascot-eyebrow">OFFICIAL CHARACTER</span>{characterImage?<img className="mascot-photo" src={characterImage} alt="गट्टू चाचा की सेव की गई कैरेक्टर शीट"/>:<div className="mascot-face">☺</div>}<strong>गट्टू चाचा</strong><small>CH-001 · Character locked</small></div></section>
         <section className="section-heading"><div><p className="eyebrow">WORKSPACE</p><h2>आपके प्रोजेक्ट</h2></div><button className="text-button" onClick={()=>setSection('projects')}>सभी देखें</button></section>
         <div className="rule-grid"><RuleCard value={String(projects.length)} label="सेव प्रोजेक्ट"/><RuleCard value="45–60 sec" label="वीडियो अवधि"/><RuleCard value="≤ 6" label="प्रोडक्शन पार्ट"/><RuleCard value="9:16" label="वर्टिकल फ्रेम"/></div>

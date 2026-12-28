@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { createIdeaStoryDraft, LOCKED_GATTU_CHARACTER, nextCharacterId, type DraftCharacter } from '../domain/ideaFirstStory'
+import { buildCharacterSheetPrompt, createIdeaStoryDraft, LOCKED_GATTU_CHARACTER, nextCharacterId, type DraftCharacter } from '../domain/ideaFirstStory'
 import { validateStory, type StoryDocument, type StoryScene } from '../domain/storyboard'
-import { listStories, saveStory, type StudioProject } from '../domain/storage'
+import { listAssets, listStories, saveAsset, saveStory, type StoredAsset, type StudioProject } from '../domain/storage'
 
 type Props = { projects: StudioProject[]; onSaved: () => Promise<void> }
 const makeId = () => crypto.randomUUID()
@@ -18,6 +18,7 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
   const [punchline, setPunchline] = useState('')
   const [scenes, setScenes] = useState<StoryScene[]>([])
   const [characters, setCharacters] = useState<DraftCharacter[]>([])
+  const [assetPreviews, setAssetPreviews] = useState<Record<string, string>>({})
   const [approved, setApproved] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -67,6 +68,19 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
       setPunchline(candidate.punchline ?? '')
       setScenes(candidate.scenes)
       setCharacters(restoredCharacters)
+      try {
+        const assets = await listAssets()
+        if (!cancelled) {
+          const previews: Record<string, string> = {}
+          for (const character of restoredCharacters) {
+            const photo = assets.find(asset => asset.id === character.referencePhotoAssetId)
+            const sheet = assets.find(asset => asset.id === character.characterSheetAssetId)
+            if (photo) previews[character.id + ':photo'] = URL.createObjectURL(photo.blob)
+            if (sheet) previews[character.id + ':sheet'] = URL.createObjectURL(sheet.blob)
+          }
+          setAssetPreviews(previews)
+        }
+      } catch { /* Existing story data remains available if asset preview cannot load. */ }
       setApproved(candidate.approvalStatus === 'approved')
       setMessage('Previous draft restored from this browser.')
     }
@@ -116,6 +130,34 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
     setCharacters(rows => [...rows, { id, name: 'नया कैरेक्टर', role: 'सहायक किरदार', appearance: 'दिखावट और कपड़े तय करें।', voice: 'आवाज़ और बोलने का अंदाज़ तय करें।', referenceStatus: 'needs-review', approved: false }])
     setApproved(false)
     setMessage(id + ' जोड़ा गया। नाम, भूमिका, दिखावट और आवाज़ की जानकारी भरें।')
+  }
+  useEffect(() => () => { Object.values(assetPreviews).forEach(url => URL.revokeObjectURL(url)) }, [assetPreviews])
+
+  async function uploadCharacterAsset(character: DraftCharacter, file: File, kind: 'photo' | 'sheet') {
+    if (character.id === 'CH-001' || character.referenceStatus === 'locked-approved') {
+      setMessage('गट्टू चाचा की locked official reference को यहाँ से बदला नहीं जा सकता।')
+      return
+    }
+    if (!file.type.startsWith('image/')) { setMessage('कृपया JPG, PNG या WEBP image चुनें।'); return }
+    if (file.size > 15 * 1024 * 1024) { setMessage('इमेज 15 MB से छोटी होनी चाहिए।'); return }
+    const assetId = 'character-' + kind + '-' + character.id + '-' + makeId()
+    const asset: StoredAsset = { id: assetId, name: file.name, type: file.type, blob: file, updatedAt: new Date().toISOString(), projectId }
+    try {
+      await saveAsset(asset)
+      const previewKey = character.id + ':' + kind
+      setAssetPreviews(current => {
+        const previous = current[previewKey]
+        if (previous) URL.revokeObjectURL(previous)
+        return { ...current, [previewKey]: URL.createObjectURL(file) }
+      })
+      updateCharacter(character.id, kind === 'photo' ? 'referencePhotoAssetId' : 'characterSheetAssetId', assetId)
+      setMessage(kind === 'photo' ? 'Reference Photo इस कैरेक्टर के साथ सेव हो गई।' : 'Character Sheet इस कैरेक्टर के साथ सेव हो गई।')
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'इमेज सेव नहीं हो सकी।') }
+  }
+  function makeCharacterSheetPrompt(character: DraftCharacter) {
+    const prompt = buildCharacterSheetPrompt(character)
+    updateCharacter(character.id, 'characterSheetPrompt', prompt)
+    setMessage('चार-view Character Sheet prompt तैयार है। इसे अपने चुने हुए image tool में इस्तेमाल करें।')
   }
   function updateCharacter(id: string, key: keyof DraftCharacter, value: string | boolean) {
     if (id === 'CH-001') return
@@ -171,6 +213,28 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
           <label>कहानी में भूमिका<input value={character.role} disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'role',event.target.value)}/></label>
           <label>दिखावट / कैरेक्टर शीट निर्देश<textarea rows={3} value={character.appearance} disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'appearance',event.target.value)}/></label>
           <label>आवाज़ और बोलने का अंदाज़<textarea rows={2} value={character.voice} disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'voice',event.target.value)}/></label>
+          <div className="character-media-workflow">
+            <div className="character-media-block">
+              <strong>1. Reference Photo अपलोड करें</strong>
+              <p className="small-warning">कैरेक्टर की साफ़ फोटो चुनें। JPG, PNG या WEBP · अधिकतम 15 MB।</p>
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/*" disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved'} onChange={event => { const file = event.target.files?.[0]; if (file) void uploadCharacterAsset(character, file, 'photo'); event.currentTarget.value = '' }}/>
+              {assetPreviews[character.id + ':photo'] && <img className="character-upload-preview" src={assetPreviews[character.id + ':photo']} alt={character.name + ' reference photo'}/>}
+              {character.referencePhotoAssetId && <span className="character-asset-status">Reference Photo सेव है</span>}
+            </div>
+            <div className="character-media-block">
+              <strong>2. चार-view Character Sheet Prompt</strong>
+              <p className="small-warning">एक horizontal image में Front, Back, Side और Face Close-up; सभी views में एक जैसा चेहरा और outfit, light-grey background।</p>
+              <button type="button" className="secondary-button" disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved' || !character.referencePhotoAssetId} onClick={() => makeCharacterSheetPrompt(character)}>Character Sheet Prompt बनाएँ</button>
+              {character.characterSheetPrompt && <textarea rows={10} readOnly value={character.characterSheetPrompt} aria-label={character.name + ' character sheet prompt'}/>}
+            </div>
+            <div className="character-media-block">
+              <strong>3. तैयार Character Sheet अपलोड करें</strong>
+              <p className="small-warning">Image tool में prompt चलाने के बाद बनी हुई sheet यहाँ अपलोड करें।</p>
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/*" disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved'} onChange={event => { const file = event.target.files?.[0]; if (file) void uploadCharacterAsset(character, file, 'sheet'); event.currentTarget.value = '' }}/>
+              {assetPreviews[character.id + ':sheet'] && <img className="character-upload-preview character-sheet-upload-preview" src={assetPreviews[character.id + ':sheet']} alt={character.name + ' character sheet'}/>}
+              {character.characterSheetAssetId && <span className="character-asset-status">Character Sheet सेव है</span>}
+            </div>
+          </div>
           <div className="character-review-actions">{character.id === 'CH-001' || character.referenceStatus === 'locked-approved' ? <p className="validation-ok">Official CH-001 character sheet, appearance, role, and voice are locked.</p> : <label className="qc-item"><input type="checkbox" checked={character.approved} onChange={event => updateCharacter(character.id,'approved',event.target.checked)}/>इस कैरेक्टर की जानकारी approve है</label>}<span className="character-edit-hint">{character.id === 'CH-001' ? 'Locked character · बदलाव की अनुमति नहीं' : 'नीचे दिए गए fields में जानकारी edit करें'}</span></div>
         </article>)}
         <div className="section-heading"><h3>दृश्य का सार</h3></div>
@@ -181,7 +245,7 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
           <label>डायलॉग<textarea rows={2} value={scene.dialogue} onChange={event => updateScene(scene.id,'dialogue',event.target.value)}/></label>
         </article>)}
         <div className="button-row"><button className="secondary-button" disabled={busy} onClick={() => saveDraft(false)}>Draft सेव करें</button><button className="primary-button" disabled={busy || characters.some(item => !item.approved)} onClick={() => saveDraft(true)}>कहानी + कैरेक्टर Approve करें</button></div>
-        <p className="small-warning">अभी character sheet की image generation नहीं होती। यह चरण character descriptions और review/approval रिकॉर्ड करता है। Storyboard के बाकी technical fields अगले implementation चरण में आएँगे।</p>
+        <p className="small-warning">ऐप Reference Photo और तैयार Character Sheet को browser में सेव करता है। AI image अपने-आप generate नहीं होती; prompt को किसी भी चुने हुए image tool में चलाकर बनी image यहाँ upload करें।</p>
       </>}
     </>}
     {message && <p className="validation-ok" role="status">{message}</p>}

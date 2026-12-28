@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createIdeaStoryDraft, type DraftCharacter } from '../domain/ideaFirstStory'
 import { validateStory, type StoryDocument, type StoryScene } from '../domain/storyboard'
 import { saveStory, type StudioProject } from '../domain/storage'
@@ -21,6 +21,55 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
   const [approved, setApproved] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const restored = useRef(false)
+  const draftKey = 'desi-studio:idea-first-draft:v1'
+
+  useEffect(() => {
+    if (restored.current) return
+    restored.current = true
+    try {
+      const raw = localStorage.getItem(draftKey)
+      if (!raw) return
+      const saved = JSON.parse(raw) as Partial<StoryDocument> & { projectId?: string }
+      if (!saved.projectId || !projects.some(project => project.id === saved.projectId) || !saved.title || !Array.isArray(saved.scenes) || !Array.isArray(saved.characters)) return
+      setProjectId(saved.projectId)
+      setStoryId(saved.id ?? null)
+      setIdea(saved.idea ?? '')
+      setTitle(saved.title)
+      setLogline(saved.logline ?? '')
+      setHook(saved.hook ?? '')
+      setSynopsis(saved.synopsis ?? '')
+      setScript(saved.script ?? '')
+      setPunchline(saved.punchline ?? '')
+      setScenes(saved.scenes)
+      setCharacters(saved.characters as DraftCharacter[])
+      setApproved(saved.approvalStatus === 'approved')
+      setMessage('पिछला Idea draft वापस लोड हो गया है।')
+    } catch { /* Ignore an unreadable local draft; saved stories remain untouched. */ }
+  }, [projects])
+
+  useEffect(() => {
+    if (!title || !projectId || scenes.length === 0) return
+    const project = projects.find(item => item.id === projectId)
+    if (!project) return
+    const record: StoryDocument = {
+      id: storyId ?? makeId(), projectId, title: title.trim(), logline, hook, synopsis, script, punchline,
+      aspectRatio: '9:16', parts: project.parts, scenes, updatedAt: new Date().toISOString(),
+      idea: idea.trim(), characters, approvalStatus: approved ? 'approved' : 'draft',
+    }
+    try { localStorage.setItem(draftKey, JSON.stringify(record)) } catch { setMessage('Auto-save browser storage में उपलब्ध नहीं है; Draft सेव करें दबाएँ।'); return }
+    const timer = window.setTimeout(async () => {
+      const validation = validateStory(record)
+      if (!validation.valid) return
+      try {
+        await saveStory(record)
+        setStoryId(record.id)
+        await onSaved()
+        setMessage('ड्राफ्ट अपने-आप सेव हो गया।')
+      } catch { setMessage('Auto-save नहीं हो पाया। Draft सेव करें दबाकर दोबारा कोशिश करें।') }
+    }, 700)
+    return () => window.clearTimeout(timer)
+  }, [idea, projectId, title, logline, hook, synopsis, script, punchline, scenes, characters, approved, projects, storyId, onSaved])
 
   function generateDraft() {
     try {
@@ -56,6 +105,7 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
     setBusy(true)
     try {
       await saveStory(record)
+      try { localStorage.setItem(draftKey, JSON.stringify(record)) } catch { /* IndexedDB remains the primary saved record. */ }
       setStoryId(record.id)
       await onSaved()
       setApproved(approve)

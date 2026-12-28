@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createIdeaStoryDraft } from './ideaFirstStory'
+import { createIdeaStoryDraft, nextCharacterId } from './ideaFirstStory'
 
 describe('idea-first local draft builder', () => {
   it('turns a usable idea into editable story, script, scenes and character roster', () => {
@@ -11,6 +11,11 @@ describe('idea-first local draft builder', () => {
     expect(draft.characters[0].id).toBe('CH-001')
     expect(draft.characters[0].approved).toBe(true)
     expect(draft.characters[1].approved).toBe(false)
+    expect(draft.characters[1].id).toBe('CH-002')
+  })
+  it('allocates the next unused sequential CH character ID', () => {
+    expect(nextCharacterId([{ id: 'CH-001' }, { id: 'CH-004' }])).toBe('CH-005')
+    expect(nextCharacterId([{ id: 'CH-001' }, { id: 'SUP-001' }])).toBe('CH-002')
   })
   it('rejects an empty or too-short idea', () => {
     expect(() => createIdeaStoryDraft('')).toThrow()

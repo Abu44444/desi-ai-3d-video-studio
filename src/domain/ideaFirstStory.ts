@@ -10,6 +10,14 @@ export type DraftCharacter = {
   approved: boolean
 }
 
+export function nextCharacterId(characters: Pick<DraftCharacter, 'id'>[]): string {
+  const highest = characters.reduce((max, character) => {
+    const match = /^CH-(\\d+)$/.exec(character.id)
+    return match ? Math.max(max, Number(match[1])) : max
+  }, 0)
+  return 'CH-' + String(highest + 1).padStart(3, '0')
+}
+
 export const LOCKED_GATTU_CHARACTER: DraftCharacter = {
   id: 'CH-001',
   name: 'गट्टू चाचा',
@@ -56,7 +64,7 @@ export function createIdeaStoryDraft(idea: string, projectTitle = 'Desi Comedy S
     scenes,
     characters: [
       { ...LOCKED_GATTU_CHARACTER },
-      { id: 'SUP-001', name: 'पड़ोसी', role: 'सहायक किरदार', appearance: 'उम्र और पहनावा कहानी के अनुसार तय करें; मुख्य किरदार से अलग silhouette और रंग रखें।', voice: 'स्वाभाविक शहरी हिंदी; गट्टू चाचा से अलग आवाज़ और बोलने की गति।', referenceStatus: 'needs-review', approved: false },
+      { id: 'CH-002', name: 'पड़ोसी', role: 'सहायक किरदार', appearance: 'उम्र और पहनावा कहानी के अनुसार तय करें; मुख्य किरदार से अलग silhouette और रंग रखें।', voice: 'स्वाभाविक शहरी हिंदी; गट्टू चाचा से अलग आवाज़ और बोलने की गति।', referenceStatus: 'needs-review', approved: false },
     ],
   }
 }

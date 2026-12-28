@@ -229,3 +229,23 @@ body{
 .ai-my-row{align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px;background:#17111f}
 .ai-custom-form{max-width:100%}
 @media(max-width:760px){.ai-provider-grid{grid-template-columns:minmax(0,1fr)}.ai-hub-toolbar{grid-template-columns:minmax(0,1fr)}.ai-my-row{align-items:flex-start;flex-direction:column}}
+
+/* Mobile navigation: make the horizontal tab rail discoverable and touch-friendly. */
+@media(max-width:760px){
+  .sidebar nav{
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:thin;
+    scrollbar-color:#a77bd5 #2b2134;
+    scroll-snap-type:x proximity;
+    scroll-padding-inline:12px;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x;
+    padding:2px 12px 7px;
+  }
+  .sidebar nav::-webkit-scrollbar{height:5px}
+  .sidebar nav::-webkit-scrollbar-track{background:#2b2134;border-radius:8px}
+  .sidebar nav::-webkit-scrollbar-thumb{background:#a77bd5;border-radius:8px}
+  .nav-item{flex:0 0 auto;min-width:68px;white-space:nowrap;scroll-snap-align:start}
+  .nav-item:focus-visible{outline:2px solid var(--royal-bright);outline-offset:2px}
+}

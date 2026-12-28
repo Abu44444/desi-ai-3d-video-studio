@@ -1,9 +1,8 @@
 name: Android Preview (GitHub Pages)
 
 on:
-  push:
-    branches:
-      - phase-3/mvp-app-shell
+  # Manual-only: this workflow deploys to the shared GitHub Pages site.
+  # Do not run automatically when feature branches are merged into phase-3.
   workflow_dispatch:
 
 permissions:

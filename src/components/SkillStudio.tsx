@@ -78,7 +78,7 @@ export default function SkillStudio() {
   function exportSkill() {
     const payload = { format: 'desi-ai-skill-package', version: 1, exportedAt: new Date().toISOString(), profile, transferPrompt }
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
-    const a = document.createElement('a'); a.href = url; a.download = 'desi-ai-skill-package.json'; a.click(); URL.revokeObjectURL(url)
+    const a = document.createElement('a'); a.href = url; a.download = 'desi-ai-skill-package.json'; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     setNotice('Skill Package JSON तैयार हुआ। इसे दूसरी AI में उपलब्ध import/prompt सुविधा से इस्तेमाल करें।')
   }
   async function copyPrompt() {

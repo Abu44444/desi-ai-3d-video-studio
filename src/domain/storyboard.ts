@@ -14,7 +14,7 @@ export type StoryScene = {
   continuityNotes: string
 }
 
-export type StoryCharacter = { id: string; name: string; role: string; appearance: string; voice: string; referenceStatus: 'locked-approved' | 'needs-review'; approved: boolean }
+export type StoryCharacter = { id: string; name: string; role: string; appearance: string; voice: string; referenceStatus: 'locked-approved' | 'needs-review'; approved: boolean; referencePhotoAssetId?: string; characterSheetAssetId?: string; characterSheetPrompt?: string }
 
 export type StoryDocument = {
   idea?: string

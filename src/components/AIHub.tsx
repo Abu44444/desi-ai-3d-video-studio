@@ -35,12 +35,14 @@ type SavedState = { addedIds: string[]; activeId: string; custom: Provider[] }
 function readState(): SavedState {
   try {
     const parsed = JSON.parse(localStorage.getItem(storageKey) || '{}') as Partial<SavedState>
-    const custom = Array.isArray(parsed.custom) ? parsed.custom.filter((item): item is Provider =>
-      !!item && typeof item.id === 'string' && typeof item.name === 'string' &&
-      typeof item.company === 'string' && ['Text', 'Image', 'Video', 'Gateway'].includes(item.category) &&
-      typeof item.description === 'string' && isSecureProviderUrl(item.docsUrl) &&
-      isSecureProviderUrl(item.pricingUrl)
-    ) : []
+    const custom = Array.isArray(parsed.custom) ? parsed.custom
+      .filter((item): item is Provider =>
+        !!item && typeof item.id === 'string' && typeof item.name === 'string' &&
+        typeof item.company === 'string' && ['Text', 'Image', 'Video', 'Gateway'].includes(item.category) &&
+        typeof item.description === 'string' && isSecureProviderUrl(item.docsUrl)
+      )
+      .map(item => ({ ...item, pricingUrl: isSecureProviderUrl(item.pricingUrl) ? item.pricingUrl : item.docsUrl }))
+      : []
     const validIds = new Set([...catalog, ...custom].map(provider => provider.id))
     const addedIds = Array.isArray(parsed.addedIds) ? parsed.addedIds.filter((id): id is string => typeof id === 'string' && validIds.has(id)) : []
     const activeId = typeof parsed.activeId === 'string' && addedIds.includes(parsed.activeId) ? parsed.activeId : ''

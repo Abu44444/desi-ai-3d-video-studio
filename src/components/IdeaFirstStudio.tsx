@@ -160,10 +160,10 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
         <div className="section-heading"><div><p className="eyebrow">CHARACTER REVIEW</p><h3>कैरेक्टर सूची और मंज़ूरी</h3></div></div>
         {characters.map(character => <article className="scene-editor" key={character.id}>
           <div className="scene-heading"><strong>{character.name} · {character.id}</strong><span className="muted-label">{character.referenceStatus === 'locked-approved' ? 'LOCKED REFERENCE' : character.approved ? 'APPROVED' : 'REVIEW REQUIRED'}</span></div>
-          <label>नाम<input value={character.name} disabled={character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'name',event.target.value)}/></label>
-          <label>कहानी में भूमिका<input value={character.role} onChange={event => updateCharacter(character.id,'role',event.target.value)}/></label>
+          <label>नाम<input value={character.name} disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'name',event.target.value)}/></label>
+          <label>कहानी में भूमिका<input value={character.role} disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'role',event.target.value)}/></label>
           <label>दिखावट / कैरेक्टर शीट निर्देश<textarea rows={3} value={character.appearance} disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'appearance',event.target.value)}/></label>
-          <label>आवाज़ और बोलने का अंदाज़<textarea rows={2} value={character.voice} onChange={event => updateCharacter(character.id,'voice',event.target.value)}/></label>
+          <label>आवाज़ और बोलने का अंदाज़<textarea rows={2} value={character.voice} disabled={character.id === 'CH-001' || character.referenceStatus === 'locked-approved'} onChange={event => updateCharacter(character.id,'voice',event.target.value)}/></label>
           {character.id === 'CH-001' || character.referenceStatus === 'locked-approved' ? <p className="validation-ok">Official CH-001 character sheet, appearance, role, and voice are locked. Only story context may refer to this character.</p> : <label className="qc-item"><input type="checkbox" checked={character.approved} onChange={event => updateCharacter(character.id,'approved',event.target.checked)}/>इस कैरेक्टर की जानकारी approve है</label>}
         </article>)}
         <div className="section-heading"><h3>दृश्य का सार</h3></div>

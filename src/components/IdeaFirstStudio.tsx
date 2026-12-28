@@ -23,6 +23,10 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
   const [busy, setBusy] = useState(false)
   const restored = useRef(false)
   const draftKey = 'desi-studio:idea-first-draft:v1'
+  const projectsRef = useRef(projects)
+  const onSavedRef = useRef(onSaved)
+  projectsRef.current = projects
+  onSavedRef.current = onSaved
 
   useEffect(() => {
     if (restored.current) return
@@ -50,7 +54,7 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
 
   useEffect(() => {
     if (!title || !projectId || scenes.length === 0) return
-    const project = projects.find(item => item.id === projectId)
+    const project = projectsRef.current.find(item => item.id === projectId)
     if (!project) return
     const record: StoryDocument = {
       id: storyId ?? makeId(), projectId, title: title.trim(), logline, hook, synopsis, script, punchline,
@@ -64,12 +68,12 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
       try {
         await saveStory(record)
         setStoryId(record.id)
-        await onSaved()
+        await onSavedRef.current()
         setMessage('ड्राफ्ट अपने-आप सेव हो गया।')
       } catch { setMessage('Auto-save नहीं हो पाया। Draft सेव करें दबाकर दोबारा कोशिश करें।') }
     }, 700)
     return () => window.clearTimeout(timer)
-  }, [idea, projectId, title, logline, hook, synopsis, script, punchline, scenes, characters, approved, projects, storyId, onSaved])
+  }, [idea, projectId, title, logline, hook, synopsis, script, punchline, scenes, characters, approved, storyId])
 
   function generateDraft() {
     try {

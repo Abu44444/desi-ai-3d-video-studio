@@ -29,7 +29,7 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
   onSavedRef.current = onSaved
 
   useEffect(() => {
-    if (restored.current) return
+    if (restored.current || projects.length === 0) return
     restored.current = true
     try {
       const raw = localStorage.getItem(draftKey)

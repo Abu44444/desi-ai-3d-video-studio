@@ -19,6 +19,7 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
   const [scenes, setScenes] = useState<StoryScene[]>([])
   const [characters, setCharacters] = useState<DraftCharacter[]>([])
   const [assetPreviews, setAssetPreviews] = useState<Record<string, string>>({})
+  const previewUrls = useRef<string[]>([])
   const [approved, setApproved] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -75,8 +76,8 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
           for (const character of restoredCharacters) {
             const photo = assets.find(asset => asset.id === character.referencePhotoAssetId)
             const sheet = assets.find(asset => asset.id === character.characterSheetAssetId)
-            if (photo) previews[character.id + ':photo'] = URL.createObjectURL(photo.blob)
-            if (sheet) previews[character.id + ':sheet'] = URL.createObjectURL(sheet.blob)
+            if (photo) { const url = URL.createObjectURL(photo.blob); previewUrls.current.push(url); previews[character.id + ':photo'] = url }
+            if (sheet) { const url = URL.createObjectURL(sheet.blob); previewUrls.current.push(url); previews[character.id + ':sheet'] = url }
           }
           setAssetPreviews(previews)
         }
@@ -131,7 +132,7 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
     setApproved(false)
     setMessage(id + ' जोड़ा गया। नाम, भूमिका, दिखावट और आवाज़ की जानकारी भरें।')
   }
-  useEffect(() => () => { Object.values(assetPreviews).forEach(url => URL.revokeObjectURL(url)) }, [assetPreviews])
+  useEffect(() => () => { previewUrls.current.forEach(url => URL.revokeObjectURL(url)) }, [])
 
   async function uploadCharacterAsset(character: DraftCharacter, file: File, kind: 'photo' | 'sheet') {
     if (character.id === 'CH-001' || character.referenceStatus === 'locked-approved') {
@@ -146,9 +147,9 @@ export default function IdeaFirstStudio({ projects, onSaved }: Props) {
       await saveAsset(asset)
       const previewKey = character.id + ':' + kind
       setAssetPreviews(current => {
-        const previous = current[previewKey]
-        if (previous) URL.revokeObjectURL(previous)
-        return { ...current, [previewKey]: URL.createObjectURL(file) }
+        const url = URL.createObjectURL(file)
+        previewUrls.current.push(url)
+        return { ...current, [previewKey]: url }
       })
       updateCharacter(character.id, kind === 'photo' ? 'referencePhotoAssetId' : 'characterSheetAssetId', assetId)
       setMessage(kind === 'photo' ? 'Reference Photo इस कैरेक्टर के साथ सेव हो गई।' : 'Character Sheet इस कैरेक्टर के साथ सेव हो गई।')

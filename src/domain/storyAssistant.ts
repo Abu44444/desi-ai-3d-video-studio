@@ -93,7 +93,7 @@ export function applySceneEditCommand(story: StoryDocument, command: string): St
   if (!target) return null
   return {
     ...story,
-    scenes: story.scenes.map(item => item.sceneNumber === sceneNumber ? { ...item, [field]: match[3].trim() } : item),
+    scenes: story.scenes.map(item => item.sceneNumber === sceneNumber ? { ...item, [field]: match[3].replace(/^:\s*/, '').trim() } : item),
     updatedAt: new Date().toISOString(),
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { validateProductionParts, type ProductionPart } from './domain/projectRules'
-import { createScene, validateStory, type StoryDocument, type StoryScene } from './domain/storyboard'
+import { createScene, validateStory, type StoryContent, type StoryDocument, type StoryScene } from './domain/storyboard'
+import { appendVersion, canRedo, canUndo, createVersionHistory, currentVersion, redoVersion, undoVersion, type VersionHistory } from './domain/storyHistory'
 import { deleteProject, deleteStory, exportBackup, exportProductionPackage, getAsset, importBackup, importProductionPackage, listProjects, listPrompts, listStories, saveAsset, saveProject, saveStory, savePrompt, deletePrompt, listQcRecords, saveQcRecord, listProductionPlans, saveProductionPlan, saveClipUpload, listAutomationRuns, saveAutomationRun, type QcRecord, type StudioProject } from './domain/storage'
 import { PROMPT_CATEGORIES, starterPrompts, validatePrompt, type PromptCategory, type PromptTemplate } from './domain/promptLibrary'
 import { QC_ITEMS, qcProgress } from './domain/continuityQc'
@@ -54,6 +55,7 @@ function App() {
   const [script, setScript] = useState('')
   const [punchline, setPunchline] = useState('')
   const [scenes, setScenes] = useState<StoryScene[]>([])
+  const [storyHistory, setStoryHistory] = useState<VersionHistory<StoryContent> | null>(null)
   const [selected, setSelected] = useState<string | null>(() => { try { return localStorage.getItem('desi-studio:last-project') } catch { return null } })
   const [title, setTitle] = useState('')
   const [episode, setEpisode] = useState('एपिसोड 1')
@@ -79,8 +81,9 @@ function App() {
     if (section !== 'stories' || storyHydrated.current) return
     const savedStory = findStoryToRestore(stories, storyId)
     if (!savedStory) return
-    setStoryTitle(savedStory.title); setStoryProjectId(savedStory.projectId); setLogline(savedStory.logline); setHook(savedStory.hook)
-    setSynopsis(savedStory.synopsis); setScript(savedStory.script); setPunchline(savedStory.punchline); setScenes(savedStory.scenes)
+    const content = storyContentFromDocument(savedStory)
+    setStoryHistory(savedStory.versionHistory ?? createVersionHistory(content, { label: 'मौजूदा सेव कहानी' }))
+    applyStoryContent(content)
     if (storyId !== savedStory.id) setStoryId(savedStory.id)
     storyHydrated.current = true
   }, [section, stories, storyId])
@@ -95,12 +98,60 @@ function App() {
   }, [section, productionProjectId, projects, productionPlans])
   const validation = useMemo(() => validateProductionParts(parts), [parts])
 
-  function blankStory() { storyHydrated.current = true; setStoryId(null); setStoryTitle(''); setStoryProjectId(selected ?? projects[0]?.id ?? ''); setLogline(''); setHook(''); setSynopsis(''); setScript(''); setPunchline(''); setScenes([createScene(1)]); setSection('stories') }
-  function editStory(story: StoryDocument) { storyHydrated.current = true; setStoryId(story.id); setStoryTitle(story.title); setStoryProjectId(story.projectId); setLogline(story.logline); setHook(story.hook); setSynopsis(story.synopsis); setScript(story.script); setPunchline(story.punchline); setScenes(story.scenes); setSection('stories') }
+  function storyContentFromDocument(story: StoryDocument): StoryContent {
+    const { versionHistory: _versionHistory, ...content } = story
+    return content
+  }
+  function applyStoryContent(content: StoryContent) {
+    setStoryId(content.id); setStoryTitle(content.title); setStoryProjectId(content.projectId)
+    setLogline(content.logline); setHook(content.hook); setSynopsis(content.synopsis)
+    setScript(content.script); setPunchline(content.punchline); setScenes(content.scenes)
+  }
+  function blankStory() {
+    storyHydrated.current = true; setStoryId(null); setStoryHistory(null); setStoryTitle('')
+    setStoryProjectId(selected ?? projects[0]?.id ?? ''); setLogline(''); setHook('')
+    setSynopsis(''); setScript(''); setPunchline(''); setScenes([createScene(1)]); setSection('stories')
+  }
+  function editStory(story: StoryDocument) {
+    storyHydrated.current = true
+    const content = storyContentFromDocument(story)
+    setStoryHistory(story.versionHistory ?? createVersionHistory(content, { label: 'मौजूदा सेव कहानी' }))
+    applyStoryContent(content)
+    setSection('stories')
+  }
+  function applyHistoryPosition(next: VersionHistory<StoryContent>) {
+    const snapshot = currentVersion(next)
+    if (!snapshot) return
+    setStoryHistory(next)
+    applyStoryContent(snapshot.value)
+    setMessage('वर्जन एडिटर में लोड हुआ है। बदलाव सुरक्षित करने के लिए कहानी सेव करें।')
+  }
+  function handleStoryUndo() {
+    if (storyHistory) applyHistoryPosition(undoVersion(storyHistory))
+  }
+  function handleStoryRedo() {
+    if (storyHistory) applyHistoryPosition(redoVersion(storyHistory))
+  }
+  function handleStoryVersionSelect(index: number) {
+    if (!storyHistory || !Number.isInteger(index) || index < 0 || index >= storyHistory.versions.length) return
+    applyHistoryPosition({ ...storyHistory, currentIndex: index })
+  }
   async function handleStorySave() {
-    const draft: StoryDocument = { id: storyId ?? newId(), projectId: storyProjectId, title: storyTitle.trim(), logline, hook, synopsis, script, punchline, aspectRatio: '9:16', parts: projects.find(project => project.id === storyProjectId)?.parts ?? [], scenes, updatedAt: new Date().toISOString() }
-    const check = validateStory(draft); if (!projects.some(project => project.id === storyProjectId)) { setMessage('कहानी को किसी मौजूदा सेव प्रोजेक्ट से जोड़ें।'); return } if (!check.valid) { setMessage(check.errors.join(' ')); return }
-    try { await saveStory(draft); await refresh(); setStoryId(draft.id); setMessage('कहानी, स्क्रिप्ट और स्टोरीबोर्ड लोकल डिवाइस पर सेव हो गए।') } catch (error) { setMessage(error instanceof Error ? error.message : 'कहानी सेव नहीं हुई।') }
+    const content: StoryContent = { id: storyId ?? newId(), projectId: storyProjectId, title: storyTitle.trim(), logline, hook, synopsis, script, punchline, aspectRatio: '9:16', parts: projects.find(project => project.id === storyProjectId)?.parts ?? [], scenes, updatedAt: new Date().toISOString() }
+    const check = validateStory(content)
+    if (!projects.some(project => project.id === storyProjectId)) { setMessage('कहानी को किसी मौजूदा सेव प्रोजेक्ट से जोड़ें।'); return }
+    if (!check.valid) { setMessage(check.errors.join(' ')); return }
+    try {
+      const nextHistory = storyHistory
+        ? appendVersion(storyHistory, content, { label: 'सेव किया गया बदलाव', limit: 30 })
+        : createVersionHistory(content, { label: 'पहला सेव वर्जन' })
+      const saved: StoryDocument = { ...content, versionHistory: nextHistory }
+      await saveStory(saved)
+      setStoryHistory(nextHistory)
+      await refresh()
+      setStoryId(saved.id)
+      setMessage(`कहानी सेव हुई। कुल ${nextHistory.versions.length} वर्जन सुरक्षित हैं।`)
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'कहानी सेव नहीं हुई।') }
   }
   function updateScene(id: string, key: keyof StoryScene, value: string) { setScenes(current => current.map(scene => scene.id === id ? { ...scene, [key]: value } : scene)) }
   async function handleStoryDelete(id: string) { if (!window.confirm('क्या यह कहानी और उसका स्टोरीबोर्ड हटाना है?')) return; await deleteStory(id); await refresh(); if (storyId === id) blankStory(); setMessage('कहानी हटा दी गई।') }
@@ -256,6 +307,15 @@ function App() {
       </section>}
       {section==='stories' && <section className="content-panel wide-panel"><div className="panel-heading"><div><p className="eyebrow">STORY · SCRIPT · STORYBOARD</p><h2>{storyId ? 'कहानी एडिट करें' : 'नई कहानी बनाएँ'}</h2></div><button className="secondary-button" onClick={blankStory}>+ नई कहानी</button></div>
         {projects.length===0 ? <p className="small-warning">पहले Projects सेक्शन में एक प्रोजेक्ट सेव करें। कहानी उसी प्रोजेक्ट से जुड़ती है।</p> : <>
+          <div className="version-history-panel" aria-label="कहानी वर्जन हिस्ट्री">
+            <div className="section-heading"><div><p className="eyebrow">VERSION HISTORY</p><h3>कहानी के वर्जन</h3></div><span className="muted-label">{storyHistory?.versions.length ?? 0} सेव वर्जन</span></div>
+            <div className="button-row">
+              <button className="secondary-button" onClick={handleStoryUndo} disabled={!storyHistory || !canUndo(storyHistory)}>↶ Undo</button>
+              <button className="secondary-button" onClick={handleStoryRedo} disabled={!storyHistory || !canRedo(storyHistory)}>↷ Redo</button>
+              <label className="version-select-label">पुराना वर्जन खोलें<select aria-label="पुराना वर्जन खोलें" value={storyHistory?.currentIndex ?? -1} onChange={event=>handleStoryVersionSelect(Number(event.target.value))} disabled={!storyHistory || storyHistory.versions.length===0}><option value={-1} disabled>वर्जन चुनें</option>{storyHistory?.versions.map((version,index)=><option key={version.id} value={index}>V{index+1} · {new Date(version.createdAt).toLocaleString('hi-IN')}</option>)}</select></label>
+            </div>
+            <p className="small-warning">Undo/Redo एडिटर में बदलाव लोड करता है। उन्हें स्थायी करने के लिए “कहानी सेव करें” दबाएँ। सेव करने पर अधिकतम 30 वर्जन रखे जाएँगे।</p>
+          </div>
           <div className="form-grid"><label>किस प्रोजेक्ट के लिए?<select value={storyProjectId} onChange={e=>setStoryProjectId(e.target.value)}><option value="">प्रोजेक्ट चुनें</option>{projects.map(project=><option key={project.id} value={project.id}>{project.title} · {project.episode}</option>)}</select></label><label>कहानी का शीर्षक<input value={storyTitle} onChange={e=>setStoryTitle(e.target.value)} placeholder="कहानी का नाम"/></label></div>
           <label>एक लाइन में कहानी (Logline)<input value={logline} onChange={e=>setLogline(e.target.value)} placeholder="पूरी कहानी का मूल विचार एक लाइन में"/></label>
           <label>शुरुआती हुक<input value={hook} onChange={e=>setHook(e.target.value)} placeholder="पहले 2–3 सेकंड में दर्शक क्यों रुकेंगे?"/></label>

@@ -252,7 +252,9 @@ function App() {
     try {
       const target = resolveAuditTarget({
         projects, stories,
+        activeSection: section,
         selectedProjectId: selected,
+        storyProjectId,
         automationProjectId,
         productionProjectId,
         activeStoryId: storyId,

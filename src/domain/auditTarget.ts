@@ -1,5 +1,6 @@
 import type { StudioProject } from './storage'
 import type { StoryDocument } from './storyboard'
+import type { StudioSection } from './commandRouter'
 
 export type AuditTargetResult =
   | { ok: true; project: StudioProject; story: StoryDocument }
@@ -8,26 +9,41 @@ export type AuditTargetResult =
 export function resolveAuditTarget(input: {
   projects: StudioProject[]
   stories: StoryDocument[]
+  activeSection?: StudioSection
   selectedProjectId?: string | null
+  storyProjectId?: string | null
   automationProjectId?: string | null
   productionProjectId?: string | null
   activeStoryId?: string | null
   automationStoryId?: string | null
 }): AuditTargetResult {
-  const requestedProjectIds = [
+  const sectionProjectId = input.activeSection === 'automation'
+    ? input.automationProjectId
+    : input.activeSection === 'production'
+      ? input.productionProjectId
+      : input.activeSection === 'stories'
+        ? input.storyProjectId
+        : input.selectedProjectId
+
+  const validSectionProject = input.projects.find(project => project.id === sectionProjectId)
+  const fallbackIds = [
     input.selectedProjectId,
+    input.storyProjectId,
     input.automationProjectId,
     input.productionProjectId,
   ].filter((id): id is string => Boolean(id))
-  const validRequestedIds = [...new Set(requestedProjectIds)].filter(id =>
+  const validFallbackIds = [...new Set(fallbackIds)].filter(id =>
     input.projects.some(project => project.id === id),
   )
 
-  if (validRequestedIds.length > 1) return { ok: false, reason: 'ambiguous-project' }
-  const project = validRequestedIds.length === 1
-    ? input.projects.find(item => item.id === validRequestedIds[0])
-    : undefined
-  if (!project) return { ok: false, reason: 'no-project' }
+  const project = validSectionProject ?? (
+    validFallbackIds.length === 1
+      ? input.projects.find(item => item.id === validFallbackIds[0])
+      : undefined
+  )
+  if (!project) {
+    return { ok: false, reason: validFallbackIds.length > 1 ? 'ambiguous-project' : 'no-project' }
+  }
 
   const storyIds = [input.activeStoryId, input.automationStoryId]
     .filter((id): id is string => Boolean(id))

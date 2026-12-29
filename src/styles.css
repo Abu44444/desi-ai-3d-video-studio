@@ -233,3 +233,6 @@ body{
   .command-input-row{flex-wrap:wrap}
   .command-input-row button{width:100%}
 }
+
+
+.bulk-story-panel{border:1px solid var(--line);border-radius:12px;background:#17111f;padding:14px;margin:14px 0 18px;display:grid;gap:10px}.bulk-story-panel .section-heading{margin:0}.bulk-story-panel .scene-editor{margin-top:8px}.bulk-story-panel textarea{width:100%;box-sizing:border-box}

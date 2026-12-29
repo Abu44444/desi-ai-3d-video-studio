@@ -5,7 +5,7 @@ import { createAutomationRun } from './automation'
 import { createProductionPlan } from './videoProduction'
 import type { ProductionPart } from './projectRules'
 import {
-  importBackup, importProductionPackage, listAssets, listProjects, listAutomationRuns, deleteProject, saveAsset, saveProject,
+  importBackup, importProductionPackage, listAssets, listProjects, listStories, listAutomationRuns, deleteProject, saveAsset, saveProject,
   type StudioProject,
 } from './storage'
 

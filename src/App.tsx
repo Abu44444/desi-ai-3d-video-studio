@@ -11,6 +11,8 @@ import { findStoryToRestore } from './domain/storyEditor'
 import { applyStudioLanguage, type StudioLanguage } from './domain/i18n'
 import { parseStudioCommand } from './domain/commandRouter'
 import { resolveAuditTarget } from './domain/auditTarget'
+import { applyStoryEditCommand } from './domain/storyAssistant'
+import { BulkStoryGenerator } from './components/BulkStoryGenerator'
 
 type Section = 'overview' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'automation' | 'settings'
 const navigation: { id: Section; label: string; symbol: string }[] = [
@@ -233,6 +235,16 @@ function App() {
     const url=URL.createObjectURL(new Blob([textContent],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='desi-studio-prompt-handoff.txt';a.click();URL.revokeObjectURL(url);setMessage('Prompt handoff file तैयार है। AI tool में मैन्युअली इस्तेमाल करें।')
   }
   async function handleStudioCommand() {
+    if (storyId && storyProjectId) {
+      const currentStory: StoryDocument = { id:storyId, projectId:storyProjectId, title:storyTitle, logline, hook, synopsis, script, punchline, aspectRatio:'9:16', parts:projects.find(item=>item.id===storyProjectId)?.parts??[], scenes, updatedAt:new Date().toISOString() }
+      const edited = applyStoryEditCommand(currentStory, commandText)
+      if (edited) {
+        setStoryTitle(edited.title); setLogline(edited.logline); setHook(edited.hook); setSynopsis(edited.synopsis); setScript(edited.script); setPunchline(edited.punchline)
+        setCommandText('')
+        setMessage('बदलाव कहानी एडिटर में लागू हुआ है। स्थायी करने के लिए “कहानी सेव करें” दबाएँ।')
+        return
+      }
+    }
     const command = parseStudioCommand(commandText)
     if (command.type === 'unknown') {
       setMessage('यह आदेश अभी समर्थित नहीं है। “मदद” लिखें या प्रोजेक्ट/कहानी/वीडियो खोलने को कहें।')
@@ -328,6 +340,7 @@ function App() {
       {section==='stories' && <section className="content-panel wide-panel"><div className="panel-heading"><div><p className="eyebrow">STORY · SCRIPT · STORYBOARD</p><h2>{storyId ? 'कहानी एडिट करें' : 'नई कहानी बनाएँ'}</h2></div><button className="secondary-button" onClick={blankStory}>+ नई कहानी</button></div>
         {projects.length===0 ? <p className="small-warning">पहले Projects सेक्शन में एक प्रोजेक्ट सेव करें। कहानी उसी प्रोजेक्ट से जुड़ती है।</p> : <>
           <div className="form-grid"><label>किस प्रोजेक्ट के लिए?<select value={storyProjectId} onChange={e=>setStoryProjectId(e.target.value)}><option value="">प्रोजेक्ट चुनें</option>{projects.map(project=><option key={project.id} value={project.id}>{project.title} · {project.episode}</option>)}</select></label><label>कहानी का शीर्षक<input value={storyTitle} onChange={e=>setStoryTitle(e.target.value)} placeholder="कहानी का नाम"/></label></div>
+          <BulkStoryGenerator project={projects.find(project=>project.id===storyProjectId)} onSaved={refresh} onMessage={setMessage}/>
           <label>एक लाइन में कहानी (Logline)<input value={logline} onChange={e=>setLogline(e.target.value)} placeholder="पूरी कहानी का मूल विचार एक लाइन में"/></label>
           <label>शुरुआती हुक<input value={hook} onChange={e=>setHook(e.target.value)} placeholder="पहले 2–3 सेकंड में दर्शक क्यों रुकेंगे?"/></label>
           <label>कहानी का सार<textarea rows={3} value={synopsis} onChange={e=>setSynopsis(e.target.value)} placeholder="शुरुआत, समस्या, मोड़ और समाधान..."/></label>

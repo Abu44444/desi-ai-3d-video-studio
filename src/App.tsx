@@ -10,6 +10,7 @@ import './styles.css'
 import { findStoryToRestore } from './domain/storyEditor'
 import { applyStudioLanguage, type StudioLanguage } from './domain/i18n'
 import { parseStudioCommand } from './domain/commandRouter'
+import { resolveAuditTarget } from './domain/auditTarget'
 
 type Section = 'overview' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'automation' | 'settings'
 const navigation: { id: Section; label: string; symbol: string }[] = [
@@ -249,24 +250,30 @@ function App() {
     }
     setCommandBusy(true)
     try {
-      const project = projects.find(item => item.id === selected)
-        ?? projects.find(item => item.id === automationProjectId)
-        ?? projects.find(item => item.id === productionProjectId)
-        ?? projects[0]
-      if (!project) {
-        setSection('projects')
-        setMessage('पहले एक प्रोजेक्ट बनाना होगा। प्रोजेक्ट सेक्शन खोल दिया है।')
+      const target = resolveAuditTarget({
+        projects, stories,
+        selectedProjectId: selected,
+        automationProjectId,
+        productionProjectId,
+        activeStoryId: storyId,
+        automationStoryId,
+      })
+      if (!target.ok) {
+        if (target.reason === 'no-project') {
+          setSection('projects')
+          setMessage('किसी प्रोजेक्ट को चुनें या पहले प्रोजेक्ट सेव करें। गलत प्रोजेक्ट अपने-आप नहीं चुना जाएगा।')
+        } else if (target.reason === 'ambiguous-project') {
+          setMessage('एक से अधिक प्रोजेक्ट संदर्भ मिले हैं। पहले सही प्रोजेक्ट खोलकर फिर जाँच कमांड दें।')
+        } else if (target.reason === 'no-story') {
+          setAutomationProjectId(projects.find(item => item.id === selected)?.id ?? automationProjectId)
+          setSection('stories')
+          setMessage('चुने हुए प्रोजेक्ट में सेव कहानी नहीं मिली। पहले कहानी सेव करें।')
+        } else {
+          setMessage('इस प्रोजेक्ट में एक से अधिक कहानी या विरोधी कहानी चयन मिला है। सही कहानी खोलकर फिर जाँच करें।')
+        }
         return
       }
-      const story = stories.find(item => item.id === storyId && item.projectId === project.id)
-        ?? stories.find(item => item.id === automationStoryId && item.projectId === project.id)
-        ?? stories.find(item => item.projectId === project.id)
-      if (!story) {
-        setAutomationProjectId(project.id)
-        setSection('stories')
-        setMessage('इस प्रोजेक्ट की सेव कहानी नहीं मिली। कहानी सेक्शन खोल दिया है; पहले कहानी सेव करें।')
-        return
-      }
+      const { project, story } = target
       const existing = automationRuns.find(item => item.projectId === project.id && item.storyId === story.id)
       const run = existing ?? createAutomationRun(project.id, story.id)
       await saveAutomationRun(run)

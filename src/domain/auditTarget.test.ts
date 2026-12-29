@@ -18,7 +18,11 @@ describe('resolveAuditTarget', () => {
   it('ignores stale project IDs but does not fall back to the first project', () => {
     expect(resolveAuditTarget({ projects, stories, selectedProjectId: 'deleted' }).reason).toBe('no-project')
   })
-  it('uses the project selected in the active section despite stale selections elsewhere', () => {\n    const result = resolveAuditTarget({ projects, stories, activeSection: 'projects', selectedProjectId: 'p1', automationProjectId: 'p2', activeStoryId: 's1' })\n    expect(result.ok && result.project.id).toBe('p1')\n  })\n  it('uses an explicitly active story belonging to the chosen project', () => {
+  it('uses the project selected in the active section despite stale selections elsewhere', () => {
+    const result = resolveAuditTarget({ projects, stories, activeSection: 'projects', selectedProjectId: 'p1', automationProjectId: 'p2', activeStoryId: 's1' })
+    expect(result.ok && result.project.id).toBe('p1')
+  })
+  it('uses an explicitly active story belonging to the chosen project', () => {
     const result = resolveAuditTarget({ projects, stories, selectedProjectId: 'p1', activeStoryId: 's2' })
     expect(result.ok && result.story.id).toBe('s2')
   })

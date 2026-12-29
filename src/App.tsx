@@ -9,6 +9,8 @@ import { createAutomationRun, evaluateAutomation, WORKFLOW_STAGES, type Automati
 import './styles.css'
 import { findStoryToRestore } from './domain/storyEditor'
 import { applyStudioLanguage, type StudioLanguage } from './domain/i18n'
+import { parseStudioCommand } from './domain/commandRouter'
+import { resolveAuditTarget } from './domain/auditTarget'
 
 type Section = 'overview' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'automation' | 'settings'
 const navigation: { id: Section; label: string; symbol: string }[] = [
@@ -63,6 +65,8 @@ function App() {
   const [message, setMessage] = useState('')
   const [characterImage, setCharacterImage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [commandText, setCommandText] = useState('')
+  const [commandBusy, setCommandBusy] = useState(false)
   const storyHydrated = useRef(false)
   const productionHydratedProjectId = useRef<string | null>(null)
 
@@ -228,6 +232,65 @@ function App() {
     const textContent=['DESI AI STUDIO — PROMPT HANDOFF', 'Story: '+story.title, 'Project: '+projects.find(p=>p.id===run.projectId)?.title, 'IMPORTANT: Choose any AI tool manually. This file does not submit prompts or generate videos.', ...plan.clips.map(clip=>{const scene=story.scenes[Math.min(clip.sequenceNumber-1,story.scenes.length-1)];return '\n=== PART '+clip.sequenceNumber+' ('+clip.durationSeconds+' sec) ===\nStory: '+story.title+'\nScene: '+(scene?.title??'')+'\nAction: '+(scene?.action??story.synopsis)+'\nDialogue: '+(scene?.dialogue??'')+'\nLocation: '+(scene?.location??'')+'\nCamera: '+(scene?.camera??'')+'\nStart frame: '+(scene?.startFrame??'')+'\nEnd frame: '+(scene?.endFrame??'')+'\nContinuity: '+(scene?.continuityNotes??'')+'\nSFX: '+(scene?.sfx??'No BGM')+'\nUser additions: '+automationPrompt})].join('\n')
     const url=URL.createObjectURL(new Blob([textContent],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='desi-studio-prompt-handoff.txt';a.click();URL.revokeObjectURL(url);setMessage('Prompt handoff file तैयार है। AI tool में मैन्युअली इस्तेमाल करें।')
   }
+  async function handleStudioCommand() {
+    const command = parseStudioCommand(commandText)
+    if (command.type === 'unknown') {
+      setMessage('यह आदेश अभी समर्थित नहीं है। “मदद” लिखें या प्रोजेक्ट/कहानी/वीडियो खोलने को कहें।')
+      return
+    }
+    setCommandText('')
+    if (command.type === 'help') {
+      setMessage('आप कह सकते हैं: “प्रोजेक्ट खोलो”, “कहानी खोलो”, “वीडियो खोलो”, “कैरेक्टर खोलो” या “इस प्रोजेक्ट की जाँच करो”।')
+      return
+    }
+    if (command.type === 'navigate') {
+      setSection(command.section)
+      setMessage('खोला गया: ' + (navigation.find(item => item.id === command.section)?.label ?? command.section))
+      return
+    }
+    setCommandBusy(true)
+    try {
+      const target = resolveAuditTarget({
+        projects, stories,
+        activeSection: section,
+        selectedProjectId: selected,
+        storyProjectId,
+        automationProjectId,
+        productionProjectId,
+        activeStoryId: storyId,
+        automationStoryId,
+      })
+      if (!target.ok) {
+        if (target.reason === 'no-project') {
+          setSection('projects')
+          setMessage('किसी प्रोजेक्ट को चुनें या पहले प्रोजेक्ट सेव करें। गलत प्रोजेक्ट अपने-आप नहीं चुना जाएगा।')
+        } else if (target.reason === 'ambiguous-project') {
+          setMessage('एक से अधिक प्रोजेक्ट संदर्भ मिले हैं। पहले सही प्रोजेक्ट खोलकर फिर जाँच कमांड दें।')
+        } else if (target.reason === 'no-story') {
+          setSection('stories')
+          setMessage('चुने हुए प्रोजेक्ट में सेव कहानी नहीं मिली। पहले कहानी सेव करें।')
+        } else {
+          setMessage('इस प्रोजेक्ट में एक से अधिक कहानी या विरोधी कहानी चयन मिला है। सही कहानी खोलकर फिर जाँच करें।')
+        }
+        return
+      }
+      const { project, story } = target
+      const existing = automationRuns.find(item => item.projectId === project.id && item.storyId === story.id)
+      const run = existing ?? createAutomationRun(project.id, story.id)
+      await saveAutomationRun(run)
+      setAutomationProjectId(project.id)
+      setAutomationStoryId(story.id)
+      setAutomationRuns(rows => [...rows.filter(item => item.id !== run.id), run])
+      setSection('automation')
+      await refreshAutomation(run)
+      setMessage('प्रोजेक्ट पाइपलाइन जाँच पूरी हुई। यह saved records और manual QC की जाँच है; वीडियो की दृश्य गुणवत्ता या पूरे ऐप के code tests की नहीं।')
+    } catch (error) {
+      setMessage(error instanceof Error ? 'जाँच पूरी नहीं हुई: ' + error.message : 'प्रोजेक्ट पाइपलाइन जाँच पूरी नहीं हुई।')
+    } finally {
+      setCommandBusy(false)
+    }
+  }
+
   function updatePart(id: string, duration: number) { setParts(current => current.map(part => part.id === id ? {...part,durationSeconds:duration} : part)) }
 
   return <div className="studio-shell">
@@ -237,6 +300,14 @@ function App() {
     </aside>
     <main className="main-area"><header className="topbar"><div><p className="eyebrow">DESI AI 3D VIDEO STUDIO</p><h1>{navigation.find(item=>item.id===section)?.label}</h1></div><div className="topbar-actions"><label className="language-switch">भाषा / Language<select aria-label="भाषा चुनें / Choose language" value={language} onChange={e=>setLanguage(e.target.value as StudioLanguage)}><option value="hi">हिंदी</option><option value="en">English</option></select></label><span className="phase-chip">MVP · LOCAL</span></div></header>
       {message && <div className="toast" role="status">{message}<button onClick={()=>setMessage('')} aria-label="बंद करें">×</button></div>}
+      <section className="command-center" aria-label="Studio command center">
+        <label htmlFor="studio-command">कमांड सेंटर · सामान्य भाषा में लिखें</label>
+        <div className="command-input-row">
+          <input id="studio-command" value={commandText} onChange={event=>setCommandText(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&!commandBusy){event.preventDefault();void handleStudioCommand()}}} placeholder="जैसे: कहानी खोलो / इस प्रोजेक्ट की जाँच करो" />
+          <button className="primary-button" type="button" disabled={commandBusy||!commandText.trim()} onClick={()=>void handleStudioCommand()}>{commandBusy?'जाँच…':'चलाएँ'}</button>
+        </div>
+        <p>अभी समर्थित: सेक्शन खोलना और सेव प्रोजेक्ट की पाइपलाइन readiness जाँचना। AI द्वारा कहानी/वीडियो में बदलाव और बाहरी टूल चलाना अभी उपलब्ध नहीं है।</p>
+      </section>
       {section==='overview' && <><section className="welcome-panel"><div><span className="kicker">आपका क्रिएटिव कंट्रोल रूम</span><h2>गट्टू चाचा की अगली कहानी शुरू करें।</h2><p>प्रोजेक्ट बनाएँ, पार्ट की अवधि तय करें और अपने काम का बैकअप रखें।</p><button className="primary-button" onClick={blankProject} type="button">नया प्रोजेक्ट बनाएँ →</button></div><div className="mascot-card"><span className="mascot-eyebrow">OFFICIAL CHARACTER</span>{characterImage?<img className="mascot-photo" src={characterImage} alt="गट्टू चाचा की सेव की गई कैरेक्टर शीट"/>:<div className="mascot-face">☺</div>}<strong>गट्टू चाचा</strong><small>CH-001 · Character locked</small></div></section>
         <section className="section-heading"><div><p className="eyebrow">WORKSPACE</p><h2>आपके प्रोजेक्ट</h2></div><button className="text-button" onClick={()=>setSection('projects')}>सभी देखें</button></section>
         <div className="rule-grid"><RuleCard value={String(projects.length)} label="सेव प्रोजेक्ट"/><RuleCard value="45–60 sec" label="वीडियो अवधि"/><RuleCard value="≤ 6" label="प्रोडक्शन पार्ट"/><RuleCard value="9:16" label="वर्टिकल फ्रेम"/></div>

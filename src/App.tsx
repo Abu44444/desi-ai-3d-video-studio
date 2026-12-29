@@ -267,7 +267,6 @@ function App() {
         } else if (target.reason === 'ambiguous-project') {
           setMessage('एक से अधिक प्रोजेक्ट संदर्भ मिले हैं। पहले सही प्रोजेक्ट खोलकर फिर जाँच कमांड दें।')
         } else if (target.reason === 'no-story') {
-          setAutomationProjectId(projects.find(item => item.id === selected)?.id ?? automationProjectId)
           setSection('stories')
           setMessage('चुने हुए प्रोजेक्ट में सेव कहानी नहीं मिली। पहले कहानी सेव करें।')
         } else {

@@ -65,7 +65,7 @@ export function validateAiGenerationRequest(value: unknown): string[] {
     if (input[key] !== undefined && (typeof input[key] !== 'string' || !input[key].trim() || input[key].length > 128)) errors.push(key + ' must be a non-empty string up to 128 characters.')
   }
   for (const key of Object.keys(input)) {
-    if (/key|secret|token|credential|password/i.test(key)) errors.push('Credentials are not accepted in browser requests.')
+    if (/^(?:api[_-]?key|secret|access[_-]?token|credential|password|provider[_-]?key)$/i.test(key)) errors.push('Credentials are not accepted in browser requests.')
   }
   if (input.task === 'scene' && !input.sceneId) errors.push('Scene tasks require a sceneId.')
   return errors

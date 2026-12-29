@@ -1,4 +1,5 @@
 import type { ProductionPart } from './projectRules'
+import type { VersionHistory } from './storyHistory'
 
 export type StoryScene = {
   id: string
@@ -14,7 +15,7 @@ export type StoryScene = {
   continuityNotes: string
 }
 
-export type StoryDocument = {
+export type StoryContent = {
   id: string
   projectId: string
   title: string
@@ -27,6 +28,11 @@ export type StoryDocument = {
   parts: ProductionPart[]
   scenes: StoryScene[]
   updatedAt: string
+}
+
+export type StoryDocument = StoryContent & {
+  /** Optional for backwards compatibility with stories saved before version history. */
+  versionHistory?: VersionHistory<StoryContent>
 }
 
 export function createScene(sceneNumber: number): StoryScene {

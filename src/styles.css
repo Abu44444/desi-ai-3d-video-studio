@@ -203,3 +203,6 @@ body{
     overflow-wrap:anywhere;
   }
 }
+
+
+.version-history-panel{border:1px solid var(--line);background:#17111f;border-radius:12px;padding:14px;margin:12px 0 18px}.version-history-panel .section-heading{margin:0 0 10px}.version-select-label{display:flex;flex:1 1 220px;align-items:center;gap:8px;margin:0!important;font-size:11px;color:var(--muted)}.version-select-label select{flex:1;min-width:0;padding:9px;border-radius:8px}@media(max-width:760px){.version-history-panel .button-row{align-items:stretch}.version-select-label{flex-basis:100%;align-items:flex-start;flex-direction:column}.version-select-label select{width:100%}}

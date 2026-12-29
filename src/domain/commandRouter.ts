@@ -18,7 +18,7 @@ const sectionTerms: Array<{ section: StudioSection; terms: string[]; english: st
   { section: 'settings', terms: ['सेटिंग', 'बैकअप'], english: ['settings', 'setting', 'backup'] },
 ]
 
-const hasEnglishTerm = (text: string, term: string) => new RegExp(`(^|[^a-z0-9])${term}([^a-z0-9]|$)`, 'i').test(text)
+const hasEnglishTerm = (text: string, term: string) => new RegExp(\`(^|[^a-z0-9])\${term}([^a-z0-9]|$)\`, 'i').test(text)
 const hasTerm = (text: string, hindi: string[], english: string[]) =>
   hindi.some(term => text.includes(term)) || english.some(term => hasEnglishTerm(text, term))
 

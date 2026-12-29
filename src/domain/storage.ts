@@ -133,6 +133,18 @@ function validStory(value:unknown):value is StoryDocument{
   if(ids.has(scene.id)||numbers.has(Number(scene.sceneNumber)))return false
   ids.add(scene.id);numbers.add(Number(scene.sceneNumber))
  }
+ if(value.versionHistory!==undefined&&!validStoryHistory(value.versionHistory,value.id,value.projectId))return false
+ return true
+}
+function validStoryHistory(value:unknown,storyId:string,projectId:string):boolean{
+ if(!isRecord(value)||!Array.isArray(value.versions)||value.versions.length<1||value.versions.length>30||!Number.isInteger(value.currentIndex)||Number(value.currentIndex)<0||Number(value.currentIndex)>=value.versions.length)return false
+ const ids=new Set<string>()
+ for(const version of value.versions){
+  if(!isRecord(version)||!validId(version.id)||!validText(version.label,120)||!validTimestamp(version.createdAt)||!isRecord(version.value))return false
+  if(ids.has(version.id)||version.value.id!==storyId||version.value.projectId!==projectId||Object.prototype.hasOwnProperty.call(version.value,'versionHistory'))return false
+  if(!validStory(version.value))return false
+  ids.add(version.id)
+ }
  return true
 }
 function validPrompt(value:unknown):value is PromptTemplate{

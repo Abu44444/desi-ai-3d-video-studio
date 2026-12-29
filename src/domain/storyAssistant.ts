@@ -70,3 +70,30 @@ export function applyStoryEditCommand(story: StoryDocument, command: string): St
     : key && ['पंचलाइन','punchline'].includes(key) ? 'punchline' : undefined
   return field ? { ...story, [field]:match[1].trim(), updatedAt:new Date().toISOString() } : null
 }
+
+
+export type SceneEditField = 'title' | 'location' | 'action' | 'dialogue' | 'sfx' | 'camera' | 'startFrame' | 'endFrame' | 'continuityNotes'
+export function applySceneEditCommand(story: StoryDocument, command: string): StoryDocument | null {
+  const match = command.trim().match(/^(?:सीन|दृश्य|scene)\s*(\d+)\s*(?:का|की)?\s*(नाम|title|लोकेशन|location|एक्शन|action|डायलॉग|संवाद|dialogue|sfx|कैमरा|camera|start frame|end frame|continuity notes)\s*(?:बदलो|बदलें|करो|change to|set to|:)\s*(.+)$/i)
+  if (!match) return null
+  const key = match[2].toLocaleLowerCase('hi')
+  const field: SceneEditField | undefined =
+    ['नाम','title'].includes(key) ? 'title' :
+    ['लोकेशन','location'].includes(key) ? 'location' :
+    ['एक्शन','action'].includes(key) ? 'action' :
+    ['डायलॉग','संवाद','dialogue'].includes(key) ? 'dialogue' :
+    key === 'sfx' ? 'sfx' :
+    ['कैमरा','camera'].includes(key) ? 'camera' :
+    key === 'start frame' ? 'startFrame' :
+    key === 'end frame' ? 'endFrame' :
+    key === 'continuity notes' ? 'continuityNotes' : undefined
+  const sceneNumber = Number(match[1])
+  if (!field || !Number.isInteger(sceneNumber) || sceneNumber < 1) return null
+  const target = story.scenes.find(item => item.sceneNumber === sceneNumber)
+  if (!target) return null
+  return {
+    ...story,
+    scenes: story.scenes.map(item => item.sceneNumber === sceneNumber ? { ...item, [field]: match[3].trim() } : item),
+    updatedAt: new Date().toISOString(),
+  }
+}

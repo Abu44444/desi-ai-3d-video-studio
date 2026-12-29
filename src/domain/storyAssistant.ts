@@ -68,5 +68,5 @@ export function applyStoryEditCommand(story: StoryDocument, command: string): St
     : key && ['सारांश','synopsis'].includes(key) ? 'synopsis'
     : key && ['स्क्रिप्ट','script'].includes(key) ? 'script'
     : key && ['पंचलाइन','punchline'].includes(key) ? 'punchline' : undefined
-  return field ? { ...story, [field]:match[1].trim(), updatedAt:new Date().toISOString() } : null
+  return field ? { ...story, [field]:match[2].trim(), updatedAt:new Date().toISOString() } : null
 }

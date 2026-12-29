@@ -56,6 +56,16 @@ describe('backup import schema validation', () => {
     await expect(importBackup(asJsonFile(data))).rejects.toThrow()
   })
 
+  it('rejects malformed story version history before writing records', async () => {
+    const data = makeBackup()
+    ;(data.stories[0] as unknown as { versionHistory: unknown }).versionHistory = {
+      versions: [{ id: 'bad-version', label: 'Bad', createdAt: stamp, value: { id: 'wrong-story' } }],
+      currentIndex: 0,
+    }
+    await expect(importBackup(asJsonFile(data))).rejects.toThrow()
+    expect((await listStories()).some(item => item.id === data.stories[0].id)).toBe(false)
+  })
+
   it('rejects unknown prompt categories and malformed QC values', async () => {
     const promptData = makeBackup()
     ;(promptData.prompts[0] as unknown as { category: string }).category = 'untrusted-category'

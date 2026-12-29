@@ -23,11 +23,11 @@ const hasTerm = (text: string, hindi: string[], english: string[]) =>
   hindi.some(term => text.includes(term)) || english.some(term => hasEnglishTerm(text, term))
 
 export function parseStudioCommand(input: string): StudioCommand {
-  const text = input.toLocaleLowerCase('hi').trim().replace(/[!?.,:;।]+/g, ' ').replace(/\\s+/g, ' ')
+  const text = input.toLocaleLowerCase('hi').trim().replace(/[!?.,:;।]+/g, ' ').replace(/\s+/g, ' ')
   if (!text) return { type: 'unknown' }
 
   // Never execute an affirmative action when the user negates or cancels it.
-  if (/(?:^|\\s)(?:मत|नहीं|ना|रुको|रद्द|cancel|don't|dont|do not|never)(?:\\s|$)/i.test(text)) {
+  if (/(?:^|\s)(?:मत|नहीं|ना|रुको|रद्द|cancel|don't|dont|do not|never)(?:\s|$)/i.test(text)) {
     return { type: 'unknown' }
   }
 

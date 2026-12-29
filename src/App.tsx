@@ -143,7 +143,7 @@ function App() {
     if (!check.valid) { setMessage(check.errors.join(' ')); return }
     try {
       const nextHistory = storyHistory
-        ? appendVersion(storyHistory, content, { label: 'सेव किया गया बदलाव', limit: 30 })
+        ? appendVersion(storyHistory, content, { label: 'सेव किया गया बदलाव', limit: 30, equals: (left, right) => JSON.stringify({ ...left, updatedAt: '' }) === JSON.stringify({ ...right, updatedAt: '' }) })
         : createVersionHistory(content, { label: 'पहला सेव वर्जन' })
       const saved: StoryDocument = { ...content, versionHistory: nextHistory }
       await saveStory(saved)

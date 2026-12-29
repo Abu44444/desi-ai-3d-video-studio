@@ -5,7 +5,7 @@ import { createAutomationRun } from './automation'
 import { createProductionPlan } from './videoProduction'
 import type { ProductionPart } from './projectRules'
 import {
-  importBackup, importProductionPackage, listAssets, listProjects, listAutomationRuns, deleteProject, saveAsset, saveProject,
+  importBackup, importProductionPackage, listAssets, listProjects, listStories, listAutomationRuns, deleteProject, saveAsset, saveProject,
   type StudioProject,
 } from './storage'
 
@@ -54,6 +54,16 @@ describe('backup import schema validation', () => {
     const data = makeBackup()
     ;(data.stories[0].scenes[0] as unknown as { action: unknown }).action = 42
     await expect(importBackup(asJsonFile(data))).rejects.toThrow()
+  })
+
+  it('rejects malformed story version history before writing records', async () => {
+    const data = makeBackup()
+    ;(data.stories[0] as unknown as { versionHistory: unknown }).versionHistory = {
+      versions: [{ id: 'bad-version', label: 'Bad', createdAt: stamp, value: { id: 'wrong-story' } }],
+      currentIndex: 0,
+    }
+    await expect(importBackup(asJsonFile(data))).rejects.toThrow()
+    expect((await listStories()).some(item => item.id === data.stories[0].id)).toBe(false)
   })
 
   it('rejects unknown prompt categories and malformed QC values', async () => {

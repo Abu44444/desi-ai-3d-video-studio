@@ -6,6 +6,7 @@ import {
   saveProject, saveStory, type StudioProject,
 } from './storage'
 import type { StoryDocument } from './storyboard'
+import { appendVersion, createVersionHistory } from './storyHistory'
 
 const stamp = '2026-12-28T10:00:00.000Z'
 
@@ -112,6 +113,27 @@ describe('Stage 2 project and story persistence', () => {
     await importBackup(asFile(backup))
     expect((await listProjects()).find(item => item.id === savedProject.id)?.title).toBe(savedProject.title)
     expect((await listStories()).find(item => item.id === savedStory.id)?.projectId).toBe(savedProject.id)
+  })
+
+  it('preserves story version history through JSON backup and restore', async () => {
+    const savedProject = project('stage2-history-project')
+    const initial = story('stage2-history-story', savedProject.id)
+    const firstContent = { ...initial }
+    const firstHistory = createVersionHistory(firstContent, { createId: () => 'history-v1', now: () => stamp, label: 'पहला वर्जन' })
+    const revised = { ...initial, script: 'Updated script', updatedAt: '2026-12-28T11:00:00.000Z' }
+    const history = appendVersion(firstHistory, revised, { createId: () => 'history-v2', now: () => revised.updatedAt, label: 'दूसरा वर्जन' })
+
+    await saveProject(savedProject)
+    await saveStory({ ...revised, versionHistory: history })
+    const backup = await exportBackup()
+    await deleteProject(savedProject.id)
+    await importBackup(asFile(backup))
+
+    const restored = (await listStories()).find(item => item.id === initial.id)
+    expect(restored?.versionHistory?.versions).toHaveLength(2)
+    expect(restored?.versionHistory?.currentIndex).toBe(1)
+    expect(restored?.versionHistory?.versions[0].value.script).toBe('')
+    expect(restored?.versionHistory?.versions[1].value.script).toBe('Updated script')
   })
 
   it('deletes only the selected project and its linked stories', async () => {

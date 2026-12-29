@@ -64,4 +64,13 @@ describe('story version history primitives', () => {
   it('returns null for an invalid current index rather than a wrong snapshot', () => {
     expect(currentVersion({ versions: [], currentIndex: 0 })).toBeNull()
   })
+  it('supports equality rules that ignore metadata-only timestamp changes', () => {
+    const first = createVersionHistory({ script: 'same', updatedAt: '2026-12-28T10:00:00.000Z' }, options)
+    const second = appendVersion(first, { script: 'same', updatedAt: '2026-12-29T10:00:00.000Z' }, {
+      ...options,
+      equals: (left, right) => left.script === right.script,
+    })
+    expect(second.versions).toHaveLength(1)
+  })
+
 })

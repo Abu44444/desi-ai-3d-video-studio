@@ -13,7 +13,7 @@ describe('resolveAuditTarget', () => {
     expect(resolveAuditTarget({ projects, stories }).reason).toBe('no-project')
   })
   it('does not guess between conflicting project contexts', () => {
-    expect(resolveAuditTarget({ projects, stories, selectedProjectId: 'p1', automationProjectId: 'p2' }).reason).toBe('ambiguous-project')
+    expect(resolveAuditTarget({ projects, stories, selectedProjectId: 'deleted', automationProjectId: 'p1', productionProjectId: 'p2' }).reason).toBe('ambiguous-project')
   })
   it('ignores stale project IDs but does not fall back to the first project', () => {
     expect(resolveAuditTarget({ projects, stories, selectedProjectId: 'deleted' }).reason).toBe('no-project')

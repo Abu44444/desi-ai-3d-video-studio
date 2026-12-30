@@ -14,6 +14,7 @@ import { parseStudioCommand } from './domain/commandRouter'
 import { resolveAuditTarget } from './domain/auditTarget'
 import { applySceneEditCommand, applyStoryEditCommand } from './domain/storyAssistant'
 import { BulkStoryGenerator } from './components/BulkStoryGenerator'
+import { AuthPanel } from './components/AuthPanel'
 
 type Section = 'overview' | 'projects' | 'stories' | 'prompts' | 'production' | 'characters' | 'workflow' | 'automation' | 'settings'
 const navigation: { id: Section; label: string; symbol: string }[] = [

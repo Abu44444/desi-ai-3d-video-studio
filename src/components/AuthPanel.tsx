@@ -40,11 +40,7 @@ export function AuthPanel({ onAuthorized }: { onAuthorized: () => void }) {
       }
 
       const session = payload as AuthSession
-      if (!session.access_token) {
-        setMessage('Signup request स्वीकार हुई। Email confirmation की जरूरत हो सकती है; confirmation के बाद sign in करें।')
-        setMode('signin')
-        return
-      }
+      if (!session.access_token) throw new Error('Supabase ने valid login session नहीं दिया।')
 
       const verified = await fetch('/api/auth/session', {
         method: 'GET',
@@ -52,8 +48,9 @@ export function AuthPanel({ onAuthorized }: { onAuthorized: () => void }) {
         cache: 'no-store',
       })
       const result: unknown = await verified.json().catch(() => ({}))
+      if (!verified.ok && verified.status === 403) throw new Error('यह Email ID निजी ऐप की अनुमति सूची में नहीं है।')
       if (!verified.ok || !result || typeof result !== 'object' || !('ok' in result) || result.ok !== true || !('user' in result) || !result.user || typeof result.user !== 'object' || !('id' in result.user) || typeof result.user.id !== 'string') {
-        throw new Error('Supabase sign-in हुआ, लेकिन server verification पूरी नहीं हुई। Backend configuration जाँचें।')
+        throw new Error('Login की server-side सुरक्षा जाँच पूरी नहीं हुई।')
       }
       setUserId(result.user.id)
       setPassword('')

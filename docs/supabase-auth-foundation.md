@@ -9,6 +9,12 @@
 - Browser origins are restricted to the exact `APP_ORIGIN` value when an Origin header is present.
 - Responses use `Cache-Control: no-store`; tokens and user email are not returned or logged.
 
+## Client sign-in panel
+
+The Settings page now includes email/password sign-in and signup controls. The browser uses only the Supabase project URL and public anon/publishable key to request an access token. It then sends that token to the Vercel session endpoint for remote verification. The verified user ID is displayed; the access token is intentionally not persisted and is discarded after verification. Refreshing the page requires signing in again. The current sign-out control clears only the in-memory verified state; it is not a server-side token revocation.
+
+Configure the two client values at build time using the names in `.env.example`. They are public Supabase client configuration, not AI provider credentials. Never put a service-role key in a `VITE_*` variable.
+
 ## Required Vercel environment variables
 
 Set these server-side values in the intended Vercel environment before testing:
@@ -28,6 +34,7 @@ This endpoint does not yet protect AI generation because there is no AI API rout
 
 1. Create/approve the Supabase project and enable the desired sign-in method.
 2. Add the three environment variables to a non-production Vercel Preview environment only after explicit approval.
-3. Obtain a real access token through Supabase Auth and call `GET /api/auth/session`.
-4. Verify a valid token returns only a user ID; expired/invalid tokens return 401; absent configuration returns 503; wrong Origin returns 403.
-5. Do not enable provider adapters or paid billing as part of authentication setup.
+3. Build the client with the public Supabase URL and anon/publishable key, then use the Settings page to sign up or sign in.
+4. Obtain a real access token through Supabase Auth and call `GET /api/auth/session`.
+5. Verify a valid token returns only a user ID; expired/invalid tokens return 401; absent configuration returns 503; wrong Origin returns 403.
+6. Do not enable provider adapters or paid billing as part of authentication setup.

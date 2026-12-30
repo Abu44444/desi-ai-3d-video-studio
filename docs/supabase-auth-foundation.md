@@ -1,40 +1,32 @@
-# Supabase authentication foundation
+# Private two-account Supabase authentication
 
-## What this change provides
+## Access policy
+- The Studio UI is gated behind successful server verification.
+- Only exactly two distinct email addresses configured in server-only `AUTH_ALLOWED_EMAILS` can enter.
+- Email matching is trimmed and case-insensitive.
+- The public client has sign-in only; there is no signup control or signup request.
+- An authenticated Supabase user outside the allowlist receives HTTP 403. Missing or malformed allowlist configuration fails closed with HTTP 503.
+- The allowlist is enforced by the server after Supabase remotely validates the bearer token. A browser-side check is not used as the security boundary.
 
-- A Vercel Node function at `GET /api/auth/session`.
-- The function accepts a Supabase access token in the `Authorization: Bearer` header and asks Supabase Auth's `/auth/v1/user` endpoint to verify it.
-- The API returns only the verified user ID. It never trusts locally decoded JWT claims.
-- Invalid tokens return 401. Missing server configuration and upstream failures return 503 (fail closed).
-- Browser origins are restricted to the exact `APP_ORIGIN` value when an Origin header is present.
-- Responses use `Cache-Control: no-store`; tokens and user email are not returned or logged.
+## Vercel environment variables
+Client build-time public settings:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY` (public anon or publishable key only)
 
-## Client sign-in panel
+Server-only settings:
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY` (public anon/publishable key used as the Auth API key; never a service-role key)
+- `APP_ORIGIN` (exact deployed app origin)
+- `AUTH_ALLOWED_EMAILS` (exactly two comma-separated email addresses; never prefix with `VITE_`)
 
-The Settings page now includes email/password sign-in and signup controls. The browser uses only the Supabase project URL and public anon/publishable key to request an access token. It then sends that token to the Vercel session endpoint for remote verification. The verified user ID is displayed; the access token is intentionally not persisted and is discarded after verification. Refreshing the page requires signing in again. The current sign-out control clears only the in-memory verified state; it is not a server-side token revocation.
+Do not put credentials or allowlist values in source control, chat, or browser-visible variables. No environment settings are changed by this PR.
 
-Configure the two client values at build time using the names in `.env.example`. They are public Supabase client configuration, not AI provider credentials. Never put a service-role key in a `VITE_*` variable.
+## Session and data limitations
+The verified login state currently lives only in React memory. Refreshing requires login again. Sign-out clears the UI state only; it does not revoke the Supabase token. The app's project/story/media data remains in browser IndexedDB, not Supabase. This PR does not migrate data or add database tables/RLS. A private login gate is not yet a complete server-side data authorization layer because app data is local to the browser.
 
-## Required Vercel environment variables
-
-Set these server-side values in the intended Vercel environment before testing:
-- `SUPABASE_URL`: the project's HTTPS URL.
-- `SUPABASE_ANON_KEY`: the project's public anon/publishable key. This is not a service-role key.
-- `APP_ORIGIN`: the exact browser origin, such as the approved preview or production origin.
-
-Do not add any of these values to `VITE_*` variables, source control, chat, or client storage. Never configure a service-role key for this endpoint.
-
-## Current limits
-
-This is the server-side token-verification foundation, not a complete sign-in UI or account lifecycle. A user must obtain an access token through a separately configured Supabase Auth client. No Supabase project is provisioned by this code, no credentials are created, and no Vercel environment is changed.
-
-This endpoint does not yet protect AI generation because there is no AI API route. It also does not implement durable per-user rate limits, usage storage, password reset, email verification UX, or account management. Keep all provider calls disabled and the budget at ₹0 until those controls are implemented and tested.
-
-## Manual setup and verification gate
-
-1. Create/approve the Supabase project and enable the desired sign-in method.
-2. Add the three environment variables to a non-production Vercel Preview environment only after explicit approval.
-3. Build the client with the public Supabase URL and anon/publishable key, then use the Settings page to sign up or sign in.
-4. Obtain a real access token through Supabase Auth and call `GET /api/auth/session`.
-5. Verify a valid token returns only a user ID; expired/invalid tokens return 401; absent configuration returns 503; wrong Origin returns 403.
-6. Do not enable provider adapters or paid billing as part of authentication setup.
+## Deployment and Supabase checklist
+1. Add the two intended user accounts manually in Supabase Auth (admin-created accounts only); keep public signups disabled in Supabase Auth settings.
+2. Configure the environment variables in Vercel Preview only after explicit user approval.
+3. Put the two exact emails in server-only `AUTH_ALLOWED_EMAILS`.
+4. Verify both allowed accounts can enter and a third test account is denied with 403.
+5. Keep provider calls blocked and AI budget at ₹0. Do not configure production or public deployment until separately approved.

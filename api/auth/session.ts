@@ -35,11 +35,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   const supabaseUrl = process.env.SUPABASE_URL
   const anonKey = process.env.SUPABASE_ANON_KEY
-  if (!supabaseUrl || !anonKey) {
+  const allowedEmails = process.env.AUTH_ALLOWED_EMAILS
+  if (!supabaseUrl || !anonKey || !allowedEmails) {
     return res.status(503).json({ ok: false, error: 'auth_not_configured' })
   }
 
-  const result = await verifySupabaseAccessToken(match[1], { supabaseUrl, anonKey })
+  const result = await verifySupabaseAccessToken(match[1], { supabaseUrl, anonKey, allowedEmails })
   if (!result.ok) return res.status(result.status).json({ ok: false, error: result.code })
 
   return res.status(200).json({ ok: true, user: result.user })

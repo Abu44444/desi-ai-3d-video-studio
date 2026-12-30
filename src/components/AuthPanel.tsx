@@ -1,13 +1,11 @@
 import { useState } from 'react'
 
-type AuthSession = { access_token?: string; user?: { id?: string; email?: string } }
-type AuthMode = 'signin' | 'signup'
+type AuthSession = { access_token?: string }
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim()
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
 
-export function AuthPanel() {
-  const [mode, setMode] = useState<AuthMode>('signin')
+export function AuthPanel({ onAuthorized }: { onAuthorized: () => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [userId, setUserId] = useState('')
@@ -17,21 +15,18 @@ export function AuthPanel() {
   async function submit() {
     setMessage('')
     if (!supabaseUrl || !supabaseAnonKey) {
-      setMessage('Authentication configured नहीं है। VITE_SUPABASE_URL और VITE_SUPABASE_ANON_KEY जोड़ने होंगे।')
+      setMessage('Authentication अभी configure नहीं है।')
       return
     }
     if (!email.trim() || !password) {
-      setMessage('Email और password दोनों भरें।')
+      setMessage('अपनी अधिकृत Email ID और password भरें।')
       return
     }
 
     setBusy(true)
     try {
       const base = supabaseUrl.replace(/\/$/, '')
-      const endpoint = mode === 'signup'
-        ? base + '/auth/v1/signup'
-        : base + '/auth/v1/token?grant_type=password'
-      const response = await fetch(endpoint, {
+      const response = await fetch(base + '/auth/v1/token?grant_type=password', {
         method: 'POST',
         headers: { 'content-type': 'application/json', apikey: supabaseAnonKey },
         body: JSON.stringify({ email: email.trim(), password }),
@@ -62,7 +57,8 @@ export function AuthPanel() {
       }
       setUserId(result.user.id)
       setPassword('')
-      setMessage('Server-verified session सक्रिय है। Token केवल इस page की memory में रखा गया है।')
+      onAuthorized()
+      setMessage('निजी खाते की server verification सफल हुई।')
     } catch (error) {
       setUserId('')
       setMessage(error instanceof Error ? error.message : 'Authentication पूरी नहीं हुई।')
@@ -72,24 +68,20 @@ export function AuthPanel() {
   }
 
   return <section className="content-panel auth-panel">
-    <p className="eyebrow">SECURE ACCOUNT · SUPABASE AUTH</p>
-    <h2>Account Authentication</h2>
+    <p className="eyebrow">PRIVATE ACCOUNT ACCESS</p>
+    <h2>Private Login</h2>
     {userId ? <>
       <p className="validation-ok">Server verified · User ID: {userId}</p>
       <p className="small-warning">यह session page memory में है। Refresh करने पर sign in दोबारा करना होगा।</p>
       <button className="secondary-button" type="button" onClick={() => { setUserId(''); setMessage('इस page की session state साफ कर दी गई।') }}>Sign out</button>
     </> : <>
-      <div className="button-row">
-        <button className={mode === 'signin' ? 'primary-button' : 'secondary-button'} type="button" onClick={() => setMode('signin')}>Sign in</button>
-        <button className={mode === 'signup' ? 'primary-button' : 'secondary-button'} type="button" onClick={() => setMode('signup')}>Create account</button>
-      </div>
       <label>Email<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} /></label>
-      <label>Password<input type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={event => setPassword(event.target.value)} /></label>
-      <button className="primary-button" type="button" disabled={busy} onClick={() => void submit()}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in securely' : 'Create account'}</button>
+      <label>Password<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} /></label>
+      <button className="primary-button" type="button" disabled={busy} onClick={() => void submit()}>{busy ? 'जाँच हो रही है…' : 'Private Login'}</button>
     </>}
     {message && <p role="status" className="auth-message">{message}</p>}
     {!supabaseUrl || !supabaseAnonKey
-      ? <p className="small-warning">Setup pending: client Supabase URL और anon/publishable key configure नहीं हैं। कोई login request नहीं भेजी जाएगी।</p>
+      ? <p className="small-warning">Setup pending: Supabase URL और public key configure नहीं हैं।</p>
       : <p className="small-warning">Provider API keys यहाँ इस्तेमाल नहीं होतीं। Supabase anon key public client configuration है; service-role key कभी यहाँ न डालें।</p>}
   </section>
 }

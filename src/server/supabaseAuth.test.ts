@@ -4,6 +4,7 @@ import { verifySupabaseAccessToken } from './supabaseAuth'
 const config = {
   supabaseUrl: 'https://example.supabase.co',
   anonKey: 'public-anon-key',
+  allowedEmails: 'private@example.com,second@example.com',
 }
 
 describe('Supabase access-token verification', () => {
@@ -26,6 +27,21 @@ describe('Supabase access-token verification', () => {
         }),
       }),
     )
+  })
+
+  it('rejects accounts outside the exact two-email allowlist', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: 'other', email: 'outsider@example.com' }), { status: 200 }))
+    await expect(verifySupabaseAccessToken('valid-token', config, fetcher))
+      .resolves.toEqual({ ok: false, status: 403, code: 'account_not_allowed' })
+  })
+
+  it('fails closed unless exactly two distinct valid emails are configured', async () => {
+    const fetcher = vi.fn()
+    await expect(verifySupabaseAccessToken('valid-token', { ...config, allowedEmails: 'one@example.com' }, fetcher))
+      .resolves.toEqual({ ok: false, status: 503, code: 'auth_unavailable' })
+    await expect(verifySupabaseAccessToken('valid-token', { ...config, allowedEmails: 'one@example.com,one@example.com' }, fetcher))
+      .resolves.toEqual({ ok: false, status: 503, code: 'auth_unavailable' })
+    expect(fetcher).not.toHaveBeenCalled()
   })
 
   it('rejects missing, whitespace-containing and oversized tokens without a network call', async () => {
@@ -53,6 +69,7 @@ describe('Supabase access-token verification', () => {
     await expect(verifySupabaseAccessToken('valid-token', {
       supabaseUrl: 'not-a-url',
       anonKey: 'key',
+      allowedEmails: 'private@example.com,second@example.com',
     })).resolves.toEqual({ ok: false, status: 503, code: 'auth_unavailable' })
     await expect(verifySupabaseAccessToken('valid-token', config, fetcher))
       .resolves.toEqual({ ok: false, status: 503, code: 'auth_unavailable' })
